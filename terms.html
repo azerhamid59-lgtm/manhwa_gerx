@@ -346,10 +346,132 @@ a:hover {
   font-size: 16px;
   line-height: 1;
 }
+#splash {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  transition: opacity .55s ease, visibility .55s;
+}
+
+#splash.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.splash-logo {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--text);
+  animation: splashPulse 1.2s ease-in-out infinite;
+}
+
+.splash-logo span {
+  color: var(--red);
+}
+
+.splash-sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: -14px;
+}
+
+.splash-bar {
+  width: 150px;
+  height: 4px;
+  background: #2a2a2a;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.splash-bar i {
+  display: block;
+  height: 100%;
+  width: 40%;
+  background: var(--red);
+  border-radius: 10px;
+  animation: splashLoad 1s ease-in-out infinite;
+}
+
+@keyframes splashLoad {
+  0% { transform: translateX(160px); }
+  100% { transform: translateX(-160px); }
+}
+
+@keyframes splashPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .55; }
+}
+
+#readProgress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, var(--red), #ff6570);
+  z-index: 9998;
+  transition: width .08s linear;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+#toTop {
+  position: fixed;
+  bottom: 20px;
+  left: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: .3s;
+  z-index: 900;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+
+#toTop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+#toTop:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
 </style>
 </head>
 
 <body>
+
+<div id="splash">
+  <div class="splash-logo">MANHWA <span>GERX</span></div>
+  <div class="splash-sub">جاري التحميل...</div>
+  <div class="splash-bar"><i></i></div>
+</div>
+
+<div id="readProgress"></div>
 
 <main class="container">
 
@@ -936,6 +1058,46 @@ a:hover {
 document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 document.addEventListener('copy', function(e) { e.preventDefault(); });
 document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+</script>
+
+<button id="toTop" aria-label="العودة للأعلى">&#8593;</button>
+
+<script>
+function hideSplash() {
+  var s = document.getElementById('splash');
+  if (s) s.classList.add('done');
+}
+window.addEventListener('load', function() { setTimeout(hideSplash, 500); });
+setTimeout(hideSplash, 2800);
+
+var toTopBtn = document.getElementById('toTop');
+window.addEventListener('scroll', function() {
+  var h = document.documentElement;
+  var max = h.scrollHeight - h.clientHeight;
+  var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+  document.getElementById('readProgress').style.width = pct + '%';
+  if (h.scrollTop > 400) toTopBtn.classList.add('show');
+  else toTopBtn.classList.remove('show');
+}, { passive: true });
+toTopBtn.addEventListener('click', function() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+var revealEls = document.querySelectorAll('.section, .intro, .notice, .contact');
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(en) {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.08 });
+  revealEls.forEach(function(el) {
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+}
 </script>
 
 </body>
