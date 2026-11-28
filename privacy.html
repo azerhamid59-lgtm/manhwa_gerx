@@ -221,7 +221,7 @@ a:hover {
 }
 
 .contact a {
-  color: #ff6570;
+  color: #4da6ff;
   font-weight: bold;
   direction: ltr;
   display: inline-block;
@@ -240,23 +240,6 @@ a:hover {
   color: var(--red);
   font-size: 14px;
   letter-spacing: 1px;
-}
-
-::-webkit-scrollbar {
-  width: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-
-::-webkit-scrollbar-thumb {
-  background: #444;
-  border-radius: 10px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--red);
 }
 
 @media(max-width:600px) {
@@ -334,79 +317,34 @@ a:hover {
 }
 /* APP-LIKE EXPERIENCE */
 
-#splash {
+#pageLoader {
   position: fixed;
   inset: 0;
   background: var(--bg);
   z-index: 9999;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 22px;
-  transition: opacity .55s ease, visibility .55s;
+  transition: opacity .45s ease, visibility .45s;
 }
 
-#splash.done {
+#pageLoader.done {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
-.splash-logo {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: 3px;
-  color: var(--text);
-  animation: splashPulse 1.2s ease-in-out infinite;
+#pageLoader .ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 4px solid #2c2c2c;
+  border-top-color: var(--red);
+  animation: ringSpin .8s linear infinite;
 }
 
-.splash-logo span {
-  color: var(--red);
-}
-
-.splash-sub {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: -14px;
-}
-
-.splash-bar {
-  width: 150px;
-  height: 4px;
-  background: #2a2a2a;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.splash-bar i {
-  display: block;
-  height: 100%;
-  width: 40%;
-  background: var(--red);
-  border-radius: 10px;
-  animation: splashLoad 1s ease-in-out infinite;
-}
-
-@keyframes splashLoad {
-  0% { transform: translateX(160px); }
-  100% { transform: translateX(-160px); }
-}
-
-@keyframes splashPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .55; }
-}
-
-#readProgress {
-  position: fixed;
-  top: 0;
-  right: 0;
-  height: 3px;
-  width: 0;
-  background: linear-gradient(90deg, var(--red), #ff6570);
-  z-index: 9998;
-  transition: width .08s linear;
+@keyframes ringSpin {
+  to { transform: rotate(360deg); }
 }
 
 .reveal {
@@ -448,22 +386,20 @@ a:hover {
   border-color: var(--red);
   color: var(--red);
 }
+a, button {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none;
+}
 </style>
 </head>
 
 <body>
 
-<div id="splash">
-  <div class="splash-logo">MANHWA <span>GERX</span></div>
-  <div class="splash-sub">جاري التحميل...</div>
-  <div class="splash-bar"><i></i></div>
-</div>
-
-<div id="readProgress"></div>
+<div id="pageLoader"><div class="ring"></div></div>
 
 <main class="container">
-
-  <a class="back-btn" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/"><span class="arr">&#8594;</span> العودة إلى التطبيق</a>
 
   <header class="header">
 
@@ -880,9 +816,7 @@ a:hover {
         manhwagerx@gmail.com
       </a>
 
-      <p style="margin-top:12px;">
-        اسم التطبيق: Manhwa Gerx
-      </p>
+      <p style="margin-top:12px;">ملاحظة: سيتم الرد عليك في أقرب وقت ممكن (أقصى حد 48 ساعة)، وإذا لم يصلك الرد بعد هذه الفترة يرجى إعادة الإرسال مرة أخرى، وشكرًا على تفهمك.</p>
 
     </div>
 
@@ -900,7 +834,6 @@ a:hover {
 
     <p>جميع الحقوق محفوظة © 2026</p>
 
-    <p>نشكرك على ثقتك واستخدامك للتطبيق.</p>
 
   </footer>
 
@@ -910,26 +843,24 @@ a:hover {
 document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
 document.addEventListener('copy', function(e) { e.preventDefault(); });
 document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+document.addEventListener('selectstart', function(e) { e.preventDefault(); });
 </script>
 
 <button id="toTop" aria-label="العودة للأعلى">&#8593;</button>
 
 <script>
 // Splash screen: hide when the page is ready (with a safety timeout)
-function hideSplash() {
-  var s = document.getElementById('splash');
+function hideLoader() {
+  var s = document.getElementById('pageLoader');
   if (s) s.classList.add('done');
 }
-window.addEventListener('load', function() { setTimeout(hideSplash, 500); });
-setTimeout(hideSplash, 2800);
+window.addEventListener('load', function() { setTimeout(hideLoader, 500); });
+setTimeout(hideLoader, 2800);
 
 // Reading progress bar + back-to-top button
 var toTopBtn = document.getElementById('toTop');
 window.addEventListener('scroll', function() {
   var h = document.documentElement;
-  var max = h.scrollHeight - h.clientHeight;
-  var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
-  document.getElementById('readProgress').style.width = pct + '%';
   if (h.scrollTop > 400) toTopBtn.classList.add('show');
   else toTopBtn.classList.remove('show');
 }, { passive: true });
