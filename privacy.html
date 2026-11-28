@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+
+<meta name="description" content="سياسة الخصوصية الرسمية لتطبيق Manhwa Gerx.">
+
+<title>سياسة الخصوصية | Manhwa Gerx</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #101010;
+  --surface: #191919;
+  --surface2: #202020;
+  --red: #E32636;
+  --text: #FFFFFF;
+  --muted: #A5A5A5;
+  --border: #303030;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  line-height: 1.9;
+}
+
+a {
+  color: var(--red);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: auto;
+  padding: 25px 0 60px;
+}
+
+.header {
+  padding: 30px 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #222222, #141414);
+  border-radius: 18px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  background: var(--red);
+  opacity: .07;
+  border-radius: 50%;
+  left: -50px;
+  top: -65px;
+}
+
+.brand {
+  color: var(--red);
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.header h1 {
+  font-size: 28px;
+  margin: 12px 0 5px;
+  font-weight: 800;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.update {
+  display: inline-block;
+  margin-top: 17px;
+  padding: 5px 13px;
+  border-radius: 7px;
+  background: #292929;
+  color: #ddd;
+  font-size: 12px;
+  border: 1px solid #383838;
+}
+
+.intro {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--red);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.intro p {
+  color: #d0d0d0;
+  font-size: 14px;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.navigation a {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: #ddd;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.navigation a:hover {
+  border-color: var(--red);
+  background: #261719;
+  color: white;
+}
+
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 22px;
+  margin-bottom: 15px;
+  scroll-margin-top: 20px;
+  transition: border-color .2s;
+}
+
+.section:hover {
+  border-color: #494949;
+}
+
+.section h2 {
+  font-size: 18px;
+  margin-bottom: 13px;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section h2::before {
+  content: "";
+  width: 4px;
+  height: 22px;
+  background: var(--red);
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.section p {
+  color: #c2c2c2;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.section ul {
+  padding-right: 23px;
+  color: #c2c2c2;
+  font-size: 14px;
+}
+
+.section li {
+  margin-bottom: 8px;
+}
+
+.section li::marker {
+  color: var(--red);
+}
+
+.section strong {
+  color: #fff;
+}
+
+.contact {
+  background: #211416;
+  border: 1px solid #54252b;
+  border-radius: 13px;
+  padding: 21px;
+  margin-top: 18px;
+}
+
+.contact h3 {
+  color: var(--red);
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.contact p {
+  color: #ccc;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.contact a {
+  color: #ff6570;
+  font-weight: bold;
+  direction: ltr;
+  display: inline-block;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.footer strong {
+  color: var(--red);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--red);
+}
+
+@media(max-width:600px) {
+
+  .container {
+    width: 94%;
+    padding-top: 15px;
+  }
+
+  .header {
+    padding: 23px 17px;
+  }
+
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .section {
+    padding: 17px;
+  }
+
+  .section h2 {
+    font-size: 16px;
+  }
+
+  .navigation {
+    gap: 7px;
+  }
+
+  .navigation a {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+
+  .intro {
+    padding: 16px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <header class="header">
+
+    <div class="brand">MANHWA GERX</div>
+
+    <h1>سياسة الخصوصية</h1>
+
+    <p>
+      نحن نحترم خصوصيتك ونسعى إلى حماية معلوماتك الشخصية.
+    </p>
+
+    <span class="update">
+      آخر تحديث: 28 نوفمبر 2026
+    </span>
+
+  </header>
+
+  <div class="intro">
+
+    <p>
+      توضح سياسة الخصوصية هذه كيفية تعامل تطبيق
+      <strong>Manhwa Gerx</strong> مع المعلومات المتعلقة
+      بالمستخدمين، وكيفية استخدامها وحمايتها،
+      والخيارات المتاحة للمستخدم للتحكم في معلوماته.
+
+      باستخدام التطبيق، فإنك توافق على ما ورد في هذه السياسة.
+    </p>
+
+  </div>
+
+  <nav class="navigation">
+
+    <a href="#information">المعلومات</a>
+    <a href="#usage">الاستخدام</a>
+    <a href="#permissions">الأذونات</a>
+    <a href="#sharing">المشاركة</a>
+    <a href="#cookies">التقنيات</a>
+    <a href="#security">الحماية</a>
+    <a href="#retention">الاحتفاظ</a>
+    <a href="#deletion">حذف البيانات</a>
+    <a href="#children">الأطفال</a>
+    <a href="#rights">الحقوق</a>
+    <a href="#external">الخدمات الخارجية</a>
+    <a href="#changes">التحديثات</a>
+    <a href="#contact">التواصل</a>
+
+  </nav>
+
+  <section class="section" id="introduction">
+
+    <h2>1. مقدمة</h2>
+
+    <p>
+      Manhwa Gerx هو تطبيق مخصص لعشاق المانهوا
+      والمانغا والمانهوا الصينية، ويهدف إلى توفير
+      تجربة قراءة ومتابعة منظمة ومريحة.
+    </p>
+
+    <p>
+      تنطبق هذه السياسة على جميع مستخدمي التطبيق،
+      سواء كانوا يستخدمونه بحساب مسجل أو دون تسجيل،
+      وفقًا للميزات المتاحة لكل فئة.
+    </p>
+
+  </section>
+
+  <section class="section" id="information">
+
+    <h2>2. المعلومات التي قد يتم جمعها</h2>
+
+    <p>
+      قد يتعامل التطبيق مع أنواع محدودة من المعلومات
+      اللازمة لتشغيل الميزات وتقديم الخدمات، وتشمل:
+    </p>
+
+    <ul>
+
+      <li>
+        <strong>معلومات الحساب:</strong>
+        اسم المستخدم والبريد الإلكتروني وصورة الملف الشخصي
+        عند إنشاء حساب أو استخدام تسجيل الدخول عبر Google.
+      </li>
+
+      <li>
+        <strong>معلومات النشاط:</strong>
+        سجل القراءة والفصول التي تمت قراءتها
+        والأعمال المفضلة والتقييمات.
+      </li>
+
+      <li>
+        <strong>المحتوى الذي يقدمه المستخدم:</strong>
+        التعليقات والردود والتوصيات والملاحظات
+        التي يختار المستخدم نشرها، والمرفقات
+        (كالصور) التي يرفعها مع طلباته.
+      </li>
+
+      <li>
+        <strong>معلومات تقنية:</strong>
+        قد يتم التعامل مع معلومات الجهاز وإصدار التطبيق
+        وبيانات الأعطال والتشخيص عند توفر هذه الخدمات.
+      </li>
+
+    </ul>
+
+    <p>
+      لا يطلب التطبيق معلومات مثل جهات الاتصال أو
+      الرسائل الشخصية أو الموقع الجغرافي الدقيق
+      لأغراض القراءة الأساسية.
+    </p>
+
+    <p>
+      <strong>المحتوى العلني:</strong>
+      اسم المستخدم وصورة الملف الشخصي والتعليقات
+      والردود والتقييمات التي تنشرها ظاهرة
+      للمستخدمين الآخرين داخل التطبيق،
+      فتجنّب نشر أي معلومات خاصة فيها.
+    </p>
+
+  </section>
+
+  <section class="section" id="usage">
+
+    <h2>3. كيفية استخدام المعلومات</h2>
+
+    <p>
+      تُستخدم المعلومات، بحسب الميزات التي تختار
+      استخدامها، من أجل:
+    </p>
+
+    <ul>
+
+      <li>إنشاء الحساب وإدارته وتأكيد هوية المستخدم.</li>
+
+      <li>تخصيص تجربة القراءة وحفظ تقدم المستخدم.</li>
+
+      <li>إظهار المفضلة والتقييمات والتوصيات.</li>
+
+      <li>إتاحة التعليقات والردود والتفاعل بين المستخدمين.</li>
+
+      <li>إرسال الإشعارات المتعلقة بالتطبيق عند تفعيلها.</li>
+
+      <li>تحسين أداء التطبيق وإصلاح الأخطاء والمشكلات.</li>
+
+      <li>الحفاظ على سلامة التطبيق ومنع إساءة الاستخدام.</li>
+
+    </ul>
+
+  </section>
+
+  <section class="section" id="permissions">
+
+    <h2>4. أذونات التطبيق</h2>
+
+    <p>
+      قد يطلب التطبيق بعض أذونات الجهاز عند الحاجة
+      إلى استخدام ميزة معينة، ويكون الغرض منها واضحًا
+      للمستخدم عند طلبها.
+    </p>
+
+    <ul>
+
+      <li>
+        <strong>الإشعارات:</strong>
+        لإبلاغ المستخدم بالتحديثات والتنبيهات عند تفعيلها.
+      </li>
+
+      <li>
+        <strong>الصور والملفات:</strong>
+        عند الحاجة إلى اختيار صورة للملف الشخصي
+        أو التعامل مع الملفات التي يختار المستخدم تنزيلها.
+      </li>
+
+      <li>
+        <strong>التخزين:</strong>
+        لحفظ المحتوى المسموح بتنزيله وقراءته دون اتصال،
+        عند توفر هذه الميزة.
+      </li>
+
+    </ul>
+
+    <p>
+      يمكن للمستخدم إدارة أذونات التطبيق من إعدادات
+      جهازه، وقد يؤدي تعطيل بعض الأذونات إلى توقف
+      الميزات المرتبطة بها.
+    </p>
+
+  </section>
+
+  <section class="section" id="sharing">
+
+    <h2>5. مشاركة المعلومات مع أطراف أخرى</h2>
+
+    <p>
+      لا نقوم ببيع المعلومات الشخصية للمستخدمين.
+      وقد تتم مشاركة المعلومات الضرورية فقط مع
+      مزودي الخدمات الذين يساعدون في تشغيل ميزات
+      التطبيق، وذلك في حدود الأغراض المطلوبة.
+    </p>
+
+    <ul>
+
+      <li>
+        خدمات تسجيل الدخول عند اختيار تسجيل الدخول عبر Google.
+      </li>
+
+      <li>
+        مزودي الخدمات الضرورية لتشغيل الحسابات والميزات.
+      </li>
+
+      <li>
+        <strong>مزودون نعتمد عليهم فعليًا:</strong>
+        Supabase لاستضافة قاعدة البيانات والحسابات
+        والتخزين، وGoogle لخدمة تسجيل الدخول
+        عند اختيارها، وGitHub Pages لاستضافة
+        صفحات الموقع.
+      </li>
+
+      <li>
+        الجهات المختصة عندما يكون الإفصاح مطلوبًا
+        بموجب القانون أو إجراء قانوني ملزم.
+      </li>
+
+    </ul>
+
+    <p>
+      لا يعني استخدام خدمات خارجية أن هذه الجهات
+      تحصل على حق استخدام المعلومات لأي غرض غير
+      الأغراض المحددة في خدماتها وسياساتها.
+    </p>
+
+  </section>
+
+  <section class="section" id="cookies">
+
+    <h2>6. ملفات تعريف الارتباط والتقنيات المشابهة</h2>
+
+    <p>
+      قد تستخدم بعض الخدمات أو التقنيات المرتبطة
+      بالتطبيق وسائل تقنية لحفظ التفضيلات أو تذكر
+      حالة تسجيل الدخول أو تحسين تجربة الاستخدام.
+      ويختلف ذلك حسب الخدمة والميزة المستخدمة.
+    </p>
+
+  </section>
+
+  <section class="section" id="security">
+
+    <h2>7. حماية المعلومات</h2>
+
+    <p>
+      نتخذ إجراءات تنظيمية وتقنية مناسبة للمساعدة
+      في حماية المعلومات من الوصول غير المصرح به
+      أو الفقدان أو التغيير أو إساءة الاستخدام.
+    </p>
+
+    <p>
+      ومع ذلك، لا يمكن ضمان أن أي وسيلة إلكترونية
+      لنقل المعلومات أو تخزينها آمنة بصورة مطلقة.
+    </p>
+
+  </section>
+
+  <section class="section" id="retention">
+
+    <h2>8. الاحتفاظ بالمعلومات</h2>
+
+    <p>
+      نحتفظ بالمعلومات للمدة اللازمة لتقديم الخدمات
+      وتشغيل الميزات المرتبطة بها، أو للوفاء
+      بالالتزامات القانونية، أو معالجة النزاعات،
+      أو منع إساءة الاستخدام.
+    </p>
+
+    <p>
+      عند انتهاء الحاجة إلى المعلومات، يتم حذفها
+      أو إخفاء هويتها وفقًا للإجراءات المعمول بها،
+      مع مراعاة أي التزامات قانونية للاحتفاظ بها.
+    </p>
+
+  </section>
+
+  <section class="section" id="deletion">
+
+    <h2>9. حذف الحساب والبيانات</h2>
+
+    <p>
+      يحق للمستخدم طلب حذف حسابه والمعلومات المرتبطة
+      به، وفقًا للإجراءات المتاحة في التطبيق.
+    </p>
+
+    <p>
+      يشمل طلب الحذف المعلومات المرتبطة بالحساب
+      والبيانات الشخصية التي لا توجد حاجة قانونية
+      أو تشغيلية مشروعة للاحتفاظ بها.
+    </p>
+
+    <p>
+      قد تبقى بعض المعلومات لفترة محدودة عند وجود
+      التزام قانوني أو ضرورة أمنية مشروعة.
+    </p>
+
+    <p>
+      يمكنك طلب حذف حسابك وبياناتك عبر إرسال طلب
+      من قسم «الطلبات» داخل التطبيق، أو عبر البريد
+      الإلكتروني الرسمي الموضح في قسم التواصل
+      أسفل هذه الصفحة، وسيتم تنفيذ الطلب خلال
+      مدة معقولة بعد التحقق من هوية صاحب الحساب.
+    </p>
+
+  </section>
+
+  <section class="section" id="children">
+
+    <h2>10. خصوصية الأطفال</h2>
+
+    <p>
+      لا يستهدف التطبيق جمع المعلومات الشخصية
+      من الأطفال دون السن المسموح به قانونًا
+      دون موافقة ولي الأمر عند اشتراطها.
+    </p>
+
+    <p>
+      إذا تبيّن لنا أنه تم تقديم معلومات شخصية
+      من طفل بطريقة تخالف القوانين المعمول بها،
+      فسنتخذ الإجراءات المناسبة لمعالجة ذلك.
+    </p>
+
+  </section>
+
+  <section class="section" id="rights">
+
+    <h2>11. حقوق المستخدم</h2>
+
+    <p>
+      يتمتع المستخدم، وفقًا للقوانين المعمول بها،
+      بحقوق تشمل:
+    </p>
+
+    <ul>
+
+      <li>معرفة المعلومات الشخصية التي يتم التعامل معها.</li>
+
+      <li>طلب تصحيح المعلومات غير الدقيقة.</li>
+
+      <li>طلب حذف الحساب والمعلومات المرتبطة به.</li>
+
+      <li>إدارة أذونات التطبيق من إعدادات الجهاز.</li>
+
+      <li>التحكم في الإشعارات والتفضيلات المتاحة.</li>
+
+      <li>
+        الاعتراض على بعض عمليات معالجة المعلومات
+        عندما يمنح القانون هذا الحق.
+      </li>
+
+    </ul>
+
+  </section>
+
+  <section class="section" id="external">
+
+    <h2>12. الروابط والخدمات الخارجية</h2>
+
+    <p>
+      قد يحتوي التطبيق على روابط أو خدمات تابعة
+      لجهات خارجية. تخضع هذه الخدمات لسياسات الخصوصية
+      الخاصة بها، ولا نتحكم بشكل كامل في ممارساتها.
+    </p>
+
+    <p>
+      ننصح المستخدم بمراجعة سياسة الخصوصية الخاصة
+      بأي خدمة خارجية يتعامل معها.
+    </p>
+
+  </section>
+
+  <section class="section" id="changes">
+
+    <h2>13. التعديلات على سياسة الخصوصية</h2>
+
+    <p>
+      قد نقوم بتحديث هذه السياسة من وقت لآخر
+      لمواكبة التغييرات في التطبيق أو الخدمات
+      أو المتطلبات القانونية.
+    </p>
+
+    <p>
+      سيتم نشر النسخة المحدثة في هذه الصفحة
+      مع تعديل تاريخ آخر تحديث، وقد يتم إخطار
+      المستخدم بالتغييرات المهمة عند الحاجة.
+    </p>
+
+  </section>
+
+  <section class="section" id="contact">
+
+    <h2>14. التواصل معنا</h2>
+
+    <p>
+      إذا كانت لديك أسئلة أو استفسارات تتعلق
+      بسياسة الخصوصية أو ترغب في تقديم طلب
+      متعلق بمعلوماتك الشخصية، يمكنك التواصل معنا:
+    </p>
+
+    <div class="contact">
+
+      <h3>Manhwa Gerx</h3>
+
+      <p>
+        البريد الإلكتروني الرسمي:
+      </p>
+
+      <a href="mailto:manhwagerx@gmail.com">
+        manhwagerx@gmail.com
+      </a>
+
+      <p style="margin-top:12px;">
+        اسم التطبيق: Manhwa Gerx
+      </p>
+
+    </div>
+
+  </section>
+
+  <footer class="footer">
+
+    <p>
+      <strong>MANHWA GERX</strong>
+    </p>
+
+    <p>جميع الحقوق محفوظة © 2026</p>
+
+    <p>نشكرك على ثقتك واستخدامك للتطبيق.</p>
+
+  </footer>
+
+</main>
+
+</body>
+</html>
