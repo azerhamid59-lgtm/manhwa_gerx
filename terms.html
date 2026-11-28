@@ -314,12 +314,46 @@ a:hover {
     padding: 16px;
   }
 }
+* {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 18px;
+  transition: .2s;
+}
+
+.back-btn:hover {
+  border-color: var(--red);
+  background: #261719;
+  text-decoration: none;
+}
+
+.back-btn .arr {
+  color: var(--red);
+  font-size: 16px;
+  line-height: 1;
+}
 </style>
 </head>
 
 <body>
 
 <main class="container">
+
+  <a class="back-btn" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/"><span class="arr">&#8594;</span> العودة إلى التطبيق</a>
 
   <header class="header">
 
@@ -882,6 +916,10 @@ a:hover {
 
   </div>
 
+  <div style="text-align:center; margin-top:25px;">
+    <a class="back-btn" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/"><span class="arr">&#8594;</span> العودة إلى التطبيق</a>
+  </div>
+
   <footer class="footer">
 
     <p><strong>MANHWA GERX</strong></p>
@@ -893,6 +931,12 @@ a:hover {
   </footer>
 
 </main>
+
+<script>
+document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+document.addEventListener('copy', function(e) { e.preventDefault(); });
+document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+</script>
 
 </body>
 </html>
