@@ -143,17 +143,59 @@
         .drawer-item-left { display: flex; align-items: center; gap: 12px; }
         .drawer-section-title { padding: 12px 16px 4px 16px; font-size: 0.7rem; color: var(--text-secondary); font-weight: 700; }
 
-        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-main); z-index: 6000; display: none; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; }
-        .auth-page-full { width: 100%; max-width: 400px; margin: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 16px; }
+        /* ===== Auth (redesign v3: clean full-page, reference pattern, own identity) ===== */
+        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 6000; display: none; flex-direction: column; overflow-y: auto; background: radial-gradient(620px 340px at 50% -60px, rgba(227,38,54,0.13), rgba(227,38,54,0) 70%), #060607; color-scheme: dark; }
+        .auth-topbar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
+        .auth-back-btn { background: none; border: none; color: #fff; font-size: 1.35rem; cursor: pointer; padding: 8px; line-height: 1; transition: color 0.2s, transform 0.2s; }
+        .auth-back-btn:hover { color: var(--accent); transform: translateX(3px); }
+        .auth-page-full { position: relative; z-index: 2; flex: 1; width: 100%; display: flex; align-items: flex-start; justify-content: center; }
+        .ax-wrap { width: 100%; max-width: 430px; margin: 0 auto; padding: 10px 22px 42px; animation: axIn 0.35s ease; }
+        @keyframes axIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        .ax-logo-badge { width: 88px; height: 88px; margin: 8px auto 22px; border-radius: 24px; background: linear-gradient(150deg, #232329, #121214); border: 1px solid #2b2b31; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 34px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); }
+        .ax-logo-badge .lg { font-size: 2.5rem; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+        .ax-logo-badge .lg .w { color: #fff; }
+        .ax-logo-badge .lg .r { color: var(--accent); }
+        .ax-title { text-align: center; font-size: 1.7rem; font-weight: 800; margin-bottom: 6px; }
+        .ax-subtitle { text-align: center; color: #8f8f98; font-size: 0.92rem; margin-bottom: 30px; }
+        .ax-field { margin-bottom: 13px; text-align: right; }
+        .ax-input-wrap { position: relative; }
+        .ax-input-wrap input { width: 100%; background: #151518; border: 1px solid #26262b; border-radius: 14px; color: #fff; font-size: 0.96rem; padding: 16px 16px 16px 46px; outline: none; transition: border-color 0.2s, background 0.2s; font-family: inherit; color-scheme: dark; }
+        .ax-input-wrap input::placeholder { color: #6f6f78; }
+        .ax-input-wrap input:focus { border-color: #7c7c88; background: #191920; }
+        .ax-input-wrap input:-webkit-autofill, .ax-input-wrap input:-webkit-autofill:hover, .ax-input-wrap input:-webkit-autofill:focus, .ax-input-wrap input:-webkit-autofill:active { -webkit-text-fill-color: #ffffff; -webkit-box-shadow: 0 0 0 1000px #151518 inset; box-shadow: 0 0 0 1000px #151518 inset; caret-color: #ffffff; border-color: #26262b; transition: background-color 99999s ease-in-out 0s; }
+        .ax-field.invalid input { border-color: #e87c03; }
+        .ax-error { display: none; color: #e87c03; font-size: 0.76rem; font-weight: 700; margin-top: 6px; }
+        .ax-field.invalid .ax-error { display: block; }
+        .ax-eye { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
+        .auth-alert { display: none; padding: 12px 14px; border-radius: 12px; font-size: 0.84rem; line-height: 1.6; margin-bottom: 16px; text-align: right; }
+        .auth-alert.error { display: block; background: rgba(227,38,54,0.13); border: 1px solid rgba(227,38,54,0.55); color: #ffb9be; }
+        .auth-alert.success { display: block; background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.5); color: #a9ecca; }
+        .auth-alert button { background: none; border: none; color: #fff; font-weight: 800; text-decoration: underline; cursor: pointer; font-size: 0.84rem; padding: 0; }
+        .auth-btn { width: 100%; padding: 14px 18px; border-radius: 14px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.95rem; white-space: nowrap; transition: all 0.2s ease; font-family: inherit; }
+        .btn-google { background: #1b1b1f; border: 1px solid #2c2c33; color: #ffffff; border-radius: 14px; padding: 15px; font-size: 0.97rem; }
+        .btn-google:hover { background: #232329; border-color: #3a3a42; }
+        .btn-google svg { flex-shrink: 0; }
+        .btn-email-trigger { background: var(--accent); color: #ffffff; }
+        .btn-ax-primary { background: var(--accent); color: #fff; border-radius: 14px; font-size: 1.02rem; padding: 16px; }
+        .btn-ax-primary:hover { filter: brightness(1.1); }
+        .btn-ax-primary.is-disabled { background: #3d2b2d; color: #a49193; cursor: not-allowed; filter: none; }
+        .ax-divider { display: flex; align-items: center; gap: 14px; color: #8a8a93; font-size: 0.85rem; margin: 20px 0 18px; }
+        .ax-divider::before, .ax-divider::after { content: ""; flex: 1; height: 1px; background: #232328; }
+        .auth-forgot-link { display: inline-block; background: none; border: none; color: var(--accent); font-size: 0.88rem; font-weight: 700; cursor: pointer; padding: 4px 0; margin: 2px 0 6px; font-family: inherit; }
+        .auth-forgot-link:hover { text-decoration: underline; }
+        .ax-legal-line { text-align: center; color: #9a9aa3; font-size: 0.8rem; line-height: 2; margin: 14px auto 16px; max-width: 350px; }
+        .ax-legal-line .link { color: var(--accent); font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .ax-legal-line .link:hover { text-decoration: underline; }
+        .auth-switch { margin-top: 20px; color: #9a9aa3; font-size: 0.9rem; text-align: center; }
+        .auth-switch button { background: none; border: none; color: #fff; font-weight: 800; font-size: 0.9rem; cursor: pointer; padding: 0; font-family: inherit; }
+        .auth-switch button:hover { text-decoration: underline; }
+        .auth-sent-icon { width: 78px; height: 78px; border-radius: 50%; background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.5); color: #2ecc71; font-size: 2rem; display: flex; align-items: center; justify-content: center; margin: 6px auto 20px; }
         .auth-app-title { font-size: 2.3rem; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 8px; }
         .auth-app-title .part-white { color: #ffffff; }
         .auth-app-title .part-pink { color: var(--accent); text-shadow: 0 0 15px var(--accent-glow); }
-        .auth-welcome-heading { font-size: 1.35rem; font-weight: 800; color: #ffffff; margin-bottom: 6px; }
-        .auth-subheading { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 32px; max-width: 340px; }
-        .auth-action-box { width: 100%; background: transparent; border: none; padding: 0; box-shadow: none; text-align: right; display: flex; flex-direction: column; gap: 12px; }
-        .auth-btn { width: 100%; padding: 14px 18px; border-radius: 14px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.95rem; white-space: nowrap; transition: all 0.2s ease; }
-        .btn-google { background: #ffffff; color: #000000; }
-        .btn-email-trigger { background: var(--accent); color: #ffffff; }
+        .auth-welcome-heading { font-size: 1.75rem; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+        .auth-subheading { font-size: 0.88rem; color: #b3b3b3; line-height: 1.6; margin-bottom: 22px; }
+        .auth-action-box { width: 100%; text-align: right; display: flex; flex-direction: column; }
         .auth-input-group { margin-bottom: 16px; text-align: right; }
         .auth-input-group label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 6px; }
         .auth-input-field-wrapper { position: relative; display: flex; align-items: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; transition: border-color 0.2s; }
@@ -163,9 +205,10 @@
         .btn-submit-disabled { background: #2a2a35 !important; color: #666677 !important; cursor: not-allowed !important; opacity: 0.7; }
         .btn-submit-active { background: var(--accent) !important; color: #ffffff !important; cursor: pointer !important; }
         .auth-error-msg { color: var(--danger-bright); font-size: 0.78rem; font-weight: 700; margin-top: 6px; display: none; align-items: center; gap: 6px; }
-        .auth-legal-footer { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 36px; font-size: 0.78rem; }
-        .auth-legal-footer span { color: var(--text-secondary); cursor: pointer; }
-        .auth-legal-divider { color: var(--border); }
+        .auth-legal-footer { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 26px; font-size: 0.76rem; }
+        .auth-legal-footer span { color: #8c8c8c; cursor: pointer; }
+        .auth-legal-footer span:hover { color: #fff; text-decoration: underline; }
+        .auth-legal-divider { color: #3a3a42; }
 
         .guest-gate-overlay, .notification-confirm-modal-overlay, .download-confirm-overlay,
         .title-modal-overlay, .rating-modal-overlay, .rules-modal-overlay, .options-modal-overlay, .report-modal-overlay, .download-progress-overlay, .request-modal-overlay {
@@ -699,7 +742,7 @@
         </div>
     </div>
 
-    <div class="auth-overlay" id="authOverlay"><div class="auth-page-full" id="authBoxContainer"></div></div>
+    <div class="auth-overlay" id="authOverlay"><div class="auth-topbar"><button class="auth-back-btn" onclick="authBackAction()" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><span></span></div><div class="auth-page-full" id="authBoxContainer"></div></div>
 
     <div class="drawer-overlay" id="drawerOverlay"></div>
     <div class="side-drawer" id="sideDrawer">
@@ -1490,6 +1533,7 @@
                 } else { currentUser = null; }
                 
                 db.auth.onAuthStateChange(async (event, session) => {
+                    if (event === 'PASSWORD_RECOVERY') { renderAuthModalState('new-password'); }
                     if (session && session.user) {
                         currentUser = session.user;
                         localStorage.setItem('mg_username', currentUser.user_metadata?.username || currentUser.email.split('@')[0]);
@@ -1532,67 +1576,236 @@
             }
         }
 
+        let _authSentContext = 'confirm';
+        let _authPendingEmail = '';
+
+        function closeAuthOverlay() {
+            const overlay = document.getElementById('authOverlay');
+            if (overlay) overlay.style.display = 'none';
+        }
+
+        function buildAuthCollage() {
+            const bg = document.getElementById('authBg');
+            if (!bg || bg.dataset.built === '1') return;
+            const covers = (typeof currentManhwaList !== 'undefined' ? currentManhwaList : [])
+                .map(m => m.cover).filter(Boolean).slice(0, 12);
+            if (covers.length >= 4) {
+                bg.innerHTML = '<div class="auth-bg-grid">' + covers.map(c => `<img src="${c}" alt="" loading="lazy" onerror="this.remove()">`).join('') + '</div>';
+                bg.dataset.built = '1';
+            }
+        }
+
+        function authErrorText(err) {
+            const msg = (err && (err.message || '')) + '';
+            const code = (err && (err.code || '')) + '';
+            if (/invalid login credentials/i.test(msg)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة. تأكد من البيانات وحاول مجدداً.';
+            if (/email not confirmed/i.test(msg) || code === 'email_not_confirmed') return 'لم يتم تأكيد بريدك الإلكتروني بعد. تفقد بريدك واضغط رابط التأكيد، أو اطلب إعادة الإرسال.';
+            if (/user already registered/i.test(msg) || code === 'user_already_exists') return 'هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول بدلاً من إنشاء حساب جديد.';
+            if (/password should be at least/i.test(msg) || code === 'weak_password') return 'كلمة المرور ضعيفة. يجب أن تكون 6 أحرف على الأقل.';
+            if (/unable to validate email|invalid email/i.test(msg)) return 'صيغة البريد الإلكتروني غير صحيحة.';
+            if (/rate limit|for security purposes|too many/i.test(msg) || /rate_limit/.test(code)) return 'محاولات كثيرة في وقت قصير. انتظر قليلاً ثم حاول مجدداً.';
+            if (/failed to fetch|network/i.test(msg)) return 'تعذر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مجدداً.';
+            return 'حدث خطأ غير متوقع. حاول مجدداً بعد قليل.';
+        }
+
+        function setAuthAlert(html, type) {
+            const el = document.getElementById('authAlert');
+            if (!el) return;
+            if (!html) { el.className = 'auth-alert'; el.innerHTML = ''; return; }
+            el.className = 'auth-alert ' + (type || 'error');
+            el.innerHTML = html;
+        }
+
+        function axField(opts) {
+            return `<div class="ax-field" id="wrap_${opts.id}">
+                <div class="ax-input-wrap">
+                    <input type="${opts.type}" id="${opts.id}" placeholder="${opts.placeholder || ''}" aria-label="${opts.label}" autocomplete="${opts.autocomplete || 'off'}" ${opts.oninput ? `oninput="${opts.oninput}"` : ''}>
+                    ${opts.eye ? `<button type="button" class="auth-password-toggle ax-eye" onclick="togglePasswordVisibility('${opts.id}', this)" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye-slash"></i></button>` : ''}
+                </div>
+                <div class="ax-error" id="err_${opts.id}"></div>
+            </div>`;
+        }
+
+        function setFieldError(inputId, msg) {
+            const wrap = document.getElementById('wrap_' + inputId);
+            const err = document.getElementById('err_' + inputId);
+            if (!wrap || !err) return;
+            if (msg) { wrap.classList.add('invalid'); err.textContent = msg; }
+            else { wrap.classList.remove('invalid'); err.textContent = ''; }
+        }
+
+        function authGoogleBlock() {
+            return `<button class="auth-btn btn-google" id="btnGoogleAuth"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> تسجيل الدخول من خلال جوجل</button>
+                    <div class="ax-divider">أو</div>`;
+        }
+
+        function authLegalFooter() {
+            return `<div class="auth-legal-footer"><span onclick="closeAuthOverlay(); navigateTo('privacy');">سياسة الخصوصية</span><span class="auth-legal-divider">•</span><span onclick="closeAuthOverlay(); navigateTo('terms');">شروط الاستخدام</span></div>`;
+        }
+
+        function wireAuthEnter(submitBtnId) {
+            const box = document.getElementById('authBoxContainer');
+            if (!box) return;
+            box.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') { e.preventDefault(); document.getElementById(submitBtnId)?.click(); }
+                });
+            });
+        }
+
+        let _authCurrentState = 'main';
+
+        function authBackAction() {
+            if (['register', 'forgot', 'check-email'].includes(_authCurrentState)) renderAuthModalState('login');
+            else closeAuthOverlay();
+        }
+
+        function authColumn(o) {
+            return `<div class="ax-wrap">
+                <div class="ax-logo-badge"><span class="lg"><span class="w">M</span><span class="r">G</span></span></div>
+                <h2 class="ax-title">${o.title}</h2>
+                <p class="ax-subtitle">${o.subtitle}</p>
+                <div class="auth-alert" id="authAlert"></div>
+                <div class="auth-action-box">
+                    ${o.formHTML}
+                </div>
+                ${o.switchHTML || ''}
+            </div>`;
+        }
+
+        function authLegalLine(actionWord) {
+            return `<p class="ax-legal-line">بالضغط على ${actionWord} فأنت تقر بموافقتك على <span class="link" onclick="closeAuthOverlay(); navigateTo('privacy');">سياسة الخصوصية</span> و<span class="link" onclick="closeAuthOverlay(); navigateTo('terms');">شروط الاستخدام</span></p>`;
+        }
+
         function renderAuthModalState(state = 'main') {
             const overlay = document.getElementById('authOverlay');
             const box = document.getElementById('authBoxContainer');
             if (!overlay || !box) return;
             overlay.style.display = 'flex';
-            if (state === 'main') {
-                box.innerHTML = `
-                    <div style="width:100%; display:flex; justify-content:flex-end; margin-bottom:10px;"><button class="header-action-icon" onclick="document.getElementById('authOverlay').style.display='none'"><i class="fa-solid fa-xmark" style="font-size:1.4rem;"></i></button></div>
-                    <div class="auth-app-title"><span class="part-white">Manhwa</span><span class="part-pink">Gerx</span></div>
-                    <h2 class="auth-welcome-heading">مرحبا بك</h2>
-                    <p class="auth-subheading">منصتك الاحترافية لقراءة المانهوا والمانغا.</p>
-                    <div class="auth-action-box">
-                        <button class="auth-btn btn-google" id="btnGoogleAuth"><i class="fa-brands fa-google" style="color:#4285F4;"></i> متابعة باستخدام Google</button>
-                        <button class="auth-btn btn-email-trigger" onclick="renderAuthModalState('login')"><i class="fa-solid fa-envelope"></i> تسجيل الدخول بالبريد</button>
-                    </div>
-                    <div class="auth-legal-footer"><span onclick="document.getElementById('authOverlay').style.display='none'; navigateTo('privacy');">سياسة الخصوصية</span><span class="auth-legal-divider">•</span><span onclick="document.getElementById('authOverlay').style.display='none'; navigateTo('terms');">شروط الاستخدام</span></div>`;
+            _authCurrentState = state;
+            if (state === 'main' || state === 'login') {
+                box.innerHTML = authColumn({
+                    title: 'تسجيل الدخول',
+                    subtitle: 'مرحباً بعودتك',
+                    formHTML: `
+                        ${authGoogleBlock()}
+                        ${axField({ id: 'loginEmailInput', type: 'email', label: 'البريد الإلكتروني', placeholder: 'البريد الإلكتروني', autocomplete: 'email', oninput: 'validateLoginFormInputs()' })}
+                        ${axField({ id: 'loginPassInput', type: 'password', label: 'كلمة المرور', placeholder: 'كلمة المرور', autocomplete: 'current-password', eye: true, oninput: 'validateLoginFormInputs()' })}
+                        <div><button type="button" class="auth-forgot-link" onclick="renderAuthModalState('forgot')">نسيت كلمة المرور؟</button></div>
+                        ${authLegalLine('تسجيل الدخول')}
+                        <button class="auth-btn btn-ax-primary is-disabled" id="submitLoginBtn" disabled>تسجيل الدخول</button>`,
+                    switchHTML: `<div class="auth-switch">ليس لديك حساب؟ <button onclick="renderAuthModalState('register')">أنشئ حسابك</button></div>`
+                });
                 document.getElementById('btnGoogleAuth').onclick = handleGoogleOAuth;
-            } else if (state === 'login') {
-                box.innerHTML = `
-                    <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:20px;"><div class="logo-image-style"><span class="part-white">Manhwa</span><span class="part-pink">Gerx</span></div><button class="header-action-icon" onclick="renderAuthModalState('main')"><i class="fa-solid fa-arrow-right"></i></button></div>
-                    <h2 class="auth-welcome-heading" style="margin-bottom:18px;">تسجيل الدخول</h2>
-                    <div class="auth-action-box">
-                        <div class="auth-input-group"><label>البريد الإلكتروني</label><div class="auth-input-field-wrapper"><input type="email" id="loginEmailInput" placeholder="أدخل البريد" oninput="validateLoginFormInputs()"></div><div class="auth-error-msg" id="emailErrorMsg">صيغة غير صحيحة</div></div>
-                        <div class="auth-input-group"><label>كلمة المرور</label><div class="auth-input-field-wrapper"><input type="password" id="loginPassInput" placeholder="••••••••" oninput="validateLoginFormInputs()"><button class="auth-password-toggle" onclick="togglePasswordVisibility('loginPassInput', this)"><i class="fa-solid fa-eye"></i></button></div></div>
-                        <button class="auth-btn btn-submit-disabled" id="submitLoginBtn" disabled>تسجيل الدخول</button>
-                        <span style="text-align:center; font-size:0.8rem; color:var(--text-secondary); margin-top:14px; cursor:pointer;" onclick="renderAuthModalState('register')">ليس لديك حساب؟ <strong style="color:var(--accent);">أنشئ حساباً</strong></span>
-                    </div>`;
                 document.getElementById('submitLoginBtn').onclick = handleEmailLogin;
+                wireAuthEnter('submitLoginBtn');
             } else if (state === 'register') {
-                box.innerHTML = `
-                    <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:20px;"><div class="logo-image-style"><span class="part-white">Manhwa</span><span class="part-pink">Gerx</span></div><button class="header-action-icon" onclick="renderAuthModalState('login')"><i class="fa-solid fa-arrow-right"></i></button></div>
-                    <h2 class="auth-welcome-heading" style="margin-bottom:18px;">إنشاء حساب</h2>
-                    <div class="auth-action-box">
-                        <div class="auth-input-group"><label>اسم المستخدم</label><div class="auth-input-field-wrapper"><input type="text" id="regUsernameInput" placeholder="اسم المستخدم"></div></div>
-                        <div class="auth-input-group"><label>البريد</label><div class="auth-input-field-wrapper"><input type="email" id="regEmailInput" placeholder="name@example.com"></div></div>
-                        <div class="auth-input-group"><label>كلمة المرور</label><div class="auth-input-field-wrapper"><input type="password" id="regPassInput"><button class="auth-password-toggle" onclick="togglePasswordVisibility('regPassInput', this)"><i class="fa-solid fa-eye"></i></button></div></div>
-                        <div class="auth-input-group"><label>تأكيد كلمة المرور</label><div class="auth-input-field-wrapper"><input type="password" id="regConfirmPassInput"><button class="auth-password-toggle" onclick="togglePasswordVisibility('regConfirmPassInput', this)"><i class="fa-solid fa-eye"></i></button></div></div>
-                        <div style="display:flex; gap:8px; margin: 14px 0; font-size:0.75rem;"><input type="checkbox" id="termsCheckbox" style="accent-color:var(--accent);"><label for="termsCheckbox" style="cursor:pointer;">أوافق على الشروط وقواعد المجتمع.</label></div>
-                        <button class="auth-btn btn-email-trigger" id="submitRegisterBtn">إنشاء الحساب</button>
-                    </div>`;
+                box.innerHTML = authColumn({
+                    title: 'إنشاء حساب',
+                    subtitle: 'انضم إلى مجتمع قرّاء ManhwaGerx',
+                    formHTML: `
+                        ${authGoogleBlock()}
+                        ${axField({ id: 'regUsernameInput', type: 'text', label: 'اسم المستخدم', placeholder: 'اسم المستخدم', autocomplete: 'username', oninput: 'validateRegisterFormInputs()' })}
+                        ${axField({ id: 'regEmailInput', type: 'email', label: 'البريد الإلكتروني', placeholder: 'البريد الإلكتروني', autocomplete: 'email', oninput: 'validateRegisterFormInputs()' })}
+                        ${axField({ id: 'regPassInput', type: 'password', label: 'كلمة المرور', placeholder: 'كلمة المرور (6 أحرف على الأقل)', autocomplete: 'new-password', eye: true, oninput: 'validateRegisterFormInputs()' })}
+                        ${axField({ id: 'regConfirmPassInput', type: 'password', label: 'تأكيد كلمة المرور', placeholder: 'تأكيد كلمة المرور', autocomplete: 'new-password', eye: true, oninput: 'validateRegisterFormInputs()' })}
+                        ${authLegalLine('إنشاء الحساب')}
+                        <button class="auth-btn btn-ax-primary is-disabled" id="submitRegisterBtn" disabled>إنشاء الحساب</button>`,
+                    switchHTML: `<div class="auth-switch">لديك حساب بالفعل؟ <button onclick="renderAuthModalState('login')">تسجيل الدخول</button></div>`
+                });
+                document.getElementById('btnGoogleAuth').onclick = handleGoogleOAuth;
                 document.getElementById('submitRegisterBtn').onclick = handleEmailRegister;
+                wireAuthEnter('submitRegisterBtn');
+            } else if (state === 'forgot') {
+                box.innerHTML = authColumn({
+                    title: 'استعادة كلمة المرور',
+                    subtitle: 'سنرسل إليك رابطاً لإعادة تعيينها',
+                    formHTML: `
+                        ${axField({ id: 'forgotEmailInput', type: 'email', label: 'البريد الإلكتروني', placeholder: 'البريد الإلكتروني', autocomplete: 'email', oninput: 'validateForgotFormInputs()' })}
+                        <button class="auth-btn btn-ax-primary is-disabled" id="submitForgotBtn" disabled>إرسال رابط الاستعادة</button>`,
+                    switchHTML: `<div class="auth-switch">تذكرت كلمة المرور؟ <button onclick="renderAuthModalState('login')">عودة إلى تسجيل الدخول</button></div>`
+                });
+                document.getElementById('submitForgotBtn').onclick = handleForgotPassword;
+                wireAuthEnter('submitForgotBtn');
+            } else if (state === 'new-password') {
+                box.innerHTML = authColumn({
+                    title: 'كلمة مرور جديدة',
+                    subtitle: 'اختر كلمة مرور جديدة لحسابك',
+                    formHTML: `
+                        ${axField({ id: 'newPassInput', type: 'password', label: 'كلمة المرور الجديدة', placeholder: 'كلمة المرور الجديدة (6 أحرف على الأقل)', autocomplete: 'new-password', eye: true, oninput: 'validateNewPassFormInputs()' })}
+                        ${axField({ id: 'newPassConfirmInput', type: 'password', label: 'تأكيد كلمة المرور الجديدة', placeholder: 'تأكيد كلمة المرور الجديدة', autocomplete: 'new-password', eye: true, oninput: 'validateNewPassFormInputs()' })}
+                        <button class="auth-btn btn-ax-primary is-disabled" id="submitNewPassBtn" disabled>حفظ كلمة المرور</button>`,
+                    switchHTML: ''
+                });
+                document.getElementById('submitNewPassBtn').onclick = handleSetNewPassword;
+                wireAuthEnter('submitNewPassBtn');
+            } else if (state === 'check-email') {
+                const isReset = _authSentContext === 'reset';
+                box.innerHTML = `
+                <div class="ax-wrap" style="text-align:center;">
+                    <div class="auth-sent-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <h2 class="ax-title">${isReset ? 'تم إرسال رابط الاستعادة' : 'تفقد بريدك الإلكتروني'}</h2>
+                    <p class="ax-subtitle" style="line-height:2;">${isReset
+                        ? 'أرسلنا رابط إعادة تعيين كلمة المرور إلى' : 'أرسلنا رسالة تأكيد إلى'} <strong style="color:#fff;">${_authPendingEmail}</strong><br>${isReset
+                        ? 'اضغط الرابط في الرسالة لتعيين كلمة مرور جديدة.' : 'اضغط رابط التأكيد في الرسالة لتفعيل حسابك، ثم سجّل الدخول.'}<br>لا تنسَ تفقد مجلد الرسائل غير المرغوبة (Spam) إن لم تجدها.</p>
+                    <button class="auth-btn btn-ax-primary" onclick="renderAuthModalState('login')">عودة إلى تسجيل الدخول</button>
+                </div>`;
             }
         }
+
+        const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         function validateLoginFormInputs() {
             const emailVal = document.getElementById('loginEmailInput')?.value.trim() || '';
             const passVal = document.getElementById('loginPassInput')?.value || '';
             const submitBtn = document.getElementById('submitLoginBtn');
             if (!submitBtn) return;
-            const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
-            const isPassValid = passVal.length >= 6;
-            document.getElementById('emailErrorMsg').style.display = (emailVal.length > 0 && !isEmailValid) ? 'flex' : 'none';
-            submitBtn.classList.toggle('btn-submit-active', isEmailValid && isPassValid);
-            submitBtn.classList.toggle('btn-submit-disabled', !(isEmailValid && isPassValid));
-            submitBtn.disabled = !(isEmailValid && isPassValid);
+            const isEmailValid = EMAIL_RE.test(emailVal);
+            setFieldError('loginEmailInput', (emailVal.length > 0 && !isEmailValid) ? 'صيغة البريد الإلكتروني غير صحيحة.' : '');
+            const ok = isEmailValid && passVal.length >= 1;
+            submitBtn.disabled = !ok;
+            submitBtn.classList.toggle('is-disabled', !ok);
+        }
+
+        function validateRegisterFormInputs() {
+            const username = document.getElementById('regUsernameInput')?.value.trim() || '';
+            const email = document.getElementById('regEmailInput')?.value.trim() || '';
+            const pass = document.getElementById('regPassInput')?.value || '';
+            const confirm = document.getElementById('regConfirmPassInput')?.value || '';
+            const submitBtn = document.getElementById('submitRegisterBtn');
+            if (!submitBtn) return;
+            setFieldError('regUsernameInput', (username.length > 0 && username.length < 3) ? 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل.' : '');
+            setFieldError('regEmailInput', (email.length > 0 && !EMAIL_RE.test(email)) ? 'صيغة البريد الإلكتروني غير صحيحة.' : '');
+            setFieldError('regPassInput', (pass.length > 0 && pass.length < 6) ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : '');
+            setFieldError('regConfirmPassInput', (confirm.length > 0 && confirm !== pass) ? 'كلمتا المرور غير متطابقتين.' : '');
+            const ok = username.length >= 3 && EMAIL_RE.test(email) && pass.length >= 6 && confirm === pass;
+            submitBtn.disabled = !ok;
+            submitBtn.classList.toggle('is-disabled', !ok);
+        }
+
+        function validateForgotFormInputs() {
+            const email = document.getElementById('forgotEmailInput')?.value.trim() || '';
+            const submitBtn = document.getElementById('submitForgotBtn');
+            if (!submitBtn) return;
+            setFieldError('forgotEmailInput', (email.length > 0 && !EMAIL_RE.test(email)) ? 'صيغة البريد الإلكتروني غير صحيحة.' : '');
+            const ok = EMAIL_RE.test(email);
+            submitBtn.disabled = !ok;
+            submitBtn.classList.toggle('is-disabled', !ok);
         }
 
         function togglePasswordVisibility(inputId, btnEl) {
             const input = document.getElementById(inputId); if (!input) return;
-            if (input.type === 'password') { input.type = 'text'; btnEl.innerHTML = `<i class="fa-solid fa-eye-slash"></i>`; }
-            else { input.type = 'password'; btnEl.innerHTML = `<i class="fa-solid fa-eye"></i>`; }
+            if (input.type === 'password') { input.type = 'text'; btnEl.innerHTML = `<i class="fa-solid fa-eye"></i>`; }
+            else { input.type = 'password'; btnEl.innerHTML = `<i class="fa-solid fa-eye-slash"></i>`; }
+        }
+
+        async function handleResendConfirmation(email) {
+            if (!db || !email) return;
+            try {
+                const { error } = await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: 'https://azerhamid59-lgtm.github.io/manhwa_gerx/' } });
+                if (error) throw error;
+                setAuthAlert('تمت إعادة إرسال رسالة التأكيد إلى بريدك. تفقد صندوق الوارد ومجلد Spam.', 'success');
+            } catch (err) { setAuthAlert(authErrorText(err), 'error'); }
         }
 
         async function handleEmailLogin() {
@@ -1600,36 +1813,98 @@
             const password = document.getElementById('loginPassInput').value;
             if (!email || !password || !db) return;
             const btn = document.getElementById('submitLoginBtn');
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري...`; btn.disabled = true;
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري تسجيل الدخول...`; btn.disabled = true;
+            setAuthAlert('', 'error');
             try {
                 const { error } = await db.auth.signInWithPassword({ email, password });
                 if (error) throw error;
-                document.getElementById('authOverlay').style.display = 'none';
+                closeAuthOverlay();
+                showToast('تم تسجيل الدخول بنجاح. أهلاً بعودتك!', 'success');
                 updateProfileUI();
-            } catch (err) { showToast("خطأ في البريد أو كلمة المرور.", "error"); }
-            finally { btn.innerHTML = `تسجيل الدخول`; btn.disabled = false; }
+            } catch (err) {
+                let html = authErrorText(err);
+                if ((err && err.code === 'email_not_confirmed') || /email not confirmed/i.test(err?.message || '')) {
+                    html += ` <button onclick="handleResendConfirmation('${email.replace(/'/g, '')}')">إعادة إرسال رسالة التأكيد</button>`;
+                }
+                setAuthAlert(html, 'error');
+            }
+            finally { btn.innerHTML = original; btn.disabled = false; validateLoginFormInputs(); }
         }
 
         async function handleEmailRegister() {
             const username = document.getElementById('regUsernameInput').value.trim();
             const email = document.getElementById('regEmailInput').value.trim();
             const password = document.getElementById('regPassInput').value;
-            const confirmPass = document.getElementById('regConfirmPassInput').value;
-            const termsChecked = document.getElementById('termsCheckbox').checked;
-            if (!username || !email || !password || !confirmPass) { showToast("الرجاء تعبئة جميع الحقول.", "error"); return; }
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast("صيغة البريد الإلكتروني غير صحيحة.", "error"); return; }
-            if (password !== confirmPass) { showToast("كلمتا المرور غير متطابقتين.", "error"); return; }
-            if (password.length < 6) { showToast("كلمة المرور قصيرة جداً.", "error"); return; }
-            if (!termsChecked) { showToast("يجب الموافقة على الشروط.", "error"); return; }
             if (!db) return;
             const btn = document.getElementById('submitRegisterBtn');
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`; btn.disabled = true;
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري إنشاء الحساب...`; btn.disabled = true;
+            setAuthAlert('', 'error');
             try {
-                const { data, error } = await db.auth.signUp({ email, password, options: { data: { username } } });
+                const { data, error } = await db.auth.signUp({ email, password, options: { data: { username }, emailRedirectTo: 'https://azerhamid59-lgtm.github.io/manhwa_gerx/' } });
                 if (error) throw error;
-                if (data.user) { document.getElementById('authOverlay').style.display = 'none'; updateProfileUI(); }
-            } catch (err) { showToast("خطأ: " + (err.message || 'غير معروف'), "error"); }
-            finally { btn.innerHTML = `إنشاء الحساب`; btn.disabled = false; }
+                if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                    setAuthAlert('هذا البريد مسجل مسبقاً. جرّب تسجيل الدخول بدلاً من إنشاء حساب جديد.', 'error');
+                    return;
+                }
+                if (data.session) {
+                    closeAuthOverlay();
+                    showToast('تم إنشاء حسابك بنجاح. أهلاً بك في ManhwaGerx!', 'success');
+                    updateProfileUI();
+                } else {
+                    _authSentContext = 'confirm';
+                    _authPendingEmail = email;
+                    renderAuthModalState('check-email');
+                }
+            } catch (err) { setAuthAlert(authErrorText(err), 'error'); }
+            finally { btn.innerHTML = original; btn.disabled = false; validateRegisterFormInputs(); }
+        }
+
+        async function handleForgotPassword() {
+            const email = document.getElementById('forgotEmailInput').value.trim();
+            if (!email || !db) return;
+            const btn = document.getElementById('submitForgotBtn');
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...`; btn.disabled = true;
+            setAuthAlert('', 'error');
+            try {
+                const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: 'https://azerhamid59-lgtm.github.io/manhwa_gerx/' });
+                if (error) throw error;
+                _authSentContext = 'reset';
+                _authPendingEmail = email;
+                renderAuthModalState('check-email');
+            } catch (err) { setAuthAlert(authErrorText(err), 'error'); }
+            finally { const b = document.getElementById('submitForgotBtn'); if (b) { b.innerHTML = original; b.disabled = false; validateForgotFormInputs(); } }
+        }
+
+        function validateNewPassFormInputs() {
+            const pass = document.getElementById('newPassInput')?.value || '';
+            const confirm = document.getElementById('newPassConfirmInput')?.value || '';
+            const submitBtn = document.getElementById('submitNewPassBtn');
+            if (!submitBtn) return;
+            setFieldError('newPassInput', (pass.length > 0 && pass.length < 6) ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : '');
+            setFieldError('newPassConfirmInput', (confirm.length > 0 && confirm !== pass) ? 'كلمتا المرور غير متطابقتين.' : '');
+            const ok = pass.length >= 6 && confirm === pass;
+            submitBtn.disabled = !ok;
+            submitBtn.classList.toggle('is-disabled', !ok);
+        }
+
+        async function handleSetNewPassword() {
+            const password = document.getElementById('newPassInput').value;
+            if (!password || !db) return;
+            const btn = document.getElementById('submitNewPassBtn');
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`; btn.disabled = true;
+            setAuthAlert('', 'error');
+            try {
+                const { error } = await db.auth.updateUser({ password });
+                if (error) throw error;
+                closeAuthOverlay();
+                showToast('تم تحديث كلمة المرور بنجاح.', 'success');
+                updateProfileUI();
+            } catch (err) { setAuthAlert(authErrorText(err), 'error'); }
+            finally { const b = document.getElementById('submitNewPassBtn'); if (b) { b.innerHTML = original; b.disabled = false; validateNewPassFormInputs(); } }
         }
 
         async function handleGoogleOAuth() {
