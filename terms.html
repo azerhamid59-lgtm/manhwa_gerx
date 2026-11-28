@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+
+<meta name="description" content="شروط وأحكام استخدام تطبيق Manhwa Gerx.">
+
+<title>شروط الاستخدام | Manhwa Gerx</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #101010;
+  --surface: #191919;
+  --surface2: #202020;
+  --red: #E32636;
+  --text: #FFFFFF;
+  --muted: #A5A5A5;
+  --border: #303030;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  line-height: 1.9;
+}
+
+a {
+  color: var(--red);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: auto;
+  padding: 25px 0 60px;
+}
+
+.header {
+  padding: 30px 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #222222, #141414);
+  border-radius: 18px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  background: var(--red);
+  opacity: .07;
+  border-radius: 50%;
+  left: -50px;
+  top: -65px;
+}
+
+.brand {
+  color: var(--red);
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.header h1 {
+  font-size: 28px;
+  margin: 12px 0 5px;
+  font-weight: 800;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.update {
+  display: inline-block;
+  margin-top: 17px;
+  padding: 5px 13px;
+  border-radius: 7px;
+  background: #292929;
+  color: #ddd;
+  font-size: 12px;
+  border: 1px solid #383838;
+}
+
+.intro {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-right: 4px solid var(--red);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.intro p {
+  color: #d0d0d0;
+  font-size: 14px;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.navigation a {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: #ddd;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.navigation a:hover {
+  border-color: var(--red);
+  background: #261719;
+  color: white;
+}
+
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 22px;
+  margin-bottom: 15px;
+  scroll-margin-top: 20px;
+  transition: border-color .2s;
+}
+
+.section:hover {
+  border-color: #494949;
+}
+
+.section h2 {
+  font-size: 18px;
+  margin-bottom: 13px;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section h2::before {
+  content: "";
+  width: 4px;
+  height: 22px;
+  background: var(--red);
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.section p {
+  color: #c2c2c2;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.section ul {
+  padding-right: 23px;
+  color: #c2c2c2;
+  font-size: 14px;
+}
+
+.section li {
+  margin-bottom: 8px;
+}
+
+.section li::marker {
+  color: var(--red);
+}
+
+.section strong {
+  color: #fff;
+}
+
+.notice {
+  background: #211416;
+  border: 1px solid #54252b;
+  border-radius: 13px;
+  padding: 20px;
+  margin-top: 18px;
+}
+
+.notice h3 {
+  color: var(--red);
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.notice p {
+  color: #ccc;
+  font-size: 14px;
+}
+
+.contact {
+  background: #211416;
+  border: 1px solid #54252b;
+  border-radius: 13px;
+  padding: 21px;
+  margin-top: 18px;
+}
+
+.contact h3 {
+  color: var(--red);
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.contact p {
+  color: #ccc;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.contact a {
+  color: #ff6570;
+  font-weight: bold;
+  direction: ltr;
+  display: inline-block;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.footer strong {
+  color: var(--red);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--red);
+}
+
+@media(max-width:600px) {
+
+  .container {
+    width: 94%;
+    padding-top: 15px;
+  }
+
+  .header {
+    padding: 23px 17px;
+  }
+
+  .header h1 {
+    font-size: 24px;
+  }
+
+  .section {
+    padding: 17px;
+  }
+
+  .section h2 {
+    font-size: 16px;
+  }
+
+  .navigation {
+    gap: 7px;
+  }
+
+  .navigation a {
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+
+  .intro {
+    padding: 16px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+  <header class="header">
+
+    <div class="brand">MANHWA GERX</div>
+
+    <h1>شروط الاستخدام</h1>
+
+    <p>
+      يرجى قراءة هذه الشروط بعناية قبل استخدام التطبيق.
+    </p>
+
+    <span class="update">
+      آخر تحديث: 28 نوفمبر 2026
+    </span>
+
+  </header>
+
+  <div class="intro">
+
+    <p>
+      مرحبًا بك في <strong>Manhwa Gerx</strong>.
+      تحدد شروط الاستخدام هذه القواعد والأحكام
+      التي تنظم استخدام التطبيق وخدماته وميزاته.
+      باستخدامك للتطبيق، فإنك تقر بأنك قرأت هذه الشروط
+      وفهمتها وتوافق على الالتزام بها.
+    </p>
+
+  </div>
+
+  <nav class="navigation">
+
+    <a href="#acceptance">الموافقة</a>
+    <a href="#account">الحساب</a>
+    <a href="#services">الخدمات</a>
+    <a href="#content">المحتوى</a>
+    <a href="#community">المجتمع</a>
+    <a href="#prohibited">الممنوعات</a>
+    <a href="#ownership">الملكية</a>
+    <a href="#reports">الإبلاغ</a>
+    <a href="#termination">الحسابات</a>
+    <a href="#external">الخدمات الخارجية</a>
+    <a href="#liability">المسؤولية</a>
+    <a href="#changes">التعديلات</a>
+    <a href="#contact">التواصل</a>
+
+  </nav>
+
+  <section class="section" id="acceptance">
+
+    <h2>1. الموافقة على الشروط</h2>
+
+    <p>
+      عند الدخول إلى التطبيق أو استخدام أي من خدماته،
+      فإنك توافق على الالتزام بشروط الاستخدام هذه
+      وسياسة الخصوصية الخاصة بالتطبيق.
+    </p>
+
+    <p>
+      إذا كنت لا توافق على أي بند من هذه الشروط،
+      فيرجى التوقف عن استخدام التطبيق.
+    </p>
+
+    <p>
+      إذا كان المستخدم قاصرًا، فيجب عليه استخدام
+      التطبيق وفقًا للقوانين المعمول بها وبإشراف
+      ولي الأمر عند اشتراط ذلك.
+    </p>
+
+  </section>
+
+  <section class="section" id="account">
+
+    <h2>2. الحساب وإنشاء العضوية</h2>
+
+    <p>
+      توفر بعض ميزات Manhwa Gerx إمكانية إنشاء حساب
+      للاستفادة من الخدمات التفاعلية والشخصية.
+    </p>
+
+    <ul>
+
+      <li>
+        يجب تقديم معلومات صحيحة عند إنشاء الحساب.
+      </li>
+
+      <li>
+        يتحمل المستخدم مسؤولية الحفاظ على سرية
+        بيانات تسجيل الدخول الخاصة به.
+      </li>
+
+      <li>
+        يجب عدم مشاركة الحساب بطريقة تؤدي إلى
+        إساءة استخدام الخدمات.
+      </li>
+
+      <li>
+        لا يجوز انتحال شخصية مستخدم آخر أو استخدام
+        معلومات مضللة عند التسجيل.
+      </li>
+
+      <li>
+        يجب إبلاغ إدارة التطبيق عند الاشتباه
+        في استخدام الحساب دون إذن.
+      </li>
+
+    </ul>
+
+  </section>
+
+  <section class="section" id="services">
+
+    <h2>3. خدمات التطبيق</h2>
+
+    <p>
+      يقدم Manhwa Gerx مجموعة من الميزات والخدمات
+      المخصصة لعشاق المانهوا والمانغا والمانهوا الصينية،
+      وقد تشمل:
+    </p>
+
+    <ul>
+
+      <li>تصفح الأعمال ومعلوماتها.</li>
+
+      <li>قراءة الفصول المتاحة داخل التطبيق.</li>
+
+      <li>متابعة الأعمال وحفظ تقدم القراءة.</li>
+
+      <li>إضافة الأعمال إلى المكتبة والمفضلة.</li>
+
+      <li>تقييم الأعمال والتفاعل معها.</li>
+
+      <li>إضافة التعليقات والردود.</li>
+
+      <li>إنشاء التوصيات ومشاركتها مع المستخدمين.</li>
+
+      <li>استقبال الإشعارات المتعلقة بالتطبيق.</li>
+
+      <li>استخدام الميزات الأخرى التي قد تتم إضافتها مستقبلًا.</li>
+
+    </ul>
+
+    <p>
+      تحتفظ إدارة التطبيق بحق تطوير الخدمات أو
+      تعديل بعض الميزات أو إيقافها عند الحاجة،
+      مع مراعاة القوانين المعمول بها.
+    </p>
+
+  </section>
+
+  <section class="section" id="content">
+
+    <h2>4. المحتوى واستخدامه</h2>
+
+    <p>
+      يتيح التطبيق الوصول إلى معلومات وأعمال
+      وفصول ومحتويات مرتبطة بالمانهوا والمانغا
+      والمانهوا الصينية.
+    </p>
+
+    <p>
+      يجب على المستخدم الالتزام بالاستخدام الشخصي
+      والمشروع للمحتوى المتاح داخل التطبيق.
+    </p>
+
+    <ul>
+
+      <li>
+        يمنع نسخ المحتوى أو إعادة نشره أو توزيعه
+        دون الحصول على الحقوق أو الأذونات اللازمة.
+      </li>
+
+      <li>
+        يمنع استغلال محتوى التطبيق لأغراض تجارية
+        دون تصريح من أصحاب الحقوق.
+      </li>
+
+      <li>
+        يمنع استخدام التطبيق بطريقة تنتهك حقوق
+        المؤلفين أو الناشرين أو أصحاب الملكية الفكرية.
+      </li>
+
+      <li>
+        قد يختلف توفر الأعمال والفصول أو ترتيبها
+        وفقًا للتحديثات والحقوق والتوافر.
+      </li>
+
+    </ul>
+
+  </section>
+
+  <section class="section" id="community">
+
+    <h2>5. التعليقات والتقييمات والتوصيات</h2>
+
+    <p>
+      يتيح التطبيق للمستخدمين المسجلين المشاركة
+      في المجتمع من خلال التعليقات والردود
+      والتقييمات والتوصيات.
+    </p>
+
+    <p>
+      يتحمل كل مستخدم المسؤولية الكاملة عن
+      المحتوى الذي ينشره داخل التطبيق.
+    </p>
+
+    <ul>
+
+      <li>
+        يجب أن تكون التعليقات والآراء محترمة
+        ولا تتضمن إساءة للآخرين.
+      </li>
+
+      <li>
+        يجب أن تعبر التقييمات عن الرأي الحقيقي
+        للمستخدم وألا تكون مضللة عمدًا.
+      </li>
+
+      <li>
+        يجب أن تكون التوصيات والملاحظات مرتبطة
+        بالعمل الذي يتم التوصية به.
+      </li>
+
+      <li>
+        يمنع نشر معلومات شخصية تخص الآخرين
+        دون موافقتهم.
+      </li>
+
+      <li>
+        يمنع نشر محتوى غير قانوني أو مسيء
+        أو ينتهك حقوق الآخرين.
+      </li>
+
+      <li>
+        يمنع حرق أحداث الأعمال على القرّاء
+        الآخرين؛ عند مناقشة أحداث متقدمة
+        استخدم وسم «مفسد» المتاح في التعليقات.
+      </li>
+
+      <li>
+        يجب احترام التصنيفات العمرية وتحذيرات
+        المحتوى الظاهرة على بعض الأعمال،
+        وعدم تجاوزها لمن لا تناسبه.
+      </li>
+
+    </ul>
+
+    <p>
+      قد تقوم إدارة التطبيق بمراجعة المحتوى
+      المنشور واتخاذ الإجراءات المناسبة عند
+      مخالفة هذه الشروط.
+    </p>
+
+  </section>
+
+  <section class="section" id="prohibited">
+
+    <h2>6. الاستخدامات والسلوكيات المحظورة</h2>
+
+    <p>
+      يلتزم المستخدم بعدم استخدام التطبيق
+      في أي من الأنشطة التالية:
+    </p>
+
+    <ul>
+
+      <li>الإساءة أو التهديد أو التحرش بالمستخدمين.</li>
+
+      <li>نشر خطاب الكراهية أو التمييز أو التحريض على العنف.</li>
+
+      <li>نشر محتوى غير قانوني أو ضار.</li>
+
+      <li>انتحال شخصية الآخرين أو تقديم معلومات مزيفة.</li>
+
+      <li>نشر الإعلانات والروابط المزعجة دون إذن.</li>
+
+      <li>محاولة اختراق التطبيق أو تعطيل خدماته.</li>
+
+      <li>استغلال الأخطاء التقنية لتحقيق منافع غير مشروعة.</li>
+
+      <li>استخدام وسائل آلية للإضرار بالخدمات أو إساءة استخدامها.</li>
+
+      <li>نشر محتوى ينتهك حقوق الملكية الفكرية.</li>
+
+      <li>التلاعب بالتقييمات أو التوصيات أو التفاعلات.</li>
+
+    </ul>
+
+  </section>
+
+  <section class="section" id="ownership">
+
+    <h2>7. الملكية الفكرية</h2>
+
+    <p>
+      تخضع حقوق المحتوى والعلامات التجارية
+      والتصاميم والعناصر الخاصة بالتطبيق
+      للقوانين والحقوق المعمول بها.
+    </p>
+
+    <p>
+      لا يمنح استخدام التطبيق المستخدم أي حق
+      في امتلاك العلامة التجارية أو التصميم
+      أو المحتوى الذي لا يملكه.
+    </p>
+
+    <p>
+      تظل حقوق الأعمال والشخصيات والرسومات
+      والمواد التابعة لأصحابها الأصليين محفوظة
+      لهم، ولا يعني ظهورها في التطبيق انتقال
+      ملكيتها إلى إدارة التطبيق.
+    </p>
+
+    <p>
+      لا يجوز استخدام اسم Manhwa Gerx أو شعاره
+      أو عناصره البصرية بطريقة توحي بوجود
+      ارتباط رسمي دون إذن.
+    </p>
+
+  </section>
+
+  <section class="section" id="reports">
+
+    <h2>8. الإبلاغ عن المحتوى المخالف</h2>
+
+    <p>
+      نشجع المستخدمين على الإبلاغ عن أي محتوى
+      يعتقدون أنه مخالف لهذه الشروط أو ينتهك
+      حقوق الآخرين.
+    </p>
+
+    <p>
+      يمكنك الإبلاغ مباشرة من داخل التطبيق
+      عبر زر الإبلاغ المتاح في التعليقات
+      والأعمال، أو إرسال البلاغات والاستفسارات
+      إلى البريد الإلكتروني الرسمي للتطبيق،
+      مع توضيح طبيعة المشكلة وتقديم المعلومات
+      اللازمة لمراجعتها.
+    </p>
+
+    <p>
+      تحتفظ الإدارة بحق مراجعة البلاغات
+      واتخاذ الإجراءات المناسبة وفقًا
+      لظروف كل حالة والقوانين المعمول بها.
+    </p>
+
+  </section>
+
+  <section class="section" id="termination">
+
+    <h2>9. إدارة الحسابات وتعليق الاستخدام</h2>
+
+    <p>
+      يحق للمستخدم طلب حذف حسابه وفقًا
+      للإجراءات المتاحة في التطبيق.
+    </p>
+
+    <p>
+      قد تتخذ إدارة التطبيق إجراءات مناسبة
+      عند وجود مخالفة لهذه الشروط، وتشمل
+      الإجراءات بحسب طبيعة المخالفة:
+    </p>
+
+    <ul>
+
+      <li>حذف المحتوى المخالف.</li>
+
+      <li>إرسال تنبيه أو تحذير للمستخدم.</li>
+
+      <li>تقييد بعض الميزات مؤقتًا.</li>
+
+      <li>تعليق الحساب أو إيقافه عند الضرورة.</li>
+
+    </ul>
+
+    <p>
+      قد يتم اتخاذ إجراءات عاجلة في الحالات
+      التي تشكل خطرًا على المستخدمين أو
+      سلامة التطبيق أو حقوق الآخرين.
+    </p>
+
+  </section>
+
+  <section class="section" id="external">
+
+    <h2>10. الخدمات والروابط الخارجية</h2>
+
+    <p>
+      قد يتضمن التطبيق روابط أو خدمات مقدمة
+      من جهات خارجية، وقد تتطلب بعض الميزات
+      استخدام خدمات تسجيل دخول أو خدمات أخرى.
+    </p>
+
+    <p>
+      تخضع هذه الخدمات لشروطها وسياساتها
+      الخاصة، ولا تتحمل إدارة التطبيق مسؤولية
+      ممارسات الجهات الخارجية التي لا تتحكم بها،
+      وذلك في الحدود التي يسمح بها القانون.
+    </p>
+
+  </section>
+
+  <section class="section" id="availability">
+
+    <h2>11. توفر التطبيق واستمرارية الخدمة</h2>
+
+    <p>
+      نسعى إلى توفير التطبيق وخدماته بصورة
+      مستقرة، إلا أننا لا نضمن استمرار توفر
+      جميع الميزات دون انقطاع.
+    </p>
+
+    <p>
+      قد تحدث انقطاعات مؤقتة بسبب الصيانة
+      أو التحديثات أو المشكلات التقنية
+      أو ظروف خارجة عن إرادتنا.
+    </p>
+
+    <p>
+      قد يتم تعديل الخدمات أو تطويرها
+      لتحسين تجربة المستخدم وأداء التطبيق.
+    </p>
+
+  </section>
+
+  <section class="section" id="liability">
+
+    <h2>12. حدود المسؤولية</h2>
+
+    <p>
+      يتم تقديم التطبيق وخدماته وفقًا
+      لحالتها وتوفرها الفعلي.
+    </p>
+
+    <p>
+      لا تتحمل إدارة التطبيق المسؤولية عن
+      المحتوى الذي ينشره المستخدمون باعتباره
+      آراء شخصية لهم، ولا يعني ظهوره موافقة
+      الإدارة على مضمونه.
+    </p>
+
+    <p>
+      لا تتحمل الإدارة المسؤولية عن الأضرار
+      الناتجة عن سوء استخدام التطبيق أو
+      مخالفة هذه الشروط، وذلك في الحدود
+      التي يسمح بها القانون.
+    </p>
+
+    <p>
+      لا تستبعد هذه الشروط أي مسؤولية لا يجوز
+      استبعادها بموجب القانون المعمول به.
+    </p>
+
+  </section>
+
+  <section class="section" id="privacy">
+
+    <h2>13. الخصوصية وحماية المعلومات</h2>
+
+    <p>
+      يخضع جمع المعلومات واستخدامها ومعالجتها
+      لسياسة الخصوصية الخاصة بتطبيق
+      Manhwa Gerx.
+    </p>
+
+    <p>
+      ننصح المستخدم بمراجعة سياسة الخصوصية
+      لمعرفة كيفية التعامل مع المعلومات
+      والحقوق والخيارات المتاحة له.
+    </p>
+
+    <p>
+      <a href="privacy.html">
+        الاطلاع على سياسة الخصوصية
+      </a>
+    </p>
+
+  </section>
+
+  <section class="section" id="changes">
+
+    <h2>14. التعديلات على شروط الاستخدام</h2>
+
+    <p>
+      تحتفظ إدارة Manhwa Gerx بحق تعديل
+      أو تحديث شروط الاستخدام عند الحاجة،
+      لمواكبة التغييرات في التطبيق أو الخدمات
+      أو المتطلبات القانونية.
+    </p>
+
+    <p>
+      سيتم نشر النسخة المحدثة في هذه الصفحة
+      مع تعديل تاريخ آخر تحديث.
+    </p>
+
+    <p>
+      استمرار استخدام التطبيق بعد نشر
+      التعديلات يعني قبول الشروط المحدثة
+      بالقدر الذي يسمح به القانون.
+    </p>
+
+  </section>
+
+  <section class="section" id="law">
+
+    <h2>15. القانون المعمول به</h2>
+
+    <p>
+      تخضع هذه الشروط للقوانين المعمول بها
+      في الاختصاص القضائي ذي الصلة،
+      مع مراعاة قواعد حماية المستهلك
+      والحقوق القانونية الإلزامية للمستخدمين.
+    </p>
+
+    <p>
+      في حال بطلان أي بند من هذه الشروط،
+      تظل بقية البنود سارية بالقدر الذي
+      يسمح به القانون.
+    </p>
+
+  </section>
+
+  <section class="section" id="contact">
+
+    <h2>16. التواصل معنا</h2>
+
+    <p>
+      إذا كانت لديك أسئلة أو استفسارات
+      أو بلاغات تتعلق بشروط الاستخدام،
+      يمكنك التواصل معنا عبر البريد الإلكتروني:
+    </p>
+
+    <div class="contact">
+
+      <h3>Manhwa Gerx</h3>
+
+      <p>البريد الإلكتروني الرسمي:</p>
+
+      <a href="mailto:manhwagerx@gmail.com">
+        manhwagerx@gmail.com
+      </a>
+
+      <p style="margin-top:12px;">
+        اسم التطبيق: Manhwa Gerx
+      </p>
+
+    </div>
+
+  </section>
+
+  <div class="notice">
+
+    <h3>ملاحظة مهمة</h3>
+
+    <p>
+      باستخدامك لتطبيق Manhwa Gerx،
+      فإنك تقر بأنك قرأت شروط الاستخدام
+      وفهمتها وتوافق على الالتزام بها.
+      نشكرك على ثقتك واختيارك لتطبيقنا.
+    </p>
+
+  </div>
+
+  <footer class="footer">
+
+    <p><strong>MANHWA GERX</strong></p>
+
+    <p>جميع الحقوق محفوظة © 2026</p>
+
+    <p>شكرًا لكونك جزءًا من مجتمعنا.</p>
+
+  </footer>
+
+</main>
+
+</body>
+</html>
