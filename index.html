@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ManhwaGerx</title>
+    <link rel="icon" type="image/png" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
+    <link rel="apple-touch-icon" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="/manhwa_gerx/manifest.json">
@@ -151,10 +153,8 @@
         .auth-page-full { position: relative; z-index: 2; flex: 1; width: 100%; display: flex; align-items: flex-start; justify-content: center; }
         .ax-wrap { width: 100%; max-width: 430px; margin: 0 auto; padding: 10px 22px 42px; animation: axIn 0.35s ease; }
         @keyframes axIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-        .ax-logo-badge { width: 88px; height: 88px; margin: 8px auto 22px; border-radius: 24px; background: linear-gradient(150deg, #232329, #121214); border: 1px solid #2b2b31; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 34px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06); }
-        .ax-logo-badge .lg { font-size: 2.5rem; font-weight: 900; letter-spacing: -2px; line-height: 1; }
-        .ax-logo-badge .lg .w { color: #fff; }
-        .ax-logo-badge .lg .r { color: var(--accent); }
+        .ax-logo-badge { width: 96px; height: 96px; margin: 8px auto 22px; border-radius: 24px; overflow: hidden; background: #000; border: 1px solid #2b2b31; box-shadow: 0 14px 34px rgba(0,0,0,0.55); }
+        .ax-logo-badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .ax-title { text-align: center; font-size: 1.7rem; font-weight: 800; margin-bottom: 6px; }
         .ax-subtitle { text-align: center; color: #8f8f98; font-size: 0.92rem; margin-bottom: 30px; }
         .ax-field { margin-bottom: 13px; text-align: right; }
@@ -1662,7 +1662,7 @@
 
         function authColumn(o) {
             return `<div class="ax-wrap">
-                <div class="ax-logo-badge"><span class="lg"><span class="w">M</span><span class="r">G</span></span></div>
+                <div class="ax-logo-badge"><img src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="ManhwaGerx"></div>
                 <h2 class="ax-title">${o.title}</h2>
                 <p class="ax-subtitle">${o.subtitle}</p>
                 <div class="auth-alert" id="authAlert"></div>
