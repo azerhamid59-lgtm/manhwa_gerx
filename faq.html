@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+
+<meta name="description" content="الأسئلة الشائعة حول تطبيق Manhwa Gerx وإجاباتها.">
+
+<title>الأسئلة الشائعة | Manhwa Gerx</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #101010;
+  --surface: #191919;
+  --surface2: #202020;
+  --red: #E32636;
+  --text: #FFFFFF;
+  --muted: #A5A5A5;
+  --border: #303030;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+a, button {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-drag: none;
+}
+
+input {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Cairo", Tahoma, Arial, sans-serif;
+  line-height: 1.9;
+}
+
+a {
+  color: var(--red);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.container {
+  width: min(900px, 92%);
+  margin: auto;
+  padding: 25px 0 60px;
+}
+
+/* HEADER */
+
+.header {
+  padding: 30px 24px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #222222, #141414);
+  border-radius: 18px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.header::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  background: var(--red);
+  opacity: .07;
+  border-radius: 50%;
+  left: -55px;
+  top: -70px;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  background: var(--red);
+  opacity: .05;
+  border-radius: 50%;
+  right: -55px;
+  bottom: -80px;
+}
+
+.brand {
+  color: var(--red);
+  font-size: 15px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.header h1 {
+  font-size: 30px;
+  margin: 12px 0 6px;
+  font-weight: 800;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 520px;
+  margin: auto;
+}
+
+.update {
+  display: inline-block;
+  margin-top: 17px;
+  padding: 5px 13px;
+  border-radius: 7px;
+  background: #292929;
+  color: #ddd;
+  font-size: 12px;
+  border: 1px solid #383838;
+}
+
+/* SEARCH */
+
+.search-box {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.search-box input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 46px 14px 16px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .25s;
+}
+
+.search-box input:focus {
+  border-color: var(--red);
+}
+
+.search-box input::placeholder {
+  color: var(--muted);
+}
+
+.search-box .search-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.no-results {
+  display: none;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 26px 18px;
+  margin-bottom: 20px;
+}
+
+.no-results.show {
+  display: block;
+}
+
+/* NAVIGATION */
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 26px;
+  justify-content: center;
+}
+
+.navigation a {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 7px 14px;
+  border-radius: 20px;
+  color: #ddd;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.navigation a:hover {
+  border-color: var(--red);
+  background: #261719;
+  color: white;
+  text-decoration: none;
+}
+
+/* CATEGORY */
+
+.faq-section {
+  margin-bottom: 30px;
+  scroll-margin-top: 20px;
+}
+
+.faq-section-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.faq-section-head h2 {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.faq-section-head h2::before {
+  content: "";
+  width: 4px;
+  height: 24px;
+  background: var(--red);
+  border-radius: 5px;
+}
+
+.faq-count {
+  background: #261719;
+  border: 1px solid #54252b;
+  color: #ff8a92;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 10px;
+  border-radius: 20px;
+  line-height: 1.7;
+}
+
+/* ACCORDION CARDS */
+
+.faq-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color .25s, background .25s;
+}
+
+.faq-item:hover {
+  border-color: #494949;
+}
+
+.faq-item.open {
+  border-color: var(--red);
+  background: var(--surface2);
+}
+
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: right;
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  line-height: 1.7;
+}
+
+.faq-q .chev {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #261719;
+  border: 1px solid #54252b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .35s ease, background .25s;
+}
+
+.faq-q .chev svg {
+  width: 13px;
+  height: 13px;
+  color: #ff8a92;
+}
+
+.faq-item.open .chev {
+  transform: rotate(180deg);
+  background: var(--red);
+}
+
+.faq-item.open .chev svg {
+  color: #fff;
+}
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .45s ease;
+}
+
+.faq-a-inner {
+  padding: 14px 18px 17px;
+  border-top: 1px solid #2b2b2b;
+  color: #c2c2c2;
+  font-size: 14px;
+}
+
+.faq-a-inner strong {
+  color: #fff;
+}
+
+/* CONTACT */
+
+.contact {
+  background: #211416;
+  border: 1px solid #54252b;
+  border-radius: 13px;
+  padding: 21px;
+  margin-top: 6px;
+}
+
+.contact h3 {
+  color: var(--red);
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.contact p {
+  color: #ccc;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.contact a {
+  color: #4da6ff;
+  font-weight: bold;
+  direction: ltr;
+  display: inline-block;
+}
+
+/* FOOTER */
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.footer strong {
+  color: var(--red);
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 18px;
+  transition: .2s;
+}
+
+.back-btn:hover {
+  border-color: var(--red);
+  background: #261719;
+  text-decoration: none;
+}
+
+.back-btn .arr {
+  color: var(--red);
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* LOADER */
+
+#pageLoader {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .45s ease, visibility .45s;
+}
+
+#pageLoader.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#pageLoader .ring {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 4px solid #2c2c2c;
+  border-top-color: var(--red);
+  animation: ringSpin .8s linear infinite;
+}
+
+@keyframes ringSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* REVEAL + TO TOP */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+#toTop {
+  position: fixed;
+  bottom: 20px;
+  left: 18px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: .3s;
+  z-index: 900;
+  box-shadow: 0 6px 18px rgba(0,0,0,.45);
+}
+
+#toTop.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+#toTop:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+@media(max-width:600px) {
+
+  .container {
+    width: 94%;
+    padding-top: 15px;
+  }
+
+  .header {
+    padding: 24px 17px;
+  }
+
+  .header h1 {
+    font-size: 25px;
+  }
+
+  .faq-q {
+    font-size: 14px;
+    padding: 14px 15px;
+  }
+
+  .faq-a-inner {
+    padding: 12px 15px 15px;
+  }
+
+  .navigation {
+    gap: 7px;
+  }
+
+  .navigation a {
+    font-size: 11px;
+    padding: 6px 11px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="pageLoader"><div class="ring"></div></div>
+
+<main class="container">
+
+  <header class="header">
+
+    <div class="brand">MANHWA GERX</div>
+
+    <h1>الأسئلة الشائعة</h1>
+
+    <p>
+      كل ما تحتاج معرفته عن استخدام التطبيق وميزاته.
+      اضغط أي سؤال لعرض إجابته.
+    </p>
+
+    <span class="update">
+      آخر تحديث: 28 نوفمبر 2026
+    </span>
+
+  </header>
+
+  <div class="search-box">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
+    <input type="text" id="faqSearch" placeholder="ابحث في الأسئلة... مثال: كلمة المرور، الطلبات، التعليقات">
+  </div>
+
+  <nav class="navigation">
+
+    <a href="#account">الحساب</a>
+    <a href="#reading">القراءة</a>
+    <a href="#library">المكتبة والمتابعة</a>
+    <a href="#community">التعليقات والمجتمع</a>
+    <a href="#ratings">التقييمات والتوصيات</a>
+    <a href="#requests">الطلبات</a>
+    <a href="#notifications">الإشعارات</a>
+    <a href="#content">المحتوى</a>
+    <a href="#technical">مشاكل تقنية</a>
+    <a href="#contact-sec">التواصل</a>
+
+  </nav>
+
+  <div class="no-results" id="noResults">
+    لا توجد أسئلة مطابقة لبحثك. جرّب كلمات أخرى، أو تواصل معنا عبر قسم التواصل أسفل الصفحة.
+  </div>
+
+  <section class="faq-section" id="account">
+    <div class="faq-section-head">
+      <h2>الحساب</h2>
+      <span class="faq-count">5 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أنشئ حسابًا جديدًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">من زر تسجيل الدخول في التطبيق، اختر إنشاء حساب وأدخل بياناتك، أو سجّل مباشرة بحساب Google. إنشاء الحساب مجاني ويستغرق أقل من دقيقة.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يمكنني استخدام التطبيق دون حساب؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم، يمكنك تصفح الأعمال وقراءة الفصول كزائر. لكن التعليق والتقييم وإضافة الأعمال إلى مكتبتك وإرسال الطلبات تحتاج إلى تسجيل الدخول.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>نسيت كلمة المرور، ماذا أفعل؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">من شاشة تسجيل الدخول اختر «نسيت كلمة المرور» واتبع التعليمات المرسلة إلى بريدك الإلكتروني لإعادة تعيينها.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أغيّر اسم المستخدم أو صورة حسابي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">من صفحة حسابك داخل التطبيق يمكنك تعديل اسم المستخدم والاسم المعروض والصورة الشخصية ونبذة تعريفية قصيرة.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أحذف حسابي نهائيًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">أرسل طلب حذف من قسم «الطلبات» داخل التطبيق أو عبر البريد الإلكتروني الرسمي في أسفل الصفحة، وسيتم تنفيذ الطلب خلال مدة معقولة بعد التحقق من أنك صاحب الحساب، كما هو موضح في سياسة الخصوصية.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="reading">
+    <div class="faq-section-head">
+      <h2>القراءة</h2>
+      <span class="faq-count">5 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أبدأ قراءة عمل؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">اختر أي عمل من الصفحة الرئيسية أو نتائج البحث، ثم اختر الفصل من قائمة الفصول ليفتح القارئ مباشرة.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يحفظ التطبيق تقدم قراءتي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم. عند تسجيل الدخول يُحفظ تقدمك تلقائيًا أثناء القراءة، وتظهر نسبة تقدمك في كل فصل، ويمكنك متابعة ما قرأته من «سجل القراءة».</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ماذا تعني نسبة التقدم بجانب الفصل؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">هي النسبة التي وصلت إليها من صفحات الفصل. عند إتمام الفصل يُسجَّل كمقروء بالكامل.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يمكنني القراءة دون اتصال بالإنترنت؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">حاليًا تحتاج القراءة إلى اتصال بالإنترنت لأن صفحات الفصول تُحمَّل مباشرة عند فتحها.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>وجدت فصلًا لا يعمل أو صفحات ناقصة، كيف أبلّغ؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">أرسل بلاغًا من قسم الطلبات داخل التطبيق مع ذكر اسم العمل ورقم الفصل، وسنعمل على إصلاحه في أقرب وقت.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="library">
+    <div class="faq-section-head">
+      <h2>المكتبة والمتابعة</h2>
+      <span class="faq-count">3 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أضيف عملًا إلى مكتبتي أو مفضلتي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">من صفحة العمل اضغط زر الإضافة إلى المكتبة أو المفضلة، وستجده بعدها في قسم مكتبتك داخل حسابك.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>أين أجد الأعمال التي قرأتها سابقًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">في «سجل القراءة» داخل التطبيق، حيث تظهر الأعمال والفصول التي فتحتها مرتبة من الأحدث.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أعرف أن فصلًا جديدًا نزل لعمل أتابعه؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">تظهر أحدث الأعمال والتحديثات في الصفحة الرئيسية، وتصلك إشعارات داخل التطبيق عند توفر تحديثات جديدة.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="community">
+    <div class="faq-section-head">
+      <h2>التعليقات والمجتمع</h2>
+      <span class="faq-count">5 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أكتب تعليقًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">سجّل الدخول، ثم اكتب تعليقك في قسم التعليقات أسفل العمل أو الفصل واضغط إرسال.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما هو وسم «مفسد» في التعليقات؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">وسم يخفي نص تعليقك حتى يختار القارئ إظهاره. استخدمه دائمًا عند مناقشة أحداث متقدمة حتى لا تحرق القصة على غيرك.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يمكنني تعديل تعليقي أو حذفه؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم، من خيارات تعليقك يمكنك تعديله أو حذفه في أي وقت.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أبلّغ عن تعليق مخالف؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">اضغط زر الإبلاغ في التعليق واختر السبب، وستصل البلاغات إلى إدارة التطبيق للمراجعة واتخاذ الإجراء المناسب.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>لماذا تم كتم حسابي أو حذف تعليقي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">يحدث ذلك عند مخالفة قواعد المجتمع في شروط الاستخدام. الإجراءات متدرجة بحسب المخالفة: تنبيه، ثم تقييد مؤقت للتعليق (كتم)، وقد تصل إلى إيقاف الحساب في الحالات الجسيمة أو المتكررة.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="ratings">
+    <div class="faq-section-head">
+      <h2>التقييمات والتوصيات</h2>
+      <span class="faq-count">3 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أقيّم عملًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">من صفحة العمل، اختر تقييمك من النجوم. يظهر متوسط تقييمات جميع المستخدمين وعددها في صفحة العمل.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يمكنني تغيير تقييمي لاحقًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم، قيّم العمل مرة أخرى وسيُحدَّث تقييمك السابق تلقائيًا.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما هي التوصيات؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">قسم يعرض أعمالًا مقترحة لك، ويمكنك أيضًا إنشاء توصياتك الخاصة ومشاركتها مع بقية المستخدمين من داخل التطبيق.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="requests">
+    <div class="faq-section-head">
+      <h2>الطلبات</h2>
+      <span class="faq-count">5 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أطلب عملًا غير موجود أو فصلًا جديدًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">من قسم «الطلبات» داخل التطبيق، املأ عنوان الطلب وتفاصيله، ويمكنك إرفاق صور توضيحية مع الطلب إن لزم.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما هو رقم الطلب الذي يبدأ بـ MG-؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">رقم تتبع خاص بطلبك يظهر في قائمة «طلباتي»، احتفظ به عند مراسلتنا بخصوص الطلب.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما معنى حالات الطلب المختلفة؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner"><strong>قيد المراجعة:</strong> الطلب وصلنا ولم يُبت فيه بعد. <strong>يحتاج معلومات:</strong> نحتاج تفاصيل إضافية منك. <strong>مقبول:</strong> وافقنا وسننفذه. <strong>مكتمل:</strong> تم التنفيذ. <strong>مرفوض:</strong> تعذر التنفيذ لسبب يظهر في رد الإدارة.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل سأعرف رد الإدارة على طلبي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم، يظهر رد الإدارة مكتوبًا في تفاصيل طلبك داخل «طلباتي»، ويصلك إشعار داخل التطبيق عند تغيّر حالة الطلب.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يمكنني حذف طلباتي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">يمكنك مسح طلباتك المنتهية (المقبولة أو المرفوضة أو المكتملة) من قائمتك. الطلبات التي ما زالت قيد المراجعة لا يمكن مسحها حتى يُبت فيها.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="notifications">
+    <div class="faq-section-head">
+      <h2>الإشعارات</h2>
+      <span class="faq-count">سؤالان</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>أين أجد إشعاراتي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">في قسم الإشعارات داخل التطبيق، وتشمل ردود الإدارة على طلباتك وتنبيهات النشاط المهمة المتعلقة بحسابك.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>لماذا لا تصلني إشعارات؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">تأكد أنك مسجل الدخول، وأن إشعارات التطبيق مسموح بها من إعدادات هاتفك إن كنت تستخدم نسخة الهاتف.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="content">
+    <div class="faq-section-head">
+      <h2>المحتوى</h2>
+      <span class="faq-count">4 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما أنواع الأعمال المتوفرة؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">مانهوا كورية ومانغا يابانية ومانهوا صينية، مصنفة بحسب النوع والحالة (مستمرة أو مكتملة) ويمكن تصفحها والبحث عنها داخل التطبيق.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ماذا تعني التصنيفات العمرية وتحذيرات المحتوى؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">بعض الأعمال مخصصة لفئات عمرية معينة أو تحتوي محتوى قد لا يناسب الجميع، وتظهر عليها تصنيفات وتحذيرات واضحة في صفحتها. التزم بها دائمًا.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>لماذا لا أجد عملًا معينًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">قد لا يكون مضافًا إلى المنصة بعد. أرسل طلبًا من قسم الطلبات وسنضيفه إن أمكن.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل تضيفون فصولًا جديدة باستمرار؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم، تُحدَّث المكتبة وتُضاف الفصول تباعًا، وتظهر أحدث الإضافات في قسم «أحدث الأعمال والتحديثات» بالصفحة الرئيسية.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="technical">
+    <div class="faq-section-head">
+      <h2>مشاكل تقنية</h2>
+      <span class="faq-count">4 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>التطبيق لا يحمّل أو تظهر صفحة فارغة، ما الحل؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">حدّث الصفحة أولًا، وتأكد من اتصالك بالإنترنت، وإن استمرت المشكلة امسح ذاكرة التخزين المؤقت للمتصفح ثم أعد المحاولة.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>صور الفصل لا تظهر داخل القارئ؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">غالبًا بسبب بطء الاتصال. انتظر قليلًا أو أعد تحميل الفصل، وتجنب فتح فصول كثيرة في الوقت نفسه.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>الفصول لا تظهر في صفحة عمل ما؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">قد تكون الفصول قيد الإضافة أو حدث خطأ مؤقت. أعد تحميل الصفحة، وإن استمر الأمر أبلغنا من قسم الطلبات مع ذكر اسم العمل.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>هل يعمل التطبيق على الهاتف والحاسوب؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">نعم، التطبيق مصمم ليعمل على الهواتف والأجهزة اللوحية والحواسيب عبر المتصفح، وتوجد أيضًا نسخة هاتف للأندرويد.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="contact-sec">
+    <div class="faq-section-head">
+      <h2>التواصل</h2>
+      <span class="faq-count">سؤال واحد</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>لم أجد إجابة لسؤالي، كيف أتواصل معكم؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">أرسل سؤالك من قسم «الطلبات» داخل التطبيق أو عبر البريد الإلكتروني الرسمي أدناه، وسنرد عليك في أقرب وقت ممكن.</div></div>
+    </div>
+
+    <div class="contact">
+
+      <h3>Manhwa Gerx</h3>
+
+      <p>البريد الإلكتروني الرسمي:</p>
+
+      <a href="mailto:manhwagerx@gmail.com">
+        manhwagerx@gmail.com
+      </a>
+
+      <p style="margin-top:12px;">ملاحظة: سيتم الرد عليك في أقرب وقت ممكن (أقصى حد 48 ساعة)، وإذا لم يصلك الرد بعد هذه الفترة يرجى إعادة الإرسال مرة أخرى، وشكرًا على تفهمك.</p>
+
+    </div>
+  </section>
+
+  <div style="text-align:center; margin-top:25px;">
+    <a class="back-btn" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/"><span class="arr">&#8594;</span> العودة إلى التطبيق</a>
+  </div>
+
+  <footer class="footer">
+
+    <p><strong>MANHWA GERX</strong></p>
+
+    <p>جميع الحقوق محفوظة © 2026</p>
+
+  </footer>
+
+</main>
+
+<script>
+document.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+document.addEventListener('copy', function(e) { e.preventDefault(); });
+document.addEventListener('dragstart', function(e) { e.preventDefault(); });
+document.addEventListener('selectstart', function(e) { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+</script>
+
+<button id="toTop" aria-label="العودة للأعلى">&#8593;</button>
+
+<script>
+function hideLoader() {
+  var s = document.getElementById('pageLoader');
+  if (s) s.classList.add('done');
+}
+window.addEventListener('load', function() { setTimeout(hideLoader, 500); });
+setTimeout(hideLoader, 2800);
+
+// Accordion: open one card at a time, smooth height animation
+var faqBtns = document.querySelectorAll('.faq-q');
+function closeItem(item) {
+  item.classList.remove('open');
+  item.querySelector('.faq-a').style.maxHeight = null;
+  item.querySelector('.faq-q').setAttribute('aria-expanded', 'false');
+}
+function openItem(item) {
+  item.classList.add('open');
+  var panel = item.querySelector('.faq-a');
+  panel.style.maxHeight = panel.scrollHeight + 'px';
+  item.querySelector('.faq-q').setAttribute('aria-expanded', 'true');
+}
+faqBtns.forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var item = btn.closest('.faq-item');
+    var wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(closeItem);
+    if (!wasOpen) openItem(item);
+  });
+});
+// Open the very first question by default
+var firstItem = document.querySelector('.faq-item');
+if (firstItem) openItem(firstItem);
+
+// Live search filter
+var searchInput = document.getElementById('faqSearch');
+var noResults = document.getElementById('noResults');
+searchInput.addEventListener('input', function() {
+  var q = searchInput.value.trim();
+  var anyVisible = false;
+  document.querySelectorAll('.faq-section').forEach(function(sec) {
+    var secVisible = false;
+    sec.querySelectorAll('.faq-item').forEach(function(item) {
+      var match = q === '' || item.textContent.indexOf(q) !== -1;
+      item.style.display = match ? '' : 'none';
+      if (match) { secVisible = true; anyVisible = true; }
+    });
+    sec.style.display = secVisible ? '' : 'none';
+  });
+  noResults.classList.toggle('show', !anyVisible);
+});
+
+// Back-to-top button
+var toTopBtn = document.getElementById('toTop');
+window.addEventListener('scroll', function() {
+  if (document.documentElement.scrollTop > 400) toTopBtn.classList.add('show');
+  else toTopBtn.classList.remove('show');
+}, { passive: true });
+toTopBtn.addEventListener('click', function() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// Reveal sections smoothly as they enter the screen
+var revealEls = document.querySelectorAll('.faq-section, .contact');
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(en) {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  revealEls.forEach(function(el) {
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+}
+</script>
+
+</body>
+</html>
