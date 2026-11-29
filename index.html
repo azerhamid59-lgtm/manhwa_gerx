@@ -264,7 +264,10 @@
         .wlt-row .bal { color: var(--text-secondary); font-size: 0.72rem; text-align: end; margin-top: 2px; }
         .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; }
         .wlt-more { display: block; margin: 14px auto 26px; background: none; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
-        .pf-cover-chips { position: absolute; top: 10px; inset-inline-end: 10px; display: flex; gap: 8px; z-index: 5; }
+        .pf-cover-chips { position: absolute; top: 10px; inset-inline-end: 10px; display: flex; gap: 8px; z-index: 5; direction: ltr; }
+        .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 40px); margin: 16px 20px 0; padding: 15px 16px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+        .wlt-store-entry .r { display: flex; align-items: center; gap: 10px; }
+        .wlt-store-entry .r i { color: var(--accent); font-size: 1.1rem; }
         .pf-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; line-height: 1; }
         .pf-chip .lv { color: #ff8a93; font-size: 0.66rem; letter-spacing: 0.4px; }
         /* ===== Profile (design v5: tidy stacked bands, zero overlap) ===== */
@@ -303,7 +306,7 @@
         .pf-hl span { font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
         .pf-hl:active { opacity: 0.65; }
         .pf-tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.07); margin-top: 18px; padding-inline: 20px; }
-        .pf-tab { flex: 1; background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.92rem; padding: 13px 0; cursor: pointer; position: relative; font-family: inherit; }
+        .pf-tab { flex: 1; background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.9rem; padding: 13px 0; cursor: pointer; position: relative; font-family: inherit; white-space: nowrap; }
         .pf-tab.active { color: #fff; }
         .pf-tab.active::after { content: ""; position: absolute; bottom: -1px; inset-inline-start: 22%; inset-inline-end: 22%; height: 3px; border-radius: 3px; background: var(--accent); }
         .pf-panel { padding: 8px 20px 0; }
@@ -1140,14 +1143,33 @@
             <div id="publicProfileRoot"></div>
         </div>
 
+        <div id="achievementsView" class="view">
+            <div class="wlt-head">
+                <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <span class="t">الإنجازات</span>
+            </div>
+            <div id="pfAchRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+        </div>
+
+        <div id="storeView" class="view">
+            <div class="wlt-head">
+                <button class="btn-back-arrow" onclick="navigateTo('wallet')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <span class="t">المتجر</span>
+            </div>
+            <div class="wlt-sec">رصيدك</div>
+            <div class="wlt-balances" id="storeBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div id="storeRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+        </div>
+
         <div id="walletView" class="view">
             <div class="wlt-head">
-                <button class="pf-icon-btn" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المحفظة</span>
             </div>
             <div class="wlt-sec">رصيدك الحالي</div>
             <div class="wlt-balances" id="walletBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletAdminNote"></div>
+            <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><i class="fa-solid fa-store"></i> المتجر</span><i class="fa-solid fa-chevron-left"></i></button>
             <div id="walletSummary"></div>
             <div class="wlt-sec">سجل الحركات</div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
@@ -1763,7 +1785,7 @@
 
         async function loadCurrentProfile() {
             if (!currentUser || !db) { currentProfile = null; return; }
-            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfWalletChipsLoaded = false; _pfItemsLoaded = false; _pfItemsState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
+            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -1933,6 +1955,13 @@
         }
 
         async function pfEvaluateXp() {
+            if (_pfXpCache) {
+                const band0 = document.getElementById('pfXpBand');
+                if (band0) band0.innerHTML = pfXpBandHtml(_pfXpCache);
+                const chip0 = document.getElementById('pfChipLevel');
+                if (chip0) chip0.textContent = _pfXpCache.is_admin ? '∞' : String(_pfXpCache.level).padStart(2, '0');
+                return;
+            }
             if (_pfXpLoaded || !currentUser || !db) return;
             _pfXpLoaded = true;
             const band = document.getElementById('pfXpBand');
@@ -1940,7 +1969,7 @@
                 const { data } = await db.rpc('evaluate_xp');
                 if (!data || !data.level) { if (band) band.style.display = 'none'; return; }
                 if (band) band.innerHTML = pfXpBandHtml(data);
-                const chipLv = document.getElementById('pfChipLevel'); if (chipLv) chipLv.textContent = data.is_admin ? '∞' : data.level;
+                const chipLv = document.getElementById('pfChipLevel'); if (chipLv) chipLv.textContent = data.is_admin ? '∞' : String(data.level).padStart(2, '0');
                 if (data.leveled_up && !data.is_admin) showToast('مستوى جديد: وصلت إلى المستوى ' + data.level + ' · ' + data.rank_ar, 'success', 5000);
             } catch (e) { if (band) band.style.display = 'none'; }
         }
@@ -1966,7 +1995,8 @@
         }
 
         async function loadActivityPanel() {
-            if (_pfActLoaded || !currentUser) return;
+            if (!currentUser) return;
+            if (_pfActLoaded && document.getElementById('pfCalRoot') && document.getElementById('pfCalRoot').innerHTML.trim() !== '') return;
             _pfActLoaded = true;
             const calRoot = document.getElementById('pfCalRoot');
             const listRoot = document.getElementById('pfActRoot');
@@ -2022,7 +2052,7 @@
             const src = opts.isOwner ? pfAvatarSrc(p) : (p.avatar_url || null);
             const cover = p.cover_url ? `<img src="${pfEsc(p.cover_url)}" alt="">` : '';
             return `
-            <div class="pf-banner">${cover}${isOwner ? `<div class="pf-cover-chips"><button class="pf-chip" onclick="navigateTo('wallet')"><i class="fa-solid fa-coins" style="color:#fbbf24;"></i><span id="pfChipCoins">–</span></button><button class="pf-chip" onclick="pfChipLevelTap()"><span class="lv">LV</span><span id="pfChipLevel">–</span></button></div><button class="pf-cover-btn" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-camera"></i> الغلاف</button>` : ''}</div>
+            <div class="pf-banner">${cover}${isOwner ? `<div class="pf-cover-chips"><button class="pf-chip" onclick="pfChipLevelTap()"><span class="lv">LV</span><span id="pfChipLevel">–</span></button><button class="pf-chip" onclick="navigateTo('wallet')"><i class="fa-solid fa-coins" style="color:#fbbf24;"></i><span id="pfChipCoins">–</span></button></div><button class="pf-cover-btn" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-camera"></i> الغلاف</button>` : ''}</div>
             <div class="pf-headrow">
                 <div class="pf-avatar-wrap">
                     <div class="pf-avatar">${src ? `<img src="${pfEsc(src)}" alt="">` : '<i class="fa-solid fa-user"></i>'}</div>
@@ -2142,15 +2172,18 @@
 
         // ===== Cover chips (balance + level) =====
         let _pfWalletChipsLoaded = false;
+        let _pfWalletCache = null;
+        let _pfStatsCache = null;
 
         async function pfLoadWalletChips() {
+            const el = document.getElementById('pfChipCoins');
+            if (_pfWalletCache) { if (el) el.textContent = _pfWalletCache.is_admin ? '∞' : (_pfWalletCache.coins || 0).toLocaleString('en-US'); return; }
             if (_pfWalletChipsLoaded || !currentUser || !db) return;
             _pfWalletChipsLoaded = true;
-            const el = document.getElementById('pfChipCoins');
             if (!el) return;
             try {
                 const { data } = await db.rpc('get_my_wallet');
-                if (data) el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US');
+                if (data) { _pfWalletCache = data; el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US'); }
             } catch (e) { /* placeholder stays */ }
         }
 
@@ -2186,6 +2219,9 @@
             if (!container || !userId) return;
             const show = await pfShowcase(userId);
             if (!show) return;
+            const nameEl0 = container.querySelector('.pf-name');
+            if (nameEl0 && nameEl0.dataset.scDone) return;
+            if (nameEl0) nameEl0.dataset.scDone = '1';
             try {
                 if (show.frame && show.frame.ring) {
                     const av = container.querySelector('.pf-avatar');
@@ -2222,33 +2258,59 @@
             return '<i class="fa-solid fa-box"></i>';
         }
 
-        async function loadItemsPanel() {
-            if (_pfItemsLoaded || !currentUser || !db) return;
-            _pfItemsLoaded = true;
-            const panel = document.getElementById('pfPanelItems');
-            if (!panel) return;
+        // ===== Store (phase 5 reorganization) =====
+        let _storeLoaded = false;
+        let _storeState = null;
+
+        function storeBalancesHtml(w) {
+            const coins = w.is_admin ? '∞' : (w.coins || 0).toLocaleString('en-US');
+            const gems = w.is_admin ? '∞' : (w.gems || 0).toLocaleString('en-US');
+            return `<div class="wlt-bal"><div class="ic" style="background:rgba(251,191,36,0.13); color:#fbbf24;"><i class="fa-solid fa-coins"></i></div><div class="n">${coins}</div><div class="l">عملات</div></div>
+                    <div class="wlt-bal"><div class="ic" style="background:rgba(56,189,248,0.13); color:#38bdf8;"><i class="fa-solid fa-gem"></i></div><div class="n">${gems}</div><div class="l">جواهر</div></div>`;
+        }
+
+        function storePriceHtml(it) {
+            return it.price_gems > 0
+                ? `${it.price_gems.toLocaleString('en-US')} <i class="fa-solid fa-gem" style="color:#38bdf8;"></i>`
+                : `${it.price_coins.toLocaleString('en-US')} <i class="fa-solid fa-coins" style="color:#fbbf24;"></i>`;
+        }
+
+        async function loadStorePage() {
+            const balEl = document.getElementById('storeBalances');
+            const root = document.getElementById('storeRoot');
+            if (!root) return;
+            if (!currentUser) {
+                root.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لتصفح المتجر.</div>';
+                if (balEl) balEl.innerHTML = '';
+                return;
+            }
+            try {
+                const { data } = await db.rpc('get_my_wallet');
+                if (data) { _pfWalletCache = data; if (balEl) balEl.innerHTML = storeBalancesHtml(data); }
+            } catch (e) { /* keep previous strip */ }
+            if (_storeLoaded && _storeState) { renderStore(); return; }
+            root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             try {
                 const [catRes, myRes] = await Promise.all([
                     db.from('items_catalog').select('*').order('sort_order', { ascending: true }),
                     db.rpc('get_my_items')
                 ]);
                 if (catRes.error) throw catRes.error;
-                _pfItemsState = { catalog: catRes.data || [], mine: myRes.data || {} };
-                renderItemsPanel();
+                _storeState = { catalog: catRes.data || [], mine: myRes.data || {} };
+                _storeLoaded = true;
+                renderStore();
             } catch (e) {
-                panel.innerHTML = '<div class="pf-empty-note">تعذر تحميل المقتنيات. حاول مجدداً لاحقاً.</div>';
+                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتجر. حاول مجدداً.</div>';
             }
         }
 
-        function renderItemsPanel() {
-            const panel = document.getElementById('pfPanelItems');
-            if (!panel || !_pfItemsState) return;
-            const { catalog, mine } = _pfItemsState;
+        function renderStore() {
+            const root = document.getElementById('storeRoot');
+            if (!root || !_storeState) return;
+            const { catalog, mine } = _storeState;
             const owned = new Set(mine.owned || []);
             const equipped = mine.equipped || {};
             let html = '';
-
-            // Verification block
             const v = mine.verification || {};
             html += '<div class="pf-items-sec" style="padding-top:6px;">توثيق الحساب</div>';
             if (mine.is_admin) {
@@ -2259,9 +2321,9 @@
             } else if (v.owned) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
             } else {
-                html += '<div class="pf-verif-block" style="color:var(--text-secondary);">شارة التوثيق الحمراء تمنح حسابك علامة موثقة لـ30 يوماً من التفعيل — سعرها <b style="color:var(--text-primary);">50 <i class="fa-solid fa-gem" style="color:#38bdf8;"></i></b> وتُشترى من المتجر في المرحلة التالية.</div>';
+                const vit = catalog.find(i => i.key === 'verification_badge');
+                html += `<div class="pf-verif-block" style="color:var(--text-secondary);">شارة التوثيق الحمراء تمنح حسابك علامة موثقة لـ30 يوماً من التفعيل.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfBuyItem('verification_badge')">شراء مقابل ${vit ? storePriceHtml(vit) : ''}</button></div>`;
             }
-
             ITEM_TYPES.forEach(([type, label]) => {
                 const rows = catalog.filter(i => i.type === type);
                 if (!rows.length) return;
@@ -2272,31 +2334,56 @@
                     let action;
                     if (isEquipped) action = `<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" onclick="pfUnequip('${it.type}')">إزالة</button>`;
                     else if (isOwned) action = `<button class="pf-equip-btn" onclick="pfEquip('${it.key}')">تجهيز</button>`;
-                    else {
-                        const price = it.price_gems > 0
-                            ? `${it.price_gems.toLocaleString('en-US')} <i class="fa-solid fa-gem" style="color:#38bdf8;"></i>`
-                            : `${it.price_coins.toLocaleString('en-US')} <i class="fa-solid fa-coins" style="color:#fbbf24;"></i>`;
-                        action = `<span class="pf-price">${price}<br><span style="font-weight:400; font-size:0.7rem;">في المتجر</span></span>`;
-                    }
+                    else action = `<button class="pf-equip-btn" onclick="pfBuyItem('${it.key}')">شراء · ${storePriceHtml(it)}</button>`;
                     html += `<div class="pf-item-row">
                         <div class="pf-item-prev">${pfItemPreview(it)}</div>
                         <div class="pf-item-mid"><div class="pf-item-name">${pfEsc(it.name_ar)}<span class="pf-rarity ${it.rarity}">${RARITY_AR[it.rarity] || ''}</span></div>
-                        <div class="pf-item-sub">${isOwned ? 'في ملكيتك' : 'لا تملكه بعد'}</div></div>
+                        <div class="pf-item-sub">${isOwned ? 'في ملكيتك' : 'متاح للشراء'}</div></div>
                         <div>${action}</div>
                     </div>`;
                 });
             });
-            panel.innerHTML = html;
+            root.innerHTML = html;
+        }
+
+        function pfBuyItem(key) {
+            if (!_storeState) return;
+            const it = _storeState.catalog.find(i => i.key === key);
+            if (!it) return;
+            const priceTxt = it.price_gems > 0 ? it.price_gems.toLocaleString('en-US') + ' جوهرة' : it.price_coins.toLocaleString('en-US') + ' عملة';
+            showConfirmationSheet('تأكيد الشراء', `شراء «${it.name_ar}» مقابل ${priceTxt}؟ سيُخصم المبلغ من محفظتك فوراً.`, 'شراء الآن', async () => {
+                try {
+                    const { data, error } = await db.rpc('buy_item', { p_item_key: key });
+                    if (error || !data || data.error) {
+                        if (data && data.error === 'insufficient') showToast('رصيدك لا يكفي لهذا العنصر', 'error');
+                        else if (data && data.error === 'already_owned') showToast('تملك هذا العنصر أصلاً', 'error');
+                        else showToast('تعذر إتمام الشراء', 'error');
+                        return;
+                    }
+                    if (!_storeState.mine.owned) _storeState.mine.owned = [];
+                    if (!_storeState.mine.owned.includes(key)) _storeState.mine.owned.push(key);
+                    if (key === 'verification_badge') _storeState.mine.verification = { owned: true, active: false };
+                    if (typeof data.coins === 'number') {
+                        _pfWalletCache = { coins: data.coins, gems: data.gems, is_admin: !!data.is_admin };
+                        const balEl = document.getElementById('storeBalances');
+                        if (balEl) balEl.innerHTML = storeBalancesHtml(_pfWalletCache);
+                        const chip = document.getElementById('pfChipCoins');
+                        if (chip) chip.textContent = _pfWalletCache.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US');
+                    }
+                    renderStore();
+                    showToast(data.free ? 'أُضيف العنصر إلى ملكيتك' : 'تم الشراء بنجاح', 'success');
+                } catch (e) { showToast('تعذر إتمام الشراء', 'error'); }
+            });
         }
 
         async function pfEquip(key) {
             try {
                 const { data, error } = await db.rpc('equip_item', { p_item_key: key });
                 if (error || !data || data.error) { showToast('تعذر التجهيز', 'error'); return; }
-                if (_pfItemsState) _pfItemsState.mine.equipped[data.slot] = key;
+                if (_storeState) _storeState.mine.equipped[data.slot] = key;
                 _pfShowcaseCache.delete(currentUser.id);
-                renderItemsPanel();
-                pfApplyShowcase(document.getElementById('profileRoot'), currentUser.id);
+                renderStore();
+                renderProfilePage();
                 showToast('تم تجهيز العنصر', 'success');
             } catch (e) { showToast('تعذر التجهيز', 'error'); }
         }
@@ -2305,10 +2392,11 @@
             try {
                 const { data, error } = await db.rpc('unequip_item', { p_slot: slot });
                 if (error || !data || data.error) { showToast('تعذرت الإزالة', 'error'); return; }
-                if (_pfItemsState) delete _pfItemsState.mine.equipped[slot];
+                if (_storeState) delete _storeState.mine.equipped[slot];
                 _pfShowcaseCache.delete(currentUser.id);
-                renderItemsPanel();
-                showToast('أُزيل العنصر — حدّث الصفحة لرؤية ملفك بلا تجهيز', 'success', 4000);
+                renderStore();
+                renderProfilePage();
+                showToast('أُزيل العنصر', 'success');
             } catch (e) { showToast('تعذرت الإزالة', 'error'); }
         }
 
@@ -2316,21 +2404,20 @@
             try {
                 const { data, error } = await db.rpc('activate_verification');
                 if (error || !data || data.error) { showToast('تعذر التفعيل — لا تملك الشارة', 'error'); return; }
-                if (_pfItemsState) {
-                    _pfItemsState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: _pfItemsState.mine.verification.activated_at || new Date().toISOString() };
+                if (_storeState) {
+                    _storeState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: (_storeState.mine.verification && _storeState.mine.verification.activated_at) || new Date().toISOString() };
                 }
                 _pfShowcaseCache.delete(currentUser.id);
-                renderItemsPanel();
+                renderStore();
+                renderProfilePage();
                 showToast('فُعّل توثيق حسابك لـ30 يوماً', 'success');
             } catch (e) { showToast('تعذر التفعيل', 'error'); }
         }
 
         function pfSwitchTab(name) {
             document.querySelectorAll('.pf-tab').forEach(b => b.classList.toggle('active', b.dataset.pftab === name));
-            const panels = { overview: 'pfPanelOverview', achievements: 'pfPanelAchievements', items: 'pfPanelItems', activity: 'pfPanelActivity', account: 'pfPanelAccount' };
+            const panels = { overview: 'pfPanelOverview', activity: 'pfPanelActivity', account: 'pfPanelAccount' };
             Object.entries(panels).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.style.display = k === name ? 'block' : 'none'; });
-            if (name === 'achievements') loadAchievementsPanel();
-            if (name === 'items') loadItemsPanel();
             if (name === 'activity') loadActivityPanel();
         }
 
@@ -2367,11 +2454,16 @@
                     db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('is_deleted', false)
                 ]);
                 set('pfStatFav', fav.count); set('pfStatDone', done.count); set('pfStatRated', rated.count); set('pfStatComments', commented.count);
+                _pfStatsCache = { fav: fav.count || 0, done: done.count || 0, rated: rated.count || 0, commented: commented.count || 0, works: null, days: null };
                 const hist = await pfFetchHistory();
                 const wEl = document.getElementById('pfInfoWorksRead');
-                if (wEl) wEl.textContent = new Set(hist.map(r => r.manhwa_id)).size.toLocaleString('en-US');
+                const worksN = new Set(hist.map(r => r.manhwa_id)).size;
+                if (wEl) wEl.textContent = worksN.toLocaleString('en-US');
+                if (_pfStatsCache) _pfStatsCache.works = worksN;
                 const dEl = document.getElementById('pfInfoActiveDays');
-                if (dEl) dEl.textContent = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean)).size.toLocaleString('en-US');
+                const daysN = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean)).size;
+                if (dEl) dEl.textContent = daysN.toLocaleString('en-US');
+                if (_pfStatsCache) _pfStatsCache.days = daysN;
             } catch (e) { /* stats stay as placeholders if a count fails */ }
         }
 
@@ -2403,10 +2495,10 @@
                     <button class="pf-act-btn" onclick="openProfilePreview()"><i class="fa-solid fa-eye"></i> معاينة كزائر</button>
                 </div>
                 <div class="pf-statsband">
-                    <div class="pf-stat"><b id="pfStatFav">–</b><span>مفضلة</span></div>
-                    <div class="pf-stat"><b id="pfStatDone">–</b><span>منجزة</span></div>
-                    <div class="pf-stat"><b id="pfStatRated">–</b><span>تقييمات</span></div>
-                    <div class="pf-stat"><b id="pfStatComments">–</b><span>تعليقات</span></div>
+                    <div class="pf-stat"><b id="pfStatFav">${_pfStatsCache ? _pfStatsCache.fav.toLocaleString('en-US') : '–'}</b><span>مفضلة</span></div>
+                    <div class="pf-stat"><b id="pfStatDone">${_pfStatsCache ? _pfStatsCache.done.toLocaleString('en-US') : '–'}</b><span>منجزة</span></div>
+                    <div class="pf-stat"><b id="pfStatRated">${_pfStatsCache ? _pfStatsCache.rated.toLocaleString('en-US') : '–'}</b><span>تقييمات</span></div>
+                    <div class="pf-stat"><b id="pfStatComments">${_pfStatsCache ? _pfStatsCache.commented.toLocaleString('en-US') : '–'}</b><span>تعليقات</span></div>
                 </div>
                 <div class="pf-highlights">
                     <button class="pf-hl" onclick="navigateTo('fav')"><span class="ring"><i class="fa-solid fa-bookmark"></i></span><span>مكتبتي</span></button>
@@ -2414,13 +2506,12 @@
                     <button class="pf-hl" onclick="navigateTo('my_requests')"><span class="ring"><i class="fa-solid fa-clipboard-list"></i></span><span>طلباتي</span></button>
                     <button class="pf-hl" onclick="navigateTo('notifications')"><span class="ring"><i class="fa-solid fa-bell"></i></span><span>إشعاراتي</span></button>
                     <button class="pf-hl" onclick="navigateTo('wallet')"><span class="ring"><i class="fa-solid fa-wallet"></i></span><span>المحفظة</span></button>
+                    <button class="pf-hl" onclick="navigateTo('achievements')"><span class="ring"><i class="fa-solid fa-trophy"></i></span><span>الإنجازات</span></button>
                     <button class="pf-hl" onclick="navigateTo('settings')"><span class="ring"><i class="fa-solid fa-gear"></i></span><span>الإعدادات</span></button>
                 </div>
                 <div class="pf-tabs">
                     <button class="pf-tab active" data-pftab="overview" onclick="pfSwitchTab('overview')">نظرة عامة</button>
-                    <button class="pf-tab" data-pftab="achievements" onclick="pfSwitchTab('achievements')">الإنجازات</button>
-                    <button class="pf-tab" data-pftab="items" onclick="pfSwitchTab('items')">المقتنيات</button>
-                    <button class="pf-tab" data-pftab="activity" onclick="pfSwitchTab('activity')">النشاط</button>
+                                        <button class="pf-tab" data-pftab="activity" onclick="pfSwitchTab('activity')">النشاط</button>
                     <button class="pf-tab" data-pftab="account" onclick="pfSwitchTab('account')">الحساب</button>
                 </div>
                 <div class="pf-panel" id="pfPanelOverview">
@@ -2431,11 +2522,9 @@
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${p.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-eye"></i> ظهور الملف</span><span class="v" id="pfVisValue">${p.is_private ? 'خاص' : 'عام'}</span></div>
                     ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
-                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-book-open"></i> أعمال مقروءة</span><span class="v" id="pfInfoWorksRead">–</span></div>
-                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">–</span></div>
+                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-book-open"></i> أعمال مقروءة</span><span class="v" id="pfInfoWorksRead">${_pfStatsCache && _pfStatsCache.works != null ? _pfStatsCache.works.toLocaleString('en-US') : '–'}</span></div>
+                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">${_pfStatsCache && _pfStatsCache.days != null ? _pfStatsCache.days.toLocaleString('en-US') : '–'}</span></div>
                 </div>
-                <div class="pf-panel" id="pfPanelAchievements" style="display:none;"><div id="pfAchRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
-                <div class="pf-panel" id="pfPanelItems" style="display:none;"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
                 <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
                     <div class="pf-priv-row">
@@ -4207,6 +4296,10 @@
                 document.getElementById('navProfile').classList.add('active'); updateProfileUI(); renderProfilePage();
             } else if (viewName === 'public-profile') {
                 document.getElementById('publicProfileView').classList.add('active');
+            } else if (viewName === 'achievements') {
+                document.getElementById('achievementsView').classList.add('active'); window.scrollTo(0, 0); loadAchievementsPanel();
+            } else if (viewName === 'store') {
+                document.getElementById('storeView').classList.add('active'); window.scrollTo(0, 0); loadStorePage();
             } else if (viewName === 'wallet') {
                 document.getElementById('walletView').classList.add('active'); window.scrollTo(0, 0); loadWalletView();
             } else if (viewName === 'profile-edit') {
