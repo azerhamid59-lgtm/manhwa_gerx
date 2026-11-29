@@ -1710,7 +1710,7 @@
         async function pfFetchHistory() {
             if (_pfHistoryRows) return _pfHistoryRows;
             try {
-                const { data } = await db.from('reading_history').select('manhwa_id, chapter_num, status, completed_at, last_read_at').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(300);
+                const { data } = await db.from('reading_history').select('manhwa_id, chapter_num, status, completed_at, last_read_at').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(1000);
                 _pfHistoryRows = data || [];
             } catch (e) { _pfHistoryRows = []; }
             return _pfHistoryRows;
@@ -1727,24 +1727,42 @@
             _pfEvaluated = true;
             try {
                 const { data } = await db.rpc('evaluate_achievements');
-                if (Array.isArray(data) && data.length) {
-                    const { data: cat } = await db.from('achievements').select('key, title_ar').in('key', data);
-                    (cat || []).forEach(a => showToast('إنجاز جديد: ' + a.title_ar, 'success', 4500));
+                if (Array.isArray(data) && data.length === 1) {
+                    const { data: cat } = await db.from('achievements').select('key, title_ar').eq('key', data[0]);
+                    showToast('إنجاز جديد: ' + ((cat && cat[0] && cat[0].title_ar) || data[0]), 'success', 4500);
+                } else if (Array.isArray(data) && data.length > 1) {
+                    showToast('فتحت ' + data.length + ' إنجازات جديدة — تجدها في تبويب الإنجازات', 'success', 5000);
                 }
             } catch (e) { /* evaluation is silent on failure */ }
         }
 
         async function pfMetrics() {
-            const [fav, works, rated, commented, done, hist] = await Promise.all([
+            const [fav, works, rated, commented, done, want, lib, reqs, lists, unlocked, allRead, hist] = await Promise.all([
                 db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'favorite'),
                 db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'completed'),
                 db.from('ratings').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
                 db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('is_deleted', false),
                 db.from('reading_history').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).not('completed_at', 'is', null),
+                db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'want_to_read'),
+                db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+                db.from('requests').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+                db.from('user_custom_lists').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+                db.from('user_achievements').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+                db.from('reading_history').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
                 pfFetchHistory()
             ]);
             const days = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean));
-            return { favorites: fav.count || 0, works_completed: works.count || 0, ratings: rated.count || 0, comments: commented.count || 0, chapters_completed: done.count || 0, active_days: days.size };
+            const worksRead = new Set(hist.map(r => r.manhwa_id).filter(Boolean)).size;
+            const p = currentProfile || {};
+            const setup = [p.avatar_url, p.cover_url, p.bio].filter(v => v && String(v).trim() !== '').length;
+            const ageDays = p.created_at ? Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 86400000)) : 0;
+            return {
+                favorites: fav.count || 0, works_completed: works.count || 0, ratings: rated.count || 0,
+                comments: commented.count || 0, chapters_completed: done.count || 0, active_days: days.size,
+                chapters_read: allRead.count || 0, works_read: worksRead, want_to_read: want.count || 0,
+                library_total: lib.count || 0, requests: reqs.count || 0, custom_lists: lists.count || 0,
+                achievements_unlocked: unlocked.count || 0, account_age_days: ageDays, profile_setup: setup
+            };
         }
 
         async function loadAchievementsPanel() {
