@@ -286,7 +286,7 @@
         .pf-edit-photo .r i { color: var(--accent); width: 18px; text-align: center; }
         .pf-edit-photo > i { color: var(--text-secondary); font-size: 0.75rem; }
         .pf-edit-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); margin: 16px 0 7px; }
-        .pf-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(227,38,54,0.12); border-bottom: 1px solid rgba(227,38,54,0.35); color: #ffb9be; padding: 10px 20px; font-size: 0.82rem; font-weight: 700; margin: 0 -16px; }
+        .pf-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(227,38,54,0.12); border-bottom: 1px solid rgba(227,38,54,0.35); color: #ffb9be; padding: 10px 20px; font-size: 0.82rem; font-weight: 700; margin: 0 -16px 16px; }
         .pf-preview-bar button { background: rgba(10,10,12,0.55); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 9px; padding: 5px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
         .comment-avatar[data-uid], .comment-username[data-uid] { cursor: pointer; }
 
@@ -1814,7 +1814,7 @@
             try {
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: currentUser.id });
                 if (error) throw error;
-                if (root) root.innerHTML = '<div class="pf-preview-bar"><span><i class="fa-solid fa-eye"></i> وضع المعاينة — هكذا يرى الآخرون ملفك، وبريدك لا يظهر أبداً</span><button onclick="closePublicProfile()">إنهاء المعاينة</button></div>' + pfPublicHtml(data);
+                if (root) root.innerHTML = '<div class="pf-preview-bar"><span><i class="fa-solid fa-eye"></i> وضع المعاينة — هكذا يرى الآخرون ملفك، وبريدك لا يظهر أبداً</span></div>' + pfPublicHtml(data);
             } catch (e) {
                 if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل المعاينة. حاول مجدداً.</div>';
             }
