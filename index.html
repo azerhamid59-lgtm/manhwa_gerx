@@ -216,22 +216,29 @@
 
 
         /* ===== Tasks & rewards (phase 6) ===== */
-        .pf-daily { margin: 14px 20px 0; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-        .pf-daily .ic { width: 44px; height: 44px; border-radius: 50%; background: rgba(251,191,36,0.14); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex: 0 0 auto; }
-        .pf-daily .tx { flex: 1 1 170px; min-width: 0; }
-        .pf-daily .tt { font-weight: 800; }
-        .pf-daily .ss { color: var(--text-secondary); font-size: 0.78rem; margin-top: 2px; line-height: 1.6; }
-        .pf-claim-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer; flex: 0 0 auto; }
+        #tasksRoot { padding-bottom: 18px; }
+        #tasksRoot .pf-items-sec { padding: 18px 16px 4px; }
+        .pf-daily { margin: 12px 16px 0; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 11px; }
+        .pf-daily .ic { width: 42px; height: 42px; border-radius: 12px; background: rgba(251,191,36,0.13); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex: 0 0 auto; }
+        .pf-daily .tx { flex: 1; min-width: 0; }
+        .pf-daily .tt { font-weight: 800; font-size: 0.95rem; }
+        .pf-daily .ss { color: var(--text-secondary); font-size: 0.76rem; margin-top: 2px; line-height: 1.55; }
+        .pf-claim-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 7px 15px; font-family: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer; flex: 0 0 auto; }
         .pf-claim-btn:disabled { background: var(--surface-2); color: var(--text-secondary); cursor: default; }
-        .pf-task-row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-bottom: 1px solid var(--border-color); }
+        .pf-task-row { display: flex; align-items: center; gap: 11px; padding: 11px 16px; border-bottom: 1px solid var(--border-color); }
+        .pf-task-row.ready { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+        .pf-task-ic { width: 38px; height: 38px; border-radius: 11px; background: var(--surface-2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; flex: 0 0 auto; }
         .pf-task-row .mid { flex: 1; min-width: 0; }
-        .pf-task-row .tt { font-weight: 700; font-size: 0.92rem; }
-        .pf-task-row .rw { color: #fbbf24; font-size: 0.78rem; font-weight: 700; margin-top: 3px; display: flex; gap: 12px; }
-        .pf-task-row .rw .gm { color: #38bdf8; }
-        .pf-task-row .bar { height: 5px; background: #2e2e36; border-radius: 999px; margin-top: 8px; overflow: hidden; }
+        .pf-task-row .ttline { display: flex; align-items: baseline; gap: 8px; }
+        .pf-task-row .tt { font-weight: 700; font-size: 0.9rem; }
+        .pf-task-row .cnt { margin-inline-start: auto; color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; direction: ltr; }
+        .pf-task-row .bar { height: 5px; background: #2e2e36; border-radius: 999px; margin-top: 7px; overflow: hidden; }
         .pf-task-row .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
-        .pf-task-row .cnt { color: var(--text-secondary); font-size: 0.74rem; margin-top: 4px; direction: ltr; text-align: right; }
-        .pf-task-done { color: #22c55e; font-size: 1.2rem; flex: 0 0 auto; }
+        .pf-task-row .rw { color: #fbbf24; font-size: 0.74rem; font-weight: 700; margin-top: 5px; display: flex; gap: 10px; }
+        .pf-task-row .rw .gm { color: #38bdf8; }
+        .pf-task-row.claimed .mid { opacity: 0.55; }
+        .pf-task-done { color: #22c55e; font-size: 1.15rem; flex: 0 0 auto; }
+
         /* ===== Public sections & privacy (phase 5b) ===== */
         .pf-hidden-note { padding: 10px 20px; color: var(--text-secondary); font-size: 0.82rem; }
         .pf-fav-row { display: flex; gap: 12px; overflow-x: auto; padding: 10px 20px 4px; scrollbar-width: none; }
@@ -2351,24 +2358,37 @@
             } catch (e) { root.innerHTML = '<div class="wlt-empty">تعذر تحميل المهام. حاول مجدداً.</div>'; }
         }
 
+        function pfTaskIcon(key) {
+            if (key.startsWith('read_')) return 'fa-book-open';
+            if (key.startsWith('works_')) return 'fa-layer-group';
+            if (key.startsWith('rate_')) return 'fa-star';
+            if (key.startsWith('comment_')) return 'fa-comment';
+            if (key.startsWith('fav_')) return 'fa-bookmark';
+            if (key.startsWith('ach_')) return 'fa-trophy';
+            if (key.startsWith('level_')) return 'fa-arrow-trend-up';
+            return 'fa-gift';
+        }
+
         function pfRenderTasks() {
             const root = document.getElementById('tasksRoot');
             const s = _pfTasksState;
             if (!root || !s) return;
             const d = s.daily || {};
+            const tasks = s.tasks || [];
+            const claimedCount = tasks.filter(x => x.claimed).length;
             let html = `<div class="pf-daily">
                 <div class="ic"><i class="fa-solid fa-gift"></i></div>
                 <div class="tx"><div class="tt">المكافأة اليومية</div><div class="ss">${s.is_admin ? 'حساب إدارة — الرصيد غير محدود' : (d.claimed_today ? 'استلمت مكافأة اليوم — عد غداً' : 'استلم 20 عملة عن اليوم' + (d.streak ? ' · أيام الاستلام: ' + d.streak : ''))}</div></div>
                 ${s.is_admin ? '' : (d.claimed_today ? '<button class="pf-claim-btn" disabled>تم</button>' : '<button class="pf-claim-btn" onclick="pfClaimDaily(this)">استلام</button>')}
             </div>`;
-            html += '<div class="pf-items-sec">مهام الإنجاز</div>';
-            html += (s.tasks || []).map(tk => {
+            html += `<div class="pf-items-sec">مهام الإنجاز · ${claimedCount} / ${tasks.length}</div>`;
+            html += tasks.map(tk => {
                 const pct = Math.min(100, Math.round(((tk.value || 0) / Math.max(1, tk.target)) * 100));
                 const ready = !s.is_admin && !tk.claimed && (tk.value || 0) >= tk.target;
                 const rw = `<span><i class="fa-solid fa-coins"></i> ${tk.reward_coins}</span>` + (tk.reward_gems ? `<span class="gm"><i class="fa-solid fa-gem"></i> ${tk.reward_gems}</span>` : '');
                 const action = tk.claimed ? '<i class="fa-solid fa-circle-check pf-task-done"></i>'
                     : ready ? `<button class="pf-claim-btn" onclick="pfClaimTask('${tk.key}', this)">استلام</button>` : '';
-                return `<div class="pf-task-row"><div class="mid"><div class="tt">${pfEsc(tk.title)}</div><div class="rw">${rw}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${(tk.value || 0).toLocaleString('en-US')} / ${tk.target.toLocaleString('en-US')}</div></div>${action}</div>`;
+                return `<div class="pf-task-row${tk.claimed ? ' claimed' : ''}${ready ? ' ready' : ''}"><div class="pf-task-ic"><i class="fa-solid ${pfTaskIcon(tk.key)}"></i></div><div class="mid"><div class="ttline"><span class="tt">${pfEsc(tk.title)}</span><span class="cnt">${(tk.value || 0).toLocaleString('en-US')} / ${tk.target.toLocaleString('en-US')}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="rw">${rw}</div></div>${action}</div>`;
             }).join('');
             root.innerHTML = html;
         }
