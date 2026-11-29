@@ -214,6 +214,24 @@
 
 
 
+
+        /* ===== Tasks & rewards (phase 6) ===== */
+        .pf-daily { margin: 14px 20px 0; border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+        .pf-daily .ic { width: 44px; height: 44px; border-radius: 50%; background: rgba(251,191,36,0.14); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex: 0 0 auto; }
+        .pf-daily .tx { flex: 1; min-width: 0; }
+        .pf-daily .tt { font-weight: 800; }
+        .pf-daily .ss { color: var(--text-secondary); font-size: 0.78rem; margin-top: 2px; line-height: 1.6; }
+        .pf-claim-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 8px 16px; font-family: inherit; font-weight: 800; font-size: 0.82rem; cursor: pointer; flex: 0 0 auto; }
+        .pf-claim-btn:disabled { background: var(--surface-2); color: var(--text-secondary); cursor: default; }
+        .pf-task-row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-bottom: 1px solid var(--border-color); }
+        .pf-task-row .mid { flex: 1; min-width: 0; }
+        .pf-task-row .tt { font-weight: 700; font-size: 0.92rem; }
+        .pf-task-row .rw { color: #fbbf24; font-size: 0.78rem; font-weight: 700; margin-top: 3px; display: flex; gap: 12px; }
+        .pf-task-row .rw .gm { color: #38bdf8; }
+        .pf-task-row .bar { height: 5px; background: var(--surface-2); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+        .pf-task-row .bar i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+        .pf-task-row .cnt { color: var(--text-secondary); font-size: 0.74rem; margin-top: 4px; }
+        .pf-task-done { color: #22c55e; font-size: 1.2rem; flex: 0 0 auto; }
         /* ===== Public sections & privacy (phase 5b) ===== */
         .pf-hidden-note { padding: 10px 20px; color: var(--text-secondary); font-size: 0.82rem; }
         .pf-fav-row { display: flex; gap: 12px; overflow-x: auto; padding: 10px 20px 4px; scrollbar-width: none; }
@@ -1176,6 +1194,14 @@
             <div id="storeRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
         </div>
 
+        <div id="tasksView" class="view">
+            <div class="wlt-head">
+                <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <span class="t">المهام والمكافآت</span>
+            </div>
+            <div id="tasksRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+        </div>
+
         <div id="walletView" class="view">
             <div class="wlt-head">
                 <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
@@ -1185,6 +1211,7 @@
             <div class="wlt-balances" id="walletBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletAdminNote"></div>
             <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><i class="fa-solid fa-store"></i> المتجر</span><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="wlt-store-entry" onclick="navigateTo('tasks')"><span class="r"><i class="fa-solid fa-gift"></i> المهام والمكافآت</span><i class="fa-solid fa-chevron-left"></i></button>
             <div id="walletSummary"></div>
             <div class="wlt-sec">سجل الحركات</div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
@@ -2106,7 +2133,7 @@
         const WALLET_PAGE = 50;
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
-            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر',
+            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة',
             verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى'
         };
 
@@ -2306,6 +2333,85 @@
             return it.price_gems > 0
                 ? `${it.price_gems.toLocaleString('en-US')} <i class="fa-solid fa-gem" style="color:#38bdf8;"></i>`
                 : `${it.price_coins.toLocaleString('en-US')} <i class="fa-solid fa-coins" style="color:#fbbf24;"></i>`;
+        }
+
+
+        let _pfTasksState = null;
+
+        async function loadTasksPage() {
+            const root = document.getElementById('tasksRoot');
+            if (!root) return;
+            if (!currentUser) { root.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لعرض المهام.</div>'; return; }
+            root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            try {
+                const { data, error } = await db.rpc('get_tasks_state');
+                if (error) throw error;
+                _pfTasksState = data;
+                pfRenderTasks();
+            } catch (e) { root.innerHTML = '<div class="wlt-empty">تعذر تحميل المهام. حاول مجدداً.</div>'; }
+        }
+
+        function pfRenderTasks() {
+            const root = document.getElementById('tasksRoot');
+            const s = _pfTasksState;
+            if (!root || !s) return;
+            const d = s.daily || {};
+            let html = `<div class="pf-daily">
+                <div class="ic"><i class="fa-solid fa-gift"></i></div>
+                <div class="tx"><div class="tt">المكافأة اليومية</div><div class="ss">${s.is_admin ? 'حساب إدارة — الرصيد غير محدود' : (d.claimed_today ? 'استلمت مكافأة اليوم — عد غداً' : 'استلم 20 عملة عن اليوم' + (d.streak ? ' · أيام الاستلام: ' + d.streak : ''))}</div></div>
+                ${s.is_admin ? '' : (d.claimed_today ? '<button class="pf-claim-btn" disabled>تم</button>' : '<button class="pf-claim-btn" onclick="pfClaimDaily(this)">استلام</button>')}
+            </div>`;
+            html += '<div class="pf-items-sec">مهام الإنجاز</div>';
+            html += (s.tasks || []).map(tk => {
+                const pct = Math.min(100, Math.round(((tk.value || 0) / Math.max(1, tk.target)) * 100));
+                const ready = !tk.claimed && (tk.value || 0) >= tk.target;
+                const rw = `<span><i class="fa-solid fa-coins"></i> ${tk.reward_coins}</span>` + (tk.reward_gems ? `<span class="gm"><i class="fa-solid fa-gem"></i> ${tk.reward_gems}</span>` : '');
+                const action = tk.claimed ? '<i class="fa-solid fa-circle-check pf-task-done"></i>'
+                    : ready ? `<button class="pf-claim-btn" onclick="pfClaimTask('${tk.key}', this)">استلام</button>` : '';
+                return `<div class="pf-task-row"><div class="mid"><div class="tt">${pfEsc(tk.title)}</div><div class="rw">${rw}</div><div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${(tk.value || 0).toLocaleString('en-US')} / ${tk.target.toLocaleString('en-US')}</div></div>${action}</div>`;
+            }).join('');
+            root.innerHTML = html;
+        }
+
+        async function pfClaimDaily(btn) {
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+            try {
+                const { data, error } = await db.rpc('claim_daily');
+                if (error) throw error;
+                if (data && data.ok) {
+                    showToast(data.admin ? 'حساب إدارة — كل شيء مفتوح' : `استلمت ${data.coins} عملة`, 'success');
+                    _pfWalletCache = null; pfLoadWalletChips();
+                } else {
+                    showToast('استلمت مكافأة اليوم بالفعل');
+                }
+                loadTasksPage();
+            } catch (e) {
+                showToast('تعذر الاستلام. حاول مجدداً', 'error');
+                if (btn) { btn.disabled = false; btn.textContent = 'استلام'; }
+            }
+        }
+
+        async function pfClaimTask(key, btn) {
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+            try {
+                const { data, error } = await db.rpc('claim_task', { p_key: key });
+                if (error) throw error;
+                if (data && data.ok) {
+                    const parts = [];
+                    if (data.coins) parts.push(`${data.coins} عملة`);
+                    if (data.gems) parts.push(`${data.gems} جوهرة`);
+                    showToast(data.admin ? 'حساب إدارة — كل شيء مفتوح' : ('استلمت ' + parts.join(' و')), 'success');
+                    _pfWalletCache = null; pfLoadWalletChips();
+                } else if (data && data.reason === 'not_reached') {
+                    showToast('لم تبلغ هدف المهمة بعد');
+                } else {
+                    showToast('استلمت هذه المكافأة من قبل');
+                }
+                loadTasksPage();
+            } catch (e) {
+                showToast('تعذر الاستلام. حاول مجدداً', 'error');
+                if (btn) { btn.disabled = false; btn.textContent = 'استلام'; }
+            }
         }
 
         async function loadStorePage() {
@@ -2540,6 +2646,7 @@
                     <button class="pf-hl" onclick="navigateTo('notifications')"><span class="ring"><i class="fa-solid fa-bell"></i></span><span>إشعاراتي</span></button>
                     <button class="pf-hl" onclick="navigateTo('wallet')"><span class="ring"><i class="fa-solid fa-wallet"></i></span><span>المحفظة</span></button>
                     <button class="pf-hl" onclick="navigateTo('achievements')"><span class="ring"><i class="fa-solid fa-trophy"></i></span><span>الإنجازات</span></button>
+                    <button class="pf-hl" onclick="navigateTo('tasks')"><span class="ring"><i class="fa-solid fa-gift"></i></span><span>المهام</span></button>
                     <button class="pf-hl" onclick="navigateTo('settings')"><span class="ring"><i class="fa-solid fa-gear"></i></span><span>الإعدادات</span></button>
                 </div>
                 <div class="pf-tabs">
@@ -4399,6 +4506,8 @@
                 document.getElementById('achievementsView').classList.add('active'); window.scrollTo(0, 0); loadAchievementsPanel();
             } else if (viewName === 'store') {
                 document.getElementById('storeView').classList.add('active'); window.scrollTo(0, 0); loadStorePage();
+            } else if (viewName === 'tasks') {
+                document.getElementById('tasksView').classList.add('active'); window.scrollTo(0, 0); loadTasksPage();
             } else if (viewName === 'wallet') {
                 document.getElementById('walletView').classList.add('active'); window.scrollTo(0, 0); loadWalletView();
             } else if (viewName === 'profile-edit') {
