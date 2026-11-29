@@ -212,18 +212,21 @@
         .auth-legal-footer span:hover { color: #fff; text-decoration: underline; }
         .auth-legal-divider { color: #3a3a42; }
 
-        /* ===== Wallet (phase 4) ===== */
-        .wlt-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px 4px; }
+        /* ===== Wallet (phase 4, polished) ===== */
+        .wlt-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px 2px; }
         .wlt-head .t { font-size: 1.15rem; font-weight: 800; }
-        .wlt-balances { display: flex; padding: 18px 20px 6px; }
+        .wlt-sec { padding: 18px 20px 2px; font-weight: 800; font-size: 0.95rem; }
+        .wlt-balances { display: flex; padding: 12px 20px 4px; }
         .wlt-bal { flex: 1; text-align: center; }
         .wlt-bal + .wlt-bal { border-inline-start: 1px solid var(--border-color); }
-        .wlt-bal .ic { font-size: 1.5rem; }
-        .wlt-bal .n { font-size: 1.7rem; font-weight: 800; margin-top: 6px; line-height: 1.1; }
+        .wlt-bal .ic { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
+        .wlt-bal .n { font-size: 1.65rem; font-weight: 800; margin-top: 8px; line-height: 1.1; }
         .wlt-bal .l { color: var(--text-secondary); font-size: 0.82rem; margin-top: 2px; }
-        .wlt-admin-note { text-align: center; color: var(--text-secondary); font-size: 0.8rem; padding: 2px 20px 0; }
-        .wlt-row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-bottom: 1px solid var(--border-color); }
-        .wlt-row .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex: 0 0 auto; }
+        .wlt-admin-note { text-align: center; color: var(--text-secondary); font-size: 0.8rem; padding: 6px 20px 0; }
+        .wlt-summary { margin: 14px 20px 0; padding-top: 12px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: 0.8rem; }
+        .wlt-day { padding: 16px 20px 2px; color: var(--text-secondary); font-size: 0.76rem; font-weight: 700; }
+        .wlt-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border-color); }
+        .wlt-row .ic { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex: 0 0 auto; }
         .wlt-row .mid { flex: 1; min-width: 0; }
         .wlt-row .tt { font-weight: 700; font-size: 0.92rem; }
         .wlt-row .ss { color: var(--text-secondary); font-size: 0.76rem; margin-top: 2px; }
@@ -233,6 +236,9 @@
         .wlt-row .bal { color: var(--text-secondary); font-size: 0.72rem; text-align: end; margin-top: 2px; }
         .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; }
         .wlt-more { display: block; margin: 14px auto 26px; background: none; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
+        .pf-cover-chips { position: absolute; top: 10px; inset-inline-end: 10px; display: flex; gap: 8px; z-index: 5; }
+        .pf-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; line-height: 1; }
+        .pf-chip .lv { color: #ff8a93; font-size: 0.66rem; letter-spacing: 0.4px; }
         /* ===== Profile (design v5: tidy stacked bands, zero overlap) ===== */
         .pf-wrap { max-width: 720px; margin: 0 auto; padding: 0 0 34px; }
         .pf-pad { padding-inline: 20px; }
@@ -1111,9 +1117,11 @@
                 <button class="pf-icon-btn" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المحفظة</span>
             </div>
+            <div class="wlt-sec">رصيدك الحالي</div>
             <div class="wlt-balances" id="walletBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletAdminNote"></div>
-            <div class="pf-sec-title" style="padding: 20px 20px 4px;">سجل الحركات</div>
+            <div id="walletSummary"></div>
+            <div class="wlt-sec">سجل الحركات</div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletMoreWrap"></div>
         </div>
@@ -1727,7 +1735,7 @@
 
         async function loadCurrentProfile() {
             if (!currentUser || !db) { currentProfile = null; return; }
-            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfIdentityCache.clear();
+            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfWalletChipsLoaded = false; _pfIdentityCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -1904,6 +1912,7 @@
                 const { data } = await db.rpc('evaluate_xp');
                 if (!data || !data.level) { if (band) band.style.display = 'none'; return; }
                 if (band) band.innerHTML = pfXpBandHtml(data);
+                const chipLv = document.getElementById('pfChipLevel'); if (chipLv) chipLv.textContent = data.is_admin ? '∞' : data.level;
                 if (data.leveled_up && !data.is_admin) showToast('مستوى جديد: وصلت إلى المستوى ' + data.level + ' · ' + data.rank_ar, 'success', 5000);
             } catch (e) { if (band) band.style.display = 'none'; }
         }
@@ -1985,7 +1994,7 @@
             const src = opts.isOwner ? pfAvatarSrc(p) : (p.avatar_url || null);
             const cover = p.cover_url ? `<img src="${pfEsc(p.cover_url)}" alt="">` : '';
             return `
-            <div class="pf-banner">${cover}${isOwner ? `<button class="pf-cover-btn" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-camera"></i> الغلاف</button>` : ''}</div>
+            <div class="pf-banner">${cover}${isOwner ? `<div class="pf-cover-chips"><button class="pf-chip" onclick="navigateTo('wallet')"><i class="fa-solid fa-coins" style="color:#fbbf24;"></i><span id="pfChipCoins">–</span></button><button class="pf-chip" onclick="pfChipLevelTap()"><span class="lv">LV</span><span id="pfChipLevel">–</span></button></div><button class="pf-cover-btn" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-camera"></i> الغلاف</button>` : ''}</div>
             <div class="pf-headrow">
                 <div class="pf-avatar-wrap">
                     <div class="pf-avatar">${src ? `<img src="${pfEsc(src)}" alt="">` : '<i class="fa-solid fa-user"></i>'}</div>
@@ -1999,9 +2008,10 @@
             ${p.bio ? `<p class="pf-bio">${pfEsc(p.bio)}</p>` : (isOwner ? '<p class="pf-bio-empty">لا توجد نبذة بعد — أضفها من «تعديل الملف».</p>' : '')}`;
         }
 
-        // ===== Wallet (phase 4) =====
+        // ===== Wallet (phase 4, polished) =====
         let _walletOffset = 0;
         let _walletDone = false;
+        let _walletLastDay = null;
         const WALLET_PAGE = 50;
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
@@ -2009,45 +2019,61 @@
             verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى'
         };
 
+        function walletDayLabel(iso) {
+            const key = pfDayKey(iso);
+            const now = new Date();
+            if (key === pfDayKey(now)) return 'اليوم';
+            const y = new Date(now); y.setDate(y.getDate() - 1);
+            if (key === pfDayKey(y)) return 'أمس';
+            return new Date(iso).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
         async function loadWalletView() {
             const balEl = document.getElementById('walletBalances');
             const noteEl = document.getElementById('walletAdminNote');
+            const sumEl = document.getElementById('walletSummary');
             const ledEl = document.getElementById('walletLedger');
             const moreEl = document.getElementById('walletMoreWrap');
             if (!balEl) return;
             if (!currentUser) {
                 balEl.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لعرض محفظتك.</div>';
-                if (ledEl) ledEl.innerHTML = ''; if (moreEl) moreEl.innerHTML = ''; if (noteEl) noteEl.innerHTML = '';
+                if (ledEl) ledEl.innerHTML = ''; if (moreEl) moreEl.innerHTML = ''; if (noteEl) noteEl.innerHTML = ''; if (sumEl) sumEl.innerHTML = '';
                 return;
             }
             balEl.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             if (ledEl) ledEl.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
-            if (moreEl) moreEl.innerHTML = '';
-            _walletOffset = 0; _walletDone = false;
+            if (moreEl) moreEl.innerHTML = ''; if (sumEl) sumEl.innerHTML = '';
+            _walletOffset = 0; _walletDone = false; _walletLastDay = null;
             try {
                 const { data } = await db.rpc('get_my_wallet');
                 const w = data || {};
                 const coins = w.is_admin ? '∞' : (w.coins || 0).toLocaleString('en-US');
                 const gems = w.is_admin ? '∞' : (w.gems || 0).toLocaleString('en-US');
                 balEl.innerHTML = `
-                    <div class="wlt-bal"><div class="ic" style="color:#fbbf24;"><i class="fa-solid fa-coins"></i></div><div class="n">${coins}</div><div class="l">عملات</div></div>
-                    <div class="wlt-bal"><div class="ic" style="color:#38bdf8;"><i class="fa-solid fa-gem"></i></div><div class="n">${gems}</div><div class="l">جواهر</div></div>`;
+                    <div class="wlt-bal"><div class="ic" style="background:rgba(251,191,36,0.13); color:#fbbf24;"><i class="fa-solid fa-coins"></i></div><div class="n">${coins}</div><div class="l">عملات</div></div>
+                    <div class="wlt-bal"><div class="ic" style="background:rgba(56,189,248,0.13); color:#38bdf8;"><i class="fa-solid fa-gem"></i></div><div class="n">${gems}</div><div class="l">جواهر</div></div>`;
                 if (noteEl) noteEl.innerHTML = w.is_admin ? '<div class="wlt-admin-note">حساب إدارة — الرصيد بلا حدود</div>' : '';
             } catch (e) {
                 balEl.innerHTML = '<div class="wlt-empty">تعذر تحميل الرصيد. حاول مجدداً.</div>';
             }
+            try {
+                const { count } = await db.from('wallet_transactions').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id);
+                if (sumEl) sumEl.innerHTML = count ? `<div class="wlt-summary">${count.toLocaleString('en-US')} حركة موثقة في محفظتك</div>` : '';
+            } catch (e) { /* summary is decorative */ }
             await walletLoadLedger(true);
         }
 
         function walletTxRow(tx) {
             const isIn = (tx.amount || 0) >= 0;
-            const cur = tx.currency === 'gems'
+            const isGem = tx.currency === 'gems';
+            const cur = isGem
                 ? '<i class="fa-solid fa-gem" style="color:#38bdf8;"></i>'
                 : '<i class="fa-solid fa-coins" style="color:#fbbf24;"></i>';
+            const bg = isGem ? 'rgba(56,189,248,0.12)' : 'rgba(251,191,36,0.12)';
             const label = WALLET_SOURCES[tx.source] || 'حركة محفظة';
             const note = tx.note ? ' · ' + pfEsc(tx.note) : '';
             return `<div class="wlt-row">
-                <span class="ic">${cur}</span>
+                <span class="ic" style="background:${bg};">${cur}</span>
                 <div class="mid"><div class="tt">${pfEsc(label)}${note}</div><div class="ss">${pfRelTime(tx.created_at)}</div></div>
                 <div><div class="amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : ''}${(tx.amount || 0).toLocaleString('en-US')}</div><div class="bal">الرصيد: ${(tx.balance_after || 0).toLocaleString('en-US')}</div></div>
             </div>`;
@@ -2057,7 +2083,7 @@
             const ledEl = document.getElementById('walletLedger');
             const moreEl = document.getElementById('walletMoreWrap');
             if (!ledEl || !currentUser) return;
-            if (reset) { _walletOffset = 0; _walletDone = false; }
+            if (reset) { _walletOffset = 0; _walletDone = false; _walletLastDay = null; }
             try {
                 const { data, error } = await db.from('wallet_transactions')
                     .select('*')
@@ -2067,10 +2093,15 @@
                 if (error) throw error;
                 const rows = data || [];
                 if (reset && rows.length === 0) {
-                    ledEl.innerHTML = '<div class="wlt-empty">لا حركات بعد.<br>ستظهر هنا كل عملية إضافة أو خصم مع رصيدك قبلها وبعدها.</div>';
+                    ledEl.innerHTML = '<div class="wlt-empty"><i class="fa-solid fa-receipt" style="font-size:1.6rem; display:block; margin-bottom:8px;"></i>لا حركات بعد.<br>ستظهر هنا كل عملية إضافة أو خصم مع رصيدك بعدها.</div>';
                     _walletDone = true;
                 } else {
-                    const html = rows.map(walletTxRow).join('');
+                    let html = '';
+                    rows.forEach(tx => {
+                        const k = pfDayKey(tx.created_at);
+                        if (k !== _walletLastDay) { html += `<div class="wlt-day">${walletDayLabel(tx.created_at)}</div>`; _walletLastDay = k; }
+                        html += walletTxRow(tx);
+                    });
                     if (reset) ledEl.innerHTML = html; else ledEl.insertAdjacentHTML('beforeend', html);
                     _walletOffset += rows.length;
                     if (rows.length < WALLET_PAGE) _walletDone = true;
@@ -2079,6 +2110,26 @@
             } catch (e) {
                 if (reset) ledEl.innerHTML = '<div class="wlt-empty">تعذر تحميل سجل الحركات.</div>';
             }
+        }
+
+        // ===== Cover chips (balance + level) =====
+        let _pfWalletChipsLoaded = false;
+
+        async function pfLoadWalletChips() {
+            if (_pfWalletChipsLoaded || !currentUser || !db) return;
+            _pfWalletChipsLoaded = true;
+            const el = document.getElementById('pfChipCoins');
+            if (!el) return;
+            try {
+                const { data } = await db.rpc('get_my_wallet');
+                if (data) el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US');
+            } catch (e) { /* placeholder stays */ }
+        }
+
+        function pfChipLevelTap() {
+            pfSwitchTab('overview');
+            const b = document.getElementById('pfXpBand');
+            if (b) setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
         }
 
         function pfSwitchTab(name) {
@@ -2199,7 +2250,7 @@
                 </div>
             </div>`;
             loadProfileStats();
-            pfEvaluateAchievements().finally(() => pfEvaluateXp());
+            pfEvaluateAchievements().finally(() => pfEvaluateXp()); pfLoadWalletChips();
         }
 
         function pfPublicHtml(pub) {
