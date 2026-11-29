@@ -275,7 +275,9 @@
         .pf-item-prev .mini-name { font-size: 0.85rem; font-weight: 800; }
         .pf-item-mid { flex: 1; min-width: 0; }
         .pf-item-name { font-weight: 700; font-size: 0.92rem; }
-        .pf-rarity { font-size: 0.68rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; margin-inline-start: 6px; vertical-align: 2px; }
+        .pf-rarity { font-size: 0.6rem; font-weight: 800; padding: 0 6px; border-radius: 999px; margin-inline-start: 6px; vertical-align: 2px; }
+        #storeRoot .pf-rarity { margin-inline-start: 0; margin-inline-end: 6px; vertical-align: 0; }
+        #storeRoot .pf-item-sub { display: flex; align-items: center; }
         .pf-rarity.common { background: rgba(148,163,184,0.16); color: #94a3b8; }
         .pf-rarity.rare { background: rgba(56,189,248,0.14); color: #38bdf8; }
         .pf-rarity.epic { background: rgba(168,85,247,0.15); color: #c084fc; }
@@ -586,6 +588,9 @@
         .comment-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; gap: 12px; position: relative; }
         .comment-item.is-reply { margin-right: 28px; background: rgba(21,21,26,0.7); border-right: 3px solid var(--accent); }
         .comment-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #2c2545; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 0.95rem; border: 1px solid var(--border); }
+        .comment-avatar.pf-frame-on { padding: 2px; border: none; box-sizing: border-box; }
+        .comment-avatar.pf-frame-on img { border-radius: 50%; }
+        .comment-title-line { font-size: 0.68rem; color: var(--text-secondary); font-weight: 700; margin-top: 1px; }
         .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
         .comment-body { flex: 1; min-width: 0; }
         .comment-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
@@ -1216,7 +1221,6 @@
                 <button class="btn-back-arrow" onclick="navigateTo('wallet')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المتجر</span>
             </div>
-            <div class="wlt-sec">رصيدك</div>
             <div class="wlt-balances" id="storeBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="storeRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
         </div>
@@ -2627,7 +2631,7 @@
             const equipped = mine.equipped || {};
             let html = '';
             const v = mine.verification || {};
-            html += '<div class="pf-items-sec" style="padding-top:6px;">توثيق الحساب</div>';
+            html += '<div class="pf-items-sec" style="padding-top:6px;"><i class="fa-solid fa-circle-check" style="color:#ef4444; margin-inline-end:7px;"></i>توثيق الحساب</div>';
             if (mine.is_admin) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
             } else if (v.active) {
@@ -2652,8 +2656,8 @@
                     else action = `<button class="pf-equip-btn" onclick="pfBuyItem('${it.key}')">شراء · ${storePriceHtml(it)}</button>`;
                     html += `<div class="pf-item-row">
                         <div class="pf-item-prev">${pfItemPreview(it)}</div>
-                        <div class="pf-item-mid"><div class="pf-item-name">${pfEsc(it.name_ar)}<span class="pf-rarity ${it.rarity}">${RARITY_AR[it.rarity] || ''}</span></div>
-                        <div class="pf-item-sub">${isOwned ? 'في ملكيتك' : 'متاح للشراء'}</div></div>
+                        <div class="pf-item-mid"><div class="pf-item-name">${pfEsc(it.name_ar)}</div>
+                        <div class="pf-item-sub"><span class="pf-rarity ${it.rarity}">${RARITY_AR[it.rarity] || ''}</span><span>${isOwned ? 'في ملكيتك' : 'متاح للشراء'}</span></div></div>
                         <div>${action}</div>
                     </div>`;
                 });
@@ -4956,16 +4960,22 @@
                         }
                         if (show.frame && show.frame.ring) {
                             const av = div.querySelector('.comment-avatar');
-                            const m = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/);
-                            if (av && m) { av.style.border = '2px solid ' + m[0]; }
+                            if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; }
                         }
                         const un = div.querySelector('.comment-username');
                         if (un && show.name_effect && show.name_effect.background) {
                             un.style.background = show.name_effect.background;
                             un.classList.add('pf-fx-name');
                         }
+                        if (un && show.badge && show.badge.icon) {
+                            un.insertAdjacentHTML('afterend', ` <i class="${pfEsc(show.badge.icon)} pf-item-badge-ic" style="color:${pfEsc(show.badge.color || '#fff')}"></i>`);
+                        }
                         if (un && show.verified && show.role !== 'admin') {
                             un.insertAdjacentHTML('afterend', ' <i class="fa-solid fa-circle-check pf-verified-ic"></i>');
+                        }
+                        if (un && show.title) {
+                            const hr = div.querySelector('.comment-header-row');
+                            if (hr) hr.insertAdjacentHTML('afterend', `<div class="comment-title-line">${pfEsc(show.title)}</div>`);
                         }
                     } catch (e) { /* cosmetics optional */ }
                 }
