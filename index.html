@@ -212,6 +212,34 @@
         .auth-legal-footer span:hover { color: #fff; text-decoration: underline; }
         .auth-legal-divider { color: #3a3a42; }
 
+
+        /* ===== Collectibles (phase 5) ===== */
+        .pf-title-line { color: var(--accent); font-size: 0.8rem; font-weight: 700; margin-top: 2px; }
+        .pf-item-badge-ic { font-size: 0.95rem; margin-inline-start: 2px; }
+        .pf-verified-ic { color: #ef4444; font-size: 0.85rem; margin-inline-start: 2px; }
+        .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+        .pf-items-sec { padding: 16px 20px 4px; font-weight: 800; font-size: 0.95rem; }
+        .pf-item-row { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--border-color); }
+        .pf-item-prev { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+        .pf-item-prev .mini-av { width: 38px; height: 38px; border-radius: 50%; padding: 3px; }
+        .pf-item-prev .mini-av i { width: 100%; height: 100%; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.85rem; }
+        .pf-item-prev .mini-box { width: 42px; height: 30px; border-radius: 8px; border-inline-start: 4px solid; }
+        .pf-item-prev .mini-badge { font-size: 1.35rem; }
+        .pf-item-prev .mini-title { font-size: 0.72rem; font-weight: 800; color: var(--accent); text-align: center; line-height: 1.5; }
+        .pf-item-prev .mini-name { font-size: 0.85rem; font-weight: 800; }
+        .pf-item-mid { flex: 1; min-width: 0; }
+        .pf-item-name { font-weight: 700; font-size: 0.92rem; }
+        .pf-rarity { font-size: 0.68rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; margin-inline-start: 6px; vertical-align: 2px; }
+        .pf-rarity.common { background: rgba(148,163,184,0.16); color: #94a3b8; }
+        .pf-rarity.rare { background: rgba(56,189,248,0.14); color: #38bdf8; }
+        .pf-rarity.epic { background: rgba(168,85,247,0.15); color: #c084fc; }
+        .pf-rarity.legendary { background: rgba(246,196,83,0.15); color: #f6c453; }
+        .pf-item-sub { color: var(--text-secondary); font-size: 0.76rem; margin-top: 2px; }
+        .pf-equip-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 7px 16px; font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .pf-equip-btn.ghost { background: none; border: 1px solid var(--border-color); color: var(--text-primary); }
+        .pf-equipped-tag { color: #4ade80; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
+        .pf-price { color: var(--text-secondary); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+        .pf-verif-block { padding: 14px 20px; border-bottom: 1px solid var(--border-color); line-height: 1.9; font-size: 0.9rem; }
         /* ===== Wallet (phase 4, polished) ===== */
         .wlt-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px 2px; }
         .wlt-head .t { font-size: 1.15rem; font-weight: 800; }
@@ -1735,7 +1763,7 @@
 
         async function loadCurrentProfile() {
             if (!currentUser || !db) { currentProfile = null; return; }
-            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfWalletChipsLoaded = false; _pfIdentityCache.clear();
+            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfWalletChipsLoaded = false; _pfItemsLoaded = false; _pfItemsState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -2132,11 +2160,177 @@
             if (b) setTimeout(() => b.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
         }
 
+        // ===== Collectibles & showcase (phase 5) =====
+        let _pfItemsLoaded = false;
+        let _pfItemsState = null;
+        const _pfShowcaseCache = new Map();
+        const ITEM_TYPES = [
+            ['frame', 'إطارات الصور'], ['title', 'الألقاب'], ['name_effect', 'تأثيرات الاسم'],
+            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات']
+        ];
+        const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
+
+        async function pfShowcase(userId) {
+            if (!userId || !db) return null;
+            if (_pfShowcaseCache.has(userId)) return _pfShowcaseCache.get(userId);
+            let out = null;
+            try {
+                const { data } = await db.rpc('get_user_showcase', { p_user_id: userId });
+                if (data) out = data;
+            } catch (e) { /* no cosmetics */ }
+            _pfShowcaseCache.set(userId, out);
+            return out;
+        }
+
+        async function pfApplyShowcase(container, userId) {
+            if (!container || !userId) return;
+            const show = await pfShowcase(userId);
+            if (!show) return;
+            try {
+                if (show.frame && show.frame.ring) {
+                    const av = container.querySelector('.pf-avatar');
+                    if (av) av.style.background = show.frame.ring;
+                }
+                const nameEl = container.querySelector('.pf-name');
+                const dname = container.querySelector('.pf-dname');
+                if (dname && show.name_effect && show.name_effect.background) {
+                    dname.style.background = show.name_effect.background;
+                    dname.classList.add('pf-fx-name');
+                }
+                if (nameEl) {
+                    if (show.badge && show.badge.icon) {
+                        nameEl.insertAdjacentHTML('beforeend', ` <i class="${pfEsc(show.badge.icon)} pf-item-badge-ic" style="color:${pfEsc(show.badge.color || '#fff')}"></i>`);
+                    }
+                    if (show.verified && show.role !== 'admin') {
+                        nameEl.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check pf-verified-ic" title="حساب موثق"></i>');
+                    }
+                }
+                if (show.title) {
+                    const un = container.querySelector('.pf-username');
+                    if (un) un.insertAdjacentHTML('afterend', `<div class="pf-title-line">${pfEsc(show.title)}</div>`);
+                }
+            } catch (e) { /* cosmetics are optional */ }
+        }
+
+        function pfItemPreview(it) {
+            const css = it.css || {};
+            if (it.type === 'frame') return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}"><i class="fa-solid fa-user"></i></span>`;
+            if (it.type === 'title') return `<span class="mini-title">${pfEsc(it.name_ar)}</span>`;
+            if (it.type === 'name_effect') return `<span class="mini-name pf-fx-name" style="background:${pfEsc(css.background || '')}">اسمك</span>`;
+            if (it.type === 'comment_box') return `<span class="mini-box" style="border-color:${pfEsc(css.border || '#888')}; background:${pfEsc(css.bg || 'transparent')}"></span>`;
+            if (it.type === 'badge') return `<span class="mini-badge"><i class="${pfEsc(css.icon || 'fa-solid fa-star')}" style="color:${pfEsc(css.color || '#fff')}"></i></span>`;
+            return '<i class="fa-solid fa-box"></i>';
+        }
+
+        async function loadItemsPanel() {
+            if (_pfItemsLoaded || !currentUser || !db) return;
+            _pfItemsLoaded = true;
+            const panel = document.getElementById('pfPanelItems');
+            if (!panel) return;
+            try {
+                const [catRes, myRes] = await Promise.all([
+                    db.from('items_catalog').select('*').order('sort_order', { ascending: true }),
+                    db.rpc('get_my_items')
+                ]);
+                if (catRes.error) throw catRes.error;
+                _pfItemsState = { catalog: catRes.data || [], mine: myRes.data || {} };
+                renderItemsPanel();
+            } catch (e) {
+                panel.innerHTML = '<div class="pf-empty-note">تعذر تحميل المقتنيات. حاول مجدداً لاحقاً.</div>';
+            }
+        }
+
+        function renderItemsPanel() {
+            const panel = document.getElementById('pfPanelItems');
+            if (!panel || !_pfItemsState) return;
+            const { catalog, mine } = _pfItemsState;
+            const owned = new Set(mine.owned || []);
+            const equipped = mine.equipped || {};
+            let html = '';
+
+            // Verification block
+            const v = mine.verification || {};
+            html += '<div class="pf-items-sec" style="padding-top:6px;">توثيق الحساب</div>';
+            if (mine.is_admin) {
+                html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
+            } else if (v.active) {
+                const d = new Date(v.expires_at).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
+                html += `<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> توثيقك نشط حتى ${d}.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً</button></div>`;
+            } else if (v.owned) {
+                html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
+            } else {
+                html += '<div class="pf-verif-block" style="color:var(--text-secondary);">شارة التوثيق الحمراء تمنح حسابك علامة موثقة لـ30 يوماً من التفعيل — سعرها <b style="color:var(--text-primary);">50 <i class="fa-solid fa-gem" style="color:#38bdf8;"></i></b> وتُشترى من المتجر في المرحلة التالية.</div>';
+            }
+
+            ITEM_TYPES.forEach(([type, label]) => {
+                const rows = catalog.filter(i => i.type === type);
+                if (!rows.length) return;
+                html += `<div class="pf-items-sec">${label}</div>`;
+                rows.forEach(it => {
+                    const isOwned = owned.has(it.key);
+                    const isEquipped = equipped[it.type] === it.key;
+                    let action;
+                    if (isEquipped) action = `<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" onclick="pfUnequip('${it.type}')">إزالة</button>`;
+                    else if (isOwned) action = `<button class="pf-equip-btn" onclick="pfEquip('${it.key}')">تجهيز</button>`;
+                    else {
+                        const price = it.price_gems > 0
+                            ? `${it.price_gems.toLocaleString('en-US')} <i class="fa-solid fa-gem" style="color:#38bdf8;"></i>`
+                            : `${it.price_coins.toLocaleString('en-US')} <i class="fa-solid fa-coins" style="color:#fbbf24;"></i>`;
+                        action = `<span class="pf-price">${price}<br><span style="font-weight:400; font-size:0.7rem;">في المتجر</span></span>`;
+                    }
+                    html += `<div class="pf-item-row">
+                        <div class="pf-item-prev">${pfItemPreview(it)}</div>
+                        <div class="pf-item-mid"><div class="pf-item-name">${pfEsc(it.name_ar)}<span class="pf-rarity ${it.rarity}">${RARITY_AR[it.rarity] || ''}</span></div>
+                        <div class="pf-item-sub">${isOwned ? 'في ملكيتك' : 'لا تملكه بعد'}</div></div>
+                        <div>${action}</div>
+                    </div>`;
+                });
+            });
+            panel.innerHTML = html;
+        }
+
+        async function pfEquip(key) {
+            try {
+                const { data, error } = await db.rpc('equip_item', { p_item_key: key });
+                if (error || !data || data.error) { showToast('تعذر التجهيز', 'error'); return; }
+                if (_pfItemsState) _pfItemsState.mine.equipped[data.slot] = key;
+                _pfShowcaseCache.delete(currentUser.id);
+                renderItemsPanel();
+                pfApplyShowcase(document.getElementById('profileRoot'), currentUser.id);
+                showToast('تم تجهيز العنصر', 'success');
+            } catch (e) { showToast('تعذر التجهيز', 'error'); }
+        }
+
+        async function pfUnequip(slot) {
+            try {
+                const { data, error } = await db.rpc('unequip_item', { p_slot: slot });
+                if (error || !data || data.error) { showToast('تعذرت الإزالة', 'error'); return; }
+                if (_pfItemsState) delete _pfItemsState.mine.equipped[slot];
+                _pfShowcaseCache.delete(currentUser.id);
+                renderItemsPanel();
+                showToast('أُزيل العنصر — حدّث الصفحة لرؤية ملفك بلا تجهيز', 'success', 4000);
+            } catch (e) { showToast('تعذرت الإزالة', 'error'); }
+        }
+
+        async function pfActivateVerification() {
+            try {
+                const { data, error } = await db.rpc('activate_verification');
+                if (error || !data || data.error) { showToast('تعذر التفعيل — لا تملك الشارة', 'error'); return; }
+                if (_pfItemsState) {
+                    _pfItemsState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: _pfItemsState.mine.verification.activated_at || new Date().toISOString() };
+                }
+                _pfShowcaseCache.delete(currentUser.id);
+                renderItemsPanel();
+                showToast('فُعّل توثيق حسابك لـ30 يوماً', 'success');
+            } catch (e) { showToast('تعذر التفعيل', 'error'); }
+        }
+
         function pfSwitchTab(name) {
             document.querySelectorAll('.pf-tab').forEach(b => b.classList.toggle('active', b.dataset.pftab === name));
-            const panels = { overview: 'pfPanelOverview', achievements: 'pfPanelAchievements', activity: 'pfPanelActivity', account: 'pfPanelAccount' };
+            const panels = { overview: 'pfPanelOverview', achievements: 'pfPanelAchievements', items: 'pfPanelItems', activity: 'pfPanelActivity', account: 'pfPanelAccount' };
             Object.entries(panels).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.style.display = k === name ? 'block' : 'none'; });
             if (name === 'achievements') loadAchievementsPanel();
+            if (name === 'items') loadItemsPanel();
             if (name === 'activity') loadActivityPanel();
         }
 
@@ -2144,13 +2338,19 @@
         async function pfLiveIdentity(userId) {
             if (!userId) return null;
             if (currentUser && userId === currentUser.id && currentProfile) {
-                return { name: pfDisplayName(currentProfile), avatar: currentProfile.avatar_url || null };
+                const show = await pfShowcase(userId);
+                return { name: pfDisplayName(currentProfile), avatar: currentProfile.avatar_url || null, show };
             }
             if (_pfIdentityCache.has(userId)) return _pfIdentityCache.get(userId);
             let out = null;
             try {
-                const { data } = await db.rpc('get_public_profile', { p_user_id: userId });
-                if (data) out = { name: data.display_name || data.username || null, avatar: data.avatar_url || null };
+                const [profRes, show] = await Promise.all([
+                    db.rpc('get_public_profile', { p_user_id: userId }),
+                    pfShowcase(userId)
+                ]);
+                const data = profRes && profRes.data;
+                if (data) out = { name: data.display_name || data.username || null, avatar: data.avatar_url || null, show };
+                else if (show) out = { name: null, avatar: null, show };
             } catch (e) { /* fall back to the comment snapshot */ }
             _pfIdentityCache.set(userId, out);
             return out;
@@ -2219,6 +2419,7 @@
                 <div class="pf-tabs">
                     <button class="pf-tab active" data-pftab="overview" onclick="pfSwitchTab('overview')">نظرة عامة</button>
                     <button class="pf-tab" data-pftab="achievements" onclick="pfSwitchTab('achievements')">الإنجازات</button>
+                    <button class="pf-tab" data-pftab="items" onclick="pfSwitchTab('items')">المقتنيات</button>
                     <button class="pf-tab" data-pftab="activity" onclick="pfSwitchTab('activity')">النشاط</button>
                     <button class="pf-tab" data-pftab="account" onclick="pfSwitchTab('account')">الحساب</button>
                 </div>
@@ -2234,6 +2435,7 @@
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">–</span></div>
                 </div>
                 <div class="pf-panel" id="pfPanelAchievements" style="display:none;"><div id="pfAchRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
+                <div class="pf-panel" id="pfPanelItems" style="display:none;"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
                 <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
                     <div class="pf-priv-row">
@@ -2250,7 +2452,7 @@
                 </div>
             </div>`;
             loadProfileStats();
-            pfEvaluateAchievements().finally(() => pfEvaluateXp()); pfLoadWalletChips();
+            pfEvaluateAchievements().finally(() => pfEvaluateXp()); pfLoadWalletChips(); pfApplyShowcase(root, p.id);
         }
 
         function pfPublicHtml(pub) {
@@ -2277,6 +2479,7 @@
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: currentUser.id });
                 if (error) throw error;
                 if (root) root.innerHTML = '<div class="pf-preview-bar"><span><i class="fa-solid fa-eye"></i> وضع المعاينة — هكذا يرى الآخرون ملفك، وبريدك لا يظهر أبداً</span></div>' + pfPublicHtml(data);
+                if (data) pfApplyShowcase(root, data.id);
                 if (data && !data.is_private) pfLoadPublicXp(data.id);
             } catch (e) {
                 if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل المعاينة. حاول مجدداً.</div>';
@@ -2298,6 +2501,7 @@
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: userId });
                 if (error) throw error;
                 if (root) root.innerHTML = pfPublicHtml(data);
+                if (data) pfApplyShowcase(root, data.id);
                 if (data && !data.is_private) pfLoadPublicXp(data.id);
             } catch (e) {
                 if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل الملف الشخصي.</div>';
@@ -4251,6 +4455,29 @@
                             ${reportBtn}
                         </div>
                     </div>`;
+                const show = comm._live && comm._live.show;
+                if (show) {
+                    try {
+                        if (show.comment_box) {
+                            div.style.borderInlineStart = '3px solid ' + (show.comment_box.border || 'transparent');
+                            div.style.background = show.comment_box.bg || '';
+                            div.style.borderRadius = '10px';
+                        }
+                        if (show.frame && show.frame.ring) {
+                            const av = div.querySelector('.comment-avatar');
+                            const m = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/);
+                            if (av && m) { av.style.border = '2px solid ' + m[0]; }
+                        }
+                        const un = div.querySelector('.comment-username');
+                        if (un && show.name_effect && show.name_effect.background) {
+                            un.style.background = show.name_effect.background;
+                            un.classList.add('pf-fx-name');
+                        }
+                        if (un && show.verified && show.role !== 'admin') {
+                            un.insertAdjacentHTML('afterend', ' <i class="fa-solid fa-circle-check pf-verified-ic"></i>');
+                        }
+                    } catch (e) { /* cosmetics optional */ }
+                }
                 container.appendChild(div);
             });
 
