@@ -1275,6 +1275,14 @@
                     </div>
                     <label class="pf-switch"><input type="checkbox" id="pfTglStats" onchange="pfTogglePrivacyFlag('hide_stats', this)"><span></span></label>
                 </div>
+                <div class="pf-priv-row">
+                    <div class="pf-act-ic"><i class="fa-solid fa-user-secret"></i></div>
+                    <div class="pf-priv-texts">
+                        <div class="pf-priv-title">إخفاء اسم المستخدم</div>
+                        <div class="pf-priv-desc">يخفي @اسم المستخدم عن زوار ملفك، ويبقى اسمك الظاهر كما هو.</div>
+                    </div>
+                    <label class="pf-switch"><input type="checkbox" id="pfTglUsername" onchange="pfTogglePrivacyFlag('hide_username', this)"><span></span></label>
+                </div>
             </div>
         </div>
 
@@ -1902,7 +1910,7 @@
         async function loadCurrentProfile() {
             if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); return; }
             _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
-            const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
+            const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
                 res = await db.from('profiles').select(cols).eq('id', currentUser.id).single();
@@ -2045,6 +2053,7 @@
             set('pfTglFav', currentProfile.hide_favorites);
             set('pfTglHist', currentProfile.hide_history);
             set('pfTglStats', currentProfile.hide_stats);
+            set('pfTglUsername', currentProfile.hide_username);
         }
 
         async function pfTogglePrivate(input) {
@@ -2216,7 +2225,7 @@
                 </div>
                 <div class="pf-headtxt">
                     <div class="pf-name"><span class="pf-dname">${pfEsc(pfDisplayName(p))}</span>${p.role === 'admin' ? '<span class="pf-badge-admin"><i class="fa-solid fa-circle-check"></i> إدارة</span>' : ''}</div>
-                    <div class="pf-username">@${pfEsc(p.username || '')}</div>
+                    ${(isOwner || !p.hide_username) && p.username ? `<div class="pf-username">@${pfEsc(p.username)}</div>` : ''}
                 </div>
             </div>
             ${p.bio ? `<p class="pf-bio">${pfEsc(p.bio)}</p>` : (isOwner ? '<p class="pf-bio-empty">لا توجد نبذة بعد — أضفها من «تعديل الملف».</p>' : '')}`;
