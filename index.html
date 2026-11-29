@@ -254,7 +254,7 @@
         .pf-fav-item { background: none; border: none; padding: 0; width: 76px; flex: 0 0 auto; cursor: pointer; font-family: inherit; text-align: center; }
         .pf-fav-item .cv { width: 76px; height: 106px; border-radius: 10px; overflow: hidden; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
         .pf-fav-item .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .pf-fav-item .tt { display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-primary); line-height: 1.5; max-height: 2.2em; overflow: hidden; }
+        .pf-fav-item .tt { display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-primary); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
         .pf-recent-row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--border-color); padding: 10px 20px; cursor: pointer; font-family: inherit; color: var(--text-primary); text-align: start; }
         .pf-recent-row .th { width: 40px; height: 56px; border-radius: 7px; overflow: hidden; background: var(--surface-2); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
         .pf-recent-row .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -267,8 +267,7 @@
         .pf-verified-ic { color: #ef4444; font-size: 0.85rem; margin-inline-start: 2px; }
         .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
         .pf-avatar-framed { position: relative; overflow: hidden; }
-        .pf-avatar-framed::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 68%, rgba(255,255,255,0.38) 82%, transparent 95%); animation: pfShineSpin 3.4s linear infinite; pointer-events: none; }
-        @keyframes pfShineSpin { to { transform: rotate(360deg); } }
+        .pf-fx-name i { -webkit-text-fill-color: currentColor; }
         .mini-theme { display: flex; gap: 4px; align-items: center; }
         .mini-theme i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); display: block; }
         .pf-items-sec { padding: 16px 20px 4px; font-weight: 800; font-size: 0.95rem; }
@@ -322,7 +321,7 @@
         .wlt-row .bal { color: var(--text-secondary); font-size: 0.72rem; text-align: end; margin-top: 2px; }
         .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; }
         .wlt-more { display: block; margin: 14px auto 26px; background: none; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
-        .pf-cover-chips { position: absolute; top: 10px; inset-inline-end: 10px; display: flex; gap: 8px; z-index: 5; direction: ltr; }
+        .pf-cover-chips { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; z-index: 5; direction: ltr; }
         .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 24px); margin: 10px 12px 0; padding: 13px 14px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
                 .wlt-entry-ic { width: 42px; height: 42px; border-radius: 12px; background: var(--acc-12); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
         .wlt-entry-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: start; }
@@ -360,7 +359,7 @@
         .pf-public .pf-items-sec { padding: 24px 20px 8px; font-size: 1rem; display: flex; align-items: center; gap: 9px; }
         .pf-public .pf-items-sec::before { content: ''; width: 4px; height: 17px; border-radius: 2px; background: var(--accent); flex-shrink: 0; }
         .pf-public .pf-statsband { margin-top: 4px; }
-        .pf-public .pf-fav-item { max-width: 92px; }
+        .pf-public .pf-fav-item { width: 92px; }
         .pf-public .pf-fav-item .cv { width: 92px; height: 128px; }
         .pf-public .pf-fav-row { padding-top: 4px; padding-bottom: 10px; }
         .pf-public .pf-recent-row:last-child { border-bottom: none; }
@@ -1779,6 +1778,7 @@
         }
 
         function showToast(message, type = 'info', duration = 3000) {
+            return; // Toasts disabled entirely by the owner's decision (2026-11-29) — remove this line to bring them back.
             
             let container = document.getElementById('toastContainer');
             if (!container) {
@@ -2444,15 +2444,23 @@
         ];
         const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
 
+        function pfPersistShowcase(userId, sc) {
+            try { const m = JSON.parse(localStorage.getItem('mg_showcase_cache') || '{}'); if (sc) m[userId] = sc; else delete m[userId]; localStorage.setItem('mg_showcase_cache', JSON.stringify(m)); } catch (e) {}
+        }
+        async function pfRefreshShowcase(userId) {
+            try { const { data, error } = await db.rpc('get_user_showcase', { p_user_id: userId }); if (!error) { _pfShowcaseCache.set(userId, data || null); pfPersistShowcase(userId, data || null); } } catch (e) {}
+        }
         async function pfShowcase(userId) {
             if (!userId || !db) return null;
             if (_pfShowcaseCache.has(userId)) return _pfShowcaseCache.get(userId);
+            try { const stored = JSON.parse(localStorage.getItem('mg_showcase_cache') || '{}'); if (stored[userId]) { _pfShowcaseCache.set(userId, stored[userId]); pfRefreshShowcase(userId); return stored[userId]; } } catch (e) {}
             let out = null;
             try {
                 const { data, error } = await db.rpc('get_user_showcase', { p_user_id: userId });
                 if (error) throw error;
                 if (data) out = data;
                 _pfShowcaseCache.set(userId, out);
+                pfPersistShowcase(userId, out);
             } catch (e) { /* no cosmetics — and nothing cached, so a later call retries */ }
             return out;
         }
@@ -2734,6 +2742,7 @@
             }
             if (dn) {
                 dn.dataset.scUser = currentUser.id;
+                dn.textContent = pfDisplayName(currentProfile);
                 if (show.name_effect && show.name_effect.background) {
                     dn.style.backgroundImage = show.name_effect.background;
                     dn.style.webkitBackgroundClip = 'text';
@@ -2761,12 +2770,13 @@
             Object.values(THEME_VARS).forEach(v => rootEl.style.removeProperty(v));
             rootEl.style.removeProperty('--surface-2'); rootEl.style.removeProperty('--border-color');
             ACC_ALPHAS.forEach(a => rootEl.style.removeProperty(accVarName(a)));
-            if (!css) return;
+            if (!css) { try { localStorage.removeItem('mg_theme_cache'); } catch (e) {} return; }
             const rgb = pfAccentRgb(css.accent);
             if (rgb) ACC_ALPHAS.forEach(a => rootEl.style.setProperty(accVarName(a), `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`));
             Object.entries(THEME_VARS).forEach(([k, v]) => { if (css[k]) rootEl.style.setProperty(v, css[k]); });
             if (css.card) rootEl.style.setProperty('--surface-2', css.card);
             if (css.border) rootEl.style.setProperty('--border-color', css.border);
+            try { localStorage.setItem('mg_theme_cache', JSON.stringify(css)); } catch (e) {}
         }
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
@@ -2778,12 +2788,14 @@
             } catch (e) { /* themes are cosmetic; defaults stay */ }
         }
 
+        try { const _tc = JSON.parse(localStorage.getItem('mg_theme_cache') || 'null'); if (_tc) pfApplyTheme(_tc); } catch (e) {}
+
         async function pfEquip(key) {
             try {
                 const { data, error } = await db.rpc('equip_item', { p_item_key: key });
                 if (error || !data || data.error) { showToast('تعذر التجهيز', 'error'); return; }
                 if (_storeState) _storeState.mine.equipped[data.slot] = key;
-                _pfShowcaseCache.delete(currentUser.id);
+                _pfShowcaseCache.delete(currentUser.id); pfPersistShowcase(currentUser.id, null);
                 pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
@@ -2796,7 +2808,7 @@
                 const { data, error } = await db.rpc('unequip_item', { p_slot: slot });
                 if (error || !data || data.error) { showToast('تعذرت الإزالة', 'error'); return; }
                 if (_storeState) delete _storeState.mine.equipped[slot];
-                _pfShowcaseCache.delete(currentUser.id);
+                _pfShowcaseCache.delete(currentUser.id); pfPersistShowcase(currentUser.id, null);
                 pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
@@ -2811,7 +2823,7 @@
                 if (_storeState) {
                     _storeState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: (_storeState.mine.verification && _storeState.mine.verification.activated_at) || new Date().toISOString() };
                 }
-                _pfShowcaseCache.delete(currentUser.id);
+                _pfShowcaseCache.delete(currentUser.id); pfPersistShowcase(currentUser.id, null);
                 pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
@@ -2998,7 +3010,7 @@
                 } else if (!data.recent.length) {
                     html += '<div class="pf-hidden-note">لا قراءات بعد</div>';
                 } else {
-                    html += data.recent.map(r => `<button class="pf-recent-row" onclick="openDetails('${r.manhwa_id}')"><span class="th">${r.cover ? `<img src="${pfEsc(r.cover)}" alt="">` : '<i class="fa-solid fa-book"></i>'}</span><span class="mid"><span class="tt">${pfEsc(r.title || '')}</span><span class="ss">${r.chapter_num != null ? 'الفصل ' + r.chapter_num + ' · ' : ''}${pfRelTime(r.last_read_at)}</span></span><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></button>`).join('');
+                    html += data.recent.slice(0, 5).map(r => `<button class="pf-recent-row" onclick="openDetails('${r.manhwa_id}')"><span class="th">${r.cover ? `<img src="${pfEsc(r.cover)}" alt="">` : '<i class="fa-solid fa-book"></i>'}</span><span class="mid"><span class="tt">${pfEsc(r.title || '')}</span><span class="ss">${r.chapter_num != null ? 'الفصل ' + r.chapter_num + ' · ' : ''}${pfRelTime(r.last_read_at)}</span></span><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></button>`).join('');
                 }
                 root.innerHTML = html;
             } catch (e) { root.innerHTML = ''; }
