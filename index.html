@@ -211,6 +211,54 @@
         .auth-legal-footer span { color: #8c8c8c; cursor: pointer; }
         .auth-legal-footer span:hover { color: #fff; text-decoration: underline; }
         .auth-legal-divider { color: #3a3a42; }
+        /* ===== Profile (Phase 1: identity) ===== */
+        .pf-wrap { max-width: 720px; margin: 0 auto; padding: 0 14px 30px; }
+        .pf-cover { position: relative; height: 168px; border-radius: 0 0 20px 20px; overflow: hidden; background: radial-gradient(420px 200px at 85% -40px, rgba(227,38,54,0.35), rgba(227,38,54,0) 70%), linear-gradient(135deg, #2a0e13, #141419 55%, #0d0d10); }
+        .pf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pf-cover-btn { position: absolute; bottom: 12px; inset-inline-start: 12px; background: rgba(10,10,12,0.72); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 10px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; }
+        .pf-cover-btn:hover { background: rgba(10,10,12,0.9); }
+        .pf-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -52px; position: relative; z-index: 2; padding: 0 10px; }
+        .pf-avatar-wrap { position: relative; width: 104px; height: 104px; }
+        .pf-avatar { width: 104px; height: 104px; border-radius: 50%; border: 4px solid #08080a; background: #1b1b20; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 2.4rem; }
+        .pf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pf-avatar-btn { position: absolute; bottom: 2px; inset-inline-end: 2px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .pf-name { font-size: 1.35rem; font-weight: 800; margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .pf-badge-admin { display: inline-flex; align-items: center; gap: 5px; background: rgba(46,204,113,0.14); border: 1px solid rgba(46,204,113,0.55); color: #2ecc71; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+        .pf-username { color: var(--text-secondary); font-size: 0.88rem; margin-top: 2px; direction: ltr; }
+        .pf-bio { color: #cfcfd6; font-size: 0.9rem; line-height: 1.9; margin-top: 10px; max-width: 520px; white-space: pre-wrap; word-break: break-word; }
+        .pf-bio-empty { color: #6d6d76; font-size: 0.85rem; margin-top: 10px; }
+        .pf-meta { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 0.8rem; margin-top: 12px; }
+        .pf-meta span { display: inline-flex; align-items: center; gap: 6px; }
+        .pf-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin-top: 24px; }
+        .pf-link { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; color: #e8e8ec; font-size: 0.8rem; font-weight: 700; transition: border-color 0.2s, transform 0.15s; }
+        .pf-link:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .pf-link i { font-size: 1.15rem; color: var(--accent); }
+        .pf-section { margin-top: 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        .pf-section-title { padding: 14px 16px 6px; font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); }
+        .pf-row-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; border-top: 1px solid rgba(255,255,255,0.05); color: #eeeef2; font-size: 0.92rem; font-weight: 700; padding: 15px 16px; cursor: pointer; font-family: inherit; text-align: right; }
+        .pf-row-btn:first-of-type { border-top: none; }
+        .pf-row-btn:hover { background: rgba(255,255,255,0.03); }
+        .pf-row-btn .r { display: inline-flex; align-items: center; gap: 11px; }
+        .pf-row-btn .r i { color: var(--accent); width: 18px; text-align: center; }
+        .pf-row-btn.danger, .pf-row-btn.danger .r i { color: #ff5a64; }
+        .pf-row-btn > i { color: var(--text-secondary); font-size: 0.8rem; }
+        .pf-guest { max-width: 430px; margin: 0 auto; padding: 54px 22px 40px; text-align: center; }
+        .pf-guest img.app-ic { width: 92px; height: 92px; border-radius: 22px; border: 1px solid #2b2b31; margin-bottom: 20px; }
+        .pf-loading { text-align: center; padding: 70px 0; color: var(--text-secondary); }
+        .pf-overlay { position: fixed; inset: 0; z-index: 6500; background: rgba(0,0,0,0.72); display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 20px 12px 30px; }
+        .pf-overlay.open { display: flex; }
+        .pf-sheet { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 540px; padding: 20px; animation: axIn 0.3s ease; }
+        .pf-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .pf-sheet-head h3 { font-size: 1.05rem; font-weight: 800; }
+        .pf-x { background: none; border: none; color: var(--text-secondary); font-size: 1.15rem; cursor: pointer; padding: 6px; }
+        .pf-x:hover { color: #fff; }
+        .ax-input-wrap textarea { width: 100%; background: #151518; border: 1px solid #26262b; border-radius: 14px; color: #fff; font-size: 0.95rem; padding: 14px 16px; outline: none; font-family: inherit; min-height: 86px; resize: vertical; color-scheme: dark; }
+        .ax-input-wrap textarea:focus { border-color: #7c7c88; background: #191920; }
+        .pf-note { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.8; margin-top: 6px; }
+        .pf-preview-note { display: flex; align-items: center; gap: 8px; background: rgba(227,38,54,0.1); border: 1px solid rgba(227,38,54,0.4); color: #ffb9be; border-radius: 12px; padding: 10px 13px; font-size: 0.82rem; font-weight: 700; margin-bottom: 14px; }
+        .pf-private-note { text-align: center; color: var(--text-secondary); padding: 26px 10px 8px; font-size: 0.88rem; line-height: 2; }
+        .comment-avatar[data-uid], .comment-username[data-uid] { cursor: pointer; }
+
 
         .guest-gate-overlay, .notification-confirm-modal-overlay, .download-confirm-overlay,
         .title-modal-overlay, .rating-modal-overlay, .rules-modal-overlay, .options-modal-overlay, .report-modal-overlay, .download-progress-overlay, .request-modal-overlay {
@@ -748,7 +796,7 @@
 
     <div class="drawer-overlay" id="drawerOverlay"></div>
     <div class="side-drawer" id="sideDrawer">
-        <div class="drawer-header"><div class="drawer-avatar-wrap"><div class="drawer-avatar"><i class="fa-solid fa-user"></i></div><div class="online-dot"></div></div><div><h4 id="drawerUsername" style="font-size:0.95rem; font-weight:700;">زائر</h4><span id="drawerProfileLink" style="font-size:0.7rem; color:var(--text-secondary); cursor:pointer;">الملف الشخصي</span></div></div>
+        <div class="drawer-header"><div class="drawer-avatar-wrap"><div class="drawer-avatar" id="drawerAvatar"><i class="fa-solid fa-user"></i></div><div class="online-dot"></div></div><div><h4 id="drawerUsername" style="font-size:0.95rem; font-weight:700;">زائر</h4><span id="drawerProfileLink" style="font-size:0.7rem; color:var(--text-secondary); cursor:pointer;">الملف الشخصي</span></div></div>
         <div class="drawer-body">
             <div class="drawer-section-title">القائمة الرئيسية</div>
             <div class="drawer-item" data-nav="home"><div class="drawer-item-left"><i class="fa-solid fa-house"></i> الرئيسية</div></div>
@@ -941,17 +989,23 @@
         </div>
         
         <div id="profileView" class="view">
-            <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:24px 16px; text-align:center;">
-                <div class="drawer-avatar" style="width:70px; height:70px; font-size:2rem; margin:0 auto 12px auto;"><i class="fa-solid fa-user"></i></div>
-                <h3 id="profileUsernameText" style="font-size:1.15rem; font-weight:800; margin-bottom:4px;">زائر</h3>
-                <p id="profileEmailText" style="color:var(--text-secondary); font-size:0.8rem; margin-bottom:20px;">غير مسجل الدخول</p>
-                <div style="display:flex; flex-direction:column; gap:10px; max-width:280px; margin:0 auto;">
-                    <button class="auth-btn btn-email-trigger" id="profileLoginTriggerBtn">تسجيل الدخول / إنشاء حساب</button>
-                    <button class="auth-btn btn-guest" id="profileLogoutBtn" style="color:#e74c3c; display:none; background:transparent;">تسجيل الخروج</button>
-                    <button class="auth-btn btn-guest" id="profileDeleteAccountBtn" style="color:#e74c3c; display:none; background:transparent;">حذف الحساب</button>
+            <div id="profileRoot"></div>
+        </div>
+
+        <div id="publicProfileView" class="view">
+            <div class="notifications-top-bar">
+                <div>
+                    <button class="btn-back-arrow" onclick="closePublicProfile()"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h3 class="section-title" style="margin-bottom: 0;">الملف الشخصي</h3>
                 </div>
             </div>
+            <div id="publicProfileRoot"></div>
         </div>
+
+        <div class="pf-overlay" id="profileEditOverlay"><div class="pf-sheet" id="profileEditRoot"></div></div>
+        <div class="pf-overlay" id="profilePreviewOverlay"><div class="pf-sheet" id="profilePreviewRoot"></div></div>
+        <input type="file" id="pfAvatarFileInput" accept="image/*" style="display:none;">
+        <input type="file" id="pfCoverFileInput" accept="image/*" style="display:none;">
         
         <div id="settingsView" class="view">
             <div class="notifications-top-bar">
@@ -1522,6 +1576,290 @@
             }
         }
 
+
+        /* ===== Profile module (Phase 1: identity) ===== */
+        let currentProfile = null;
+        let _pfImgVer = 0;
+        let _pfReturnView = 'home';
+        let _pfUploading = false;
+
+        function pfEsc(s) { return escapeHtml(String(s ?? '')); }
+
+        function pfDisplayName(p) {
+            if (!p) return 'مستخدم';
+            return p.display_name || p.username || 'مستخدم';
+        }
+
+        function pfAvatarSrc(p) {
+            const url = (p && p.avatar_url) || (currentUser && currentUser.user_metadata && currentUser.user_metadata.avatar_url) || null;
+            if (!url) return null;
+            return _pfImgVer ? url + (url.includes('?') ? '&' : '?') + 'v=' + _pfImgVer : url;
+        }
+
+        function pfJoinLabel(iso) {
+            if (!iso) return '';
+            try { return new Date(iso).toLocaleDateString('ar', { month: 'long', year: 'numeric' }); } catch (e) { return ''; }
+        }
+
+        async function loadCurrentProfile() {
+            if (!currentUser || !db) { currentProfile = null; return; }
+            const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
+            let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
+            if (res.error) {
+                res = await db.from('profiles').select(cols).eq('id', currentUser.id).single();
+                if (!res.error && res.data) res.data.cover_url = null;
+            }
+            if (!res.error && res.data) {
+                currentProfile = res.data;
+                if (currentProfile.username) localStorage.setItem('mg_username', currentProfile.username);
+            } else {
+                currentProfile = {
+                    id: currentUser.id,
+                    username: currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم'),
+                    display_name: currentUser.user_metadata?.display_name || null,
+                    bio: null, avatar_url: null, cover_url: null,
+                    role: 'user', created_at: currentUser.created_at || null, email: currentUser.email || null
+                };
+            }
+            applyIdentityToChrome();
+            if (document.getElementById('profileView')?.classList.contains('active')) renderProfilePage();
+        }
+
+        function applyIdentityToChrome() {
+            const av = document.getElementById('drawerAvatar');
+            if (av) {
+                const src = pfAvatarSrc(currentProfile);
+                av.innerHTML = src ? `<img src="${pfEsc(src)}" alt="" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">` : '<i class="fa-solid fa-user"></i>';
+            }
+            const dn = document.getElementById('drawerUsername');
+            if (dn && currentProfile) dn.innerText = pfDisplayName(currentProfile);
+        }
+
+        function pfHeaderHtml(p, opts) {
+            const isOwner = !!opts.isOwner;
+            const src = opts.isOwner ? pfAvatarSrc(p) : (p.avatar_url || null);
+            const cover = p.cover_url ? `<img src="${pfEsc(p.cover_url)}" alt="">` : '';
+            const join = pfJoinLabel(p.created_at);
+            return `
+            <div class="pf-cover">${cover}${isOwner ? `<button class="pf-cover-btn" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-camera"></i> تغيير الغلاف</button>` : ''}</div>
+            <div class="pf-head">
+                <div class="pf-avatar-wrap">
+                    <div class="pf-avatar">${src ? `<img src="${pfEsc(src)}" alt="">` : '<i class="fa-solid fa-user"></i>'}</div>
+                    ${isOwner ? `<button class="pf-avatar-btn" onclick="document.getElementById('pfAvatarFileInput').click()" aria-label="تغيير الصورة الشخصية"><i class="fa-solid fa-camera"></i></button>` : ''}
+                </div>
+                <div class="pf-name">${pfEsc(pfDisplayName(p))}${p.role === 'admin' ? '<span class="pf-badge-admin"><i class="fa-solid fa-circle-check"></i> إدارة</span>' : ''}</div>
+                <div class="pf-username">@${pfEsc(p.username || '')}</div>
+                ${p.bio ? `<p class="pf-bio">${pfEsc(p.bio)}</p>` : (isOwner ? '<p class="pf-bio-empty">لا توجد نبذة بعد — أضفها من «تعديل الملف الشخصي».</p>' : '')}
+                <div class="pf-meta">
+                    ${join ? `<span><i class="fa-regular fa-calendar"></i> عضو منذ ${pfEsc(join)}</span>` : ''}
+                    ${isOwner && p.email ? `<span><i class="fa-solid fa-lock"></i> ${pfEsc(p.email)} (خاص بك فقط)</span>` : ''}
+                </div>
+            </div>`;
+        }
+
+        function renderProfilePage() {
+            const root = document.getElementById('profileRoot');
+            if (!root) return;
+            if (!currentUser) {
+                root.innerHTML = `
+                <div class="pf-guest">
+                    <img class="app-ic" src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="ManhwaGerx">
+                    <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:8px;">أنت تتصفح كزائر</h2>
+                    <p style="color:var(--text-secondary); font-size:0.9rem; line-height:1.9; margin-bottom:22px;">سجّل الدخول لتصل إلى ملفك الشخصي ومكتبتك وسجل قراءتك وطلباتك.</p>
+                    <button class="auth-btn btn-ax-primary" onclick="renderAuthModalState('main')">تسجيل الدخول / إنشاء حساب</button>
+                </div>`;
+                return;
+            }
+            if (!currentProfile) {
+                root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.6rem;"></i><p style="margin-top:12px;">جاري تحميل ملفك الشخصي...</p></div>';
+                loadCurrentProfile();
+                return;
+            }
+            const p = currentProfile;
+            root.innerHTML = `
+            <div class="pf-wrap">
+                ${pfHeaderHtml(p, { isOwner: true })}
+                <div class="pf-links">
+                    <div class="pf-link" onclick="navigateTo('fav')"><i class="fa-solid fa-bookmark"></i> مكتبتي</div>
+                    <div class="pf-link" onclick="navigateTo('history')"><i class="fa-solid fa-clock-rotate-left"></i> سجل القراءة</div>
+                    <div class="pf-link" onclick="navigateTo('my_requests')"><i class="fa-solid fa-clipboard-list"></i> طلباتي</div>
+                    <div class="pf-link" onclick="navigateTo('notifications')"><i class="fa-solid fa-bell"></i> إشعاراتي</div>
+                    <div class="pf-link" onclick="navigateTo('settings')"><i class="fa-solid fa-gear"></i> الإعدادات</div>
+                </div>
+                <div class="pf-section">
+                    <div class="pf-section-title">الحساب</div>
+                    <button class="pf-row-btn" onclick="openProfileEdit()"><span class="r"><i class="fa-solid fa-pen"></i> تعديل الملف الشخصي</span><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="pf-row-btn" onclick="openProfilePreview()"><span class="r"><i class="fa-solid fa-eye"></i> معاينة الملف كما يراه الآخرون</span><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="pf-row-btn" onclick="handleLogout()"><span class="r"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</span><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="pf-row-btn danger" onclick="handleDeleteAccount()"><span class="r"><i class="fa-solid fa-trash"></i> حذف الحساب</span><i class="fa-solid fa-chevron-left"></i></button>
+                </div>
+            </div>`;
+        }
+
+        function pfPublicHtml(pub) {
+            if (!pub) return '<div class="pf-private-note"><i class="fa-solid fa-user-slash" style="font-size:1.6rem; display:block; margin-bottom:8px;"></i>المستخدم غير موجود.</div>';
+            return `<div class="pf-wrap">${pfHeaderHtml(pub, { isOwner: false })}${pub.is_private ? '<div class="pf-private-note"><i class="fa-solid fa-lock" style="font-size:1.4rem; display:block; margin-bottom:6px;"></i>هذا الحساب خاص — تفاصيل النشاط والمكتبة مخفية.</div>' : ''}</div>`;
+        }
+
+        async function openProfilePreview() {
+            const overlay = document.getElementById('profilePreviewOverlay');
+            const root = document.getElementById('profilePreviewRoot');
+            if (!overlay || !root || !currentUser) return;
+            overlay.classList.add('open');
+            root.innerHTML = '<div class="pf-sheet-head"><h3>معاينة الزائر</h3><button class="pf-x" onclick="closeProfilePreview()"><i class="fa-solid fa-xmark"></i></button></div><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            try {
+                const { data, error } = await db.rpc('get_public_profile', { p_user_id: currentUser.id });
+                if (error) throw error;
+                root.innerHTML = '<div class="pf-sheet-head"><h3>معاينة الزائر</h3><button class="pf-x" onclick="closeProfilePreview()"><i class="fa-solid fa-xmark"></i></button></div><div class="pf-preview-note"><i class="fa-solid fa-eye"></i> هكذا يرى الآخرون ملفك — بريدك الإلكتروني لا يظهر أبداً.</div>' + pfPublicHtml(data);
+            } catch (e) {
+                root.innerHTML = '<div class="pf-sheet-head"><h3>معاينة الزائر</h3><button class="pf-x" onclick="closeProfilePreview()"><i class="fa-solid fa-xmark"></i></button></div><p class="pf-note">تعذر تحميل المعاينة. حاول مجدداً.</p>';
+            }
+        }
+
+        function closeProfilePreview() { document.getElementById('profilePreviewOverlay')?.classList.remove('open'); }
+
+        async function openUserProfile(userId) {
+            if (!userId) return;
+            if (currentUser && userId === currentUser.id) { navigateTo('profile'); return; }
+            const active = document.querySelector('.view.active');
+            const map = { homeView: 'home', searchPageView: 'search', favView: 'fav', recommendationsView: 'recommendations', profileView: 'profile' };
+            if (active && map[active.id]) _pfReturnView = map[active.id];
+            navigateTo('public-profile');
+            const root = document.getElementById('publicProfileRoot');
+            if (root) root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i></div>';
+            try {
+                const { data, error } = await db.rpc('get_public_profile', { p_user_id: userId });
+                if (error) throw error;
+                if (root) root.innerHTML = pfPublicHtml(data);
+            } catch (e) {
+                if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل الملف الشخصي.</div>';
+            }
+        }
+
+        function closePublicProfile() { navigateTo(_pfReturnView || 'home'); }
+
+        function openProfileEdit() {
+            if (!currentProfile) return;
+            const overlay = document.getElementById('profileEditOverlay');
+            const root = document.getElementById('profileEditRoot');
+            if (!overlay || !root) return;
+            const p = currentProfile;
+            const src = pfAvatarSrc(p);
+            root.innerHTML = `
+                <div class="pf-sheet-head"><h3>تعديل الملف الشخصي</h3><button class="pf-x" onclick="closeProfileEdit()"><i class="fa-solid fa-xmark"></i></button></div>
+                <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+                    <div class="pf-avatar" style="width:64px; height:64px; font-size:1.5rem; border-width:2px;">${src ? `<img src="${pfEsc(src)}" alt="">` : '<i class="fa-solid fa-user"></i>'}</div>
+                    <div style="display:flex; flex-direction:column; gap:8px;">
+                        <button class="pf-cover-btn" style="position:static;" onclick="document.getElementById('pfAvatarFileInput').click()"><i class="fa-solid fa-camera"></i> تغيير الصورة الشخصية</button>
+                        <button class="pf-cover-btn" style="position:static;" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-image"></i> تغيير صورة الغلاف</button>
+                    </div>
+                </div>
+                <div class="ax-field"><label style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">الاسم الظاهر</label><div class="ax-input-wrap"><input type="text" id="pfEditDisplayName" maxlength="40" value="${pfEsc(p.display_name || '')}" placeholder="مثال: قارئ المانهوا"></div></div>
+                <div class="ax-field"><label style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">اسم المستخدم</label><div class="ax-input-wrap"><input type="text" value="@${pfEsc(p.username || '')}" disabled style="opacity:0.55;"></div><p class="pf-note">اسم المستخدم هو هويتك المرتبطة بتعليقاتك وتقييماتك، ولا يمكن تغييره.</p></div>
+                <div class="ax-field"><label style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-secondary); margin-bottom:6px;">النبذة الشخصية</label><div class="ax-input-wrap"><textarea id="pfEditBio" maxlength="200" placeholder="اكتب نبذة قصيرة عنك...">${pfEsc(p.bio || '')}</textarea></div></div>
+                <button class="auth-btn btn-ax-primary" id="pfSaveProfileBtn" onclick="saveProfileEdit()">حفظ التغييرات</button>
+                <button class="auth-btn" style="background:none; color:var(--text-secondary); margin-top:6px;" onclick="closeProfileEdit()">إلغاء</button>`;
+            overlay.classList.add('open');
+        }
+
+        function closeProfileEdit() { document.getElementById('profileEditOverlay')?.classList.remove('open'); }
+
+        async function saveProfileEdit() {
+            if (!currentUser || !currentProfile) return;
+            const btn = document.getElementById('pfSaveProfileBtn');
+            const displayName = (document.getElementById('pfEditDisplayName')?.value || '').trim().slice(0, 40);
+            const bio = (document.getElementById('pfEditBio')?.value || '').trim().slice(0, 200);
+            if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
+            try {
+                const { data, error } = await db.from('profiles')
+                    .upsert({ id: currentUser.id, username: currentProfile.username, display_name: displayName || null, bio: bio || null }, { onConflict: 'id' })
+                    .select('id');
+                if (error) throw error;
+                if (!data || data.length === 0) throw new Error('no-row');
+                currentProfile.display_name = displayName || null;
+                currentProfile.bio = bio || null;
+                applyIdentityToChrome();
+                renderProfilePage();
+                closeProfileEdit();
+                showToast('تم حفظ ملفك الشخصي بنجاح.', 'success');
+            } catch (e) {
+                showToast('تعذر حفظ التغييرات. حاول مجدداً.', 'error');
+                if (btn) { btn.disabled = false; btn.textContent = 'حفظ التغييرات'; }
+            }
+        }
+
+        function pfResizeImage(file, mode) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        if (mode === 'avatar') {
+                            const side = Math.min(img.width, img.height);
+                            canvas.width = 512; canvas.height = 512;
+                            ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 512, 512);
+                        } else {
+                            const scale = Math.min(1, 1280 / img.width);
+                            canvas.width = Math.round(img.width * scale);
+                            canvas.height = Math.round(img.height * scale);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        }
+                        URL.revokeObjectURL(url);
+                        canvas.toBlob(b => b ? resolve(b) : reject(new Error('blob')), 'image/jpeg', 0.85);
+                    } catch (err) { reject(err); }
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('img')); };
+                img.src = url;
+            });
+        }
+
+        async function pfHandleImageFile(kind, file) {
+            if (!file || !currentUser || _pfUploading) return;
+            if (!file.type || !file.type.startsWith('image/')) { showToast('اختر ملف صورة صالحاً.', 'error'); return; }
+            if (file.size > 8 * 1024 * 1024) { showToast('الصورة أكبر من 8 ميغابايت.', 'error'); return; }
+            _pfUploading = true;
+            showToast(kind === 'avatar' ? 'جاري رفع الصورة الشخصية...' : 'جاري رفع صورة الغلاف...', 'success');
+            try {
+                const blob = await pfResizeImage(file, kind);
+                const path = currentUser.id + '/' + kind + '.jpg';
+                const up = await db.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+                if (up.error) throw up.error;
+                const { data: pub } = db.storage.from('avatars').getPublicUrl(path);
+                const publicUrl = pub.publicUrl;
+                const field = kind === 'avatar' ? 'avatar_url' : 'cover_url';
+                const payload = { id: currentUser.id, username: currentProfile?.username || undefined };
+                payload[field] = publicUrl;
+                const { data, error } = await db.from('profiles').upsert(payload, { onConflict: 'id' }).select('id');
+                if (error) throw error;
+                if (!data || data.length === 0) throw new Error('no-row');
+                if (currentProfile) currentProfile[field] = publicUrl;
+                _pfImgVer = Date.now();
+                applyIdentityToChrome();
+                renderProfilePage();
+                if (document.getElementById('profileEditOverlay')?.classList.contains('open')) openProfileEdit();
+                showToast('تم تحديث الصورة بنجاح.', 'success');
+            } catch (e) {
+                showToast('تعذر رفع الصورة. تحقق من اتصالك وحاول مجدداً.', 'error');
+            } finally { _pfUploading = false; }
+        }
+
+        function pfChangePassword() {
+            if (!currentUser || !currentUser.email) return;
+            showConfirmationSheet('تغيير كلمة المرور', 'سنرسل رابطاً آمناً إلى بريدك الإلكتروني (' + currentUser.email + ') لتعيين كلمة مرور جديدة.', 'إرسال الرابط', async () => {
+                try {
+                    const { error } = await db.auth.resetPasswordForEmail(currentUser.email, { redirectTo: window.location.origin + window.location.pathname });
+                    if (error) throw error;
+                    showToast('تم إرسال رابط تغيير كلمة المرور إلى بريدك.', 'success', 5000);
+                } catch (e) { showToast('تعذر إرسال الرابط. حاول مجدداً.', 'error'); }
+            });
+        }
+
+        document.getElementById('pfAvatarFileInput')?.addEventListener('change', (e) => { pfHandleImageFile('avatar', e.target.files && e.target.files[0]); e.target.value = ''; });
+        document.getElementById('pfCoverFileInput')?.addEventListener('change', (e) => { pfHandleImageFile('cover', e.target.files && e.target.files[0]); e.target.value = ''; });
+
         async function initAuthSystem() {
             if (!db) { updateProfileUI(); return; }
             try {
@@ -1531,7 +1869,7 @@
                     localStorage.setItem('mg_username', currentUser.user_metadata?.username || currentUser.email.split('@')[0]);
                     localStorage.setItem('mg_user_identifier', currentUser.id);
                     
-                    await checkUserBanStatus(); 
+                    await checkUserBanStatus(); loadCurrentProfile(); 
                 } else { currentUser = null; }
                 
                 db.auth.onAuthStateChange(async (event, session) => {
@@ -1541,8 +1879,8 @@
                         localStorage.setItem('mg_username', currentUser.user_metadata?.username || currentUser.email.split('@')[0]);
                         localStorage.setItem('mg_user_identifier', currentUser.id);
                         
-                        await checkUserBanStatus(); 
-                    } else { currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; }
+                        await checkUserBanStatus(); loadCurrentProfile(); 
+                    } else { currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; }
                     updateProfileUI();
                     if (document.getElementById('commentsPageView').classList.contains('active')) {
                         fetchIndependentComments(currentOpenManhwaId, currentCommentContextType === 'chapter' ? currentCommentTargetChapterNum : null);
@@ -3088,7 +3426,9 @@
             } else if (viewName === 'profile') {
                 previousSearchQueryLocation = 'profile';
                 document.getElementById('profileView').classList.add('active');
-                document.getElementById('navProfile').classList.add('active'); updateProfileUI();
+                document.getElementById('navProfile').classList.add('active'); updateProfileUI(); renderProfilePage();
+            } else if (viewName === 'public-profile') {
+                document.getElementById('publicProfileView').classList.add('active');
             } else if (viewName === 'settings') {
                 document.getElementById('settingsView').classList.add('active');
             } else if (viewName === 'privacy') {
@@ -3308,10 +3648,10 @@
                 div.className = `comment-item ${isReply ? 'is-reply' : ''}`;
                 div.id = `commBox_${comm.id}`;
                 div.innerHTML = `
-                    <div class="comment-avatar">${avatarHtml}</div>
+                    <div class="comment-avatar" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${avatarHtml}</div>
                     <div class="comment-body">
                         <div class="comment-header-row">
-                            <span class="comment-username">${userName}</span>
+                            <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
                                 <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
@@ -3473,7 +3813,7 @@
             const userId = currentUser?.id;
             if (!userId) { showToast("سجّل الدخول أولاً.", "error"); return; }
             const username = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
-            const userAvatar = currentUser.user_metadata?.avatar_url || null; 
+            const userAvatar = (currentProfile && currentProfile.avatar_url) || currentUser.user_metadata?.avatar_url || null; 
             
             if (currentReplyingToCommentId && currentReplyingToUsername && !text.startsWith('@')) {
                 text = `@${currentReplyingToUsername} ${text}`;
@@ -4321,7 +4661,7 @@
 
         setInterval(async () => {
             if (currentUser) {
-                await checkUserBanStatus();
+                await checkUserBanStatus(); loadCurrentProfile();
                 updateCommentInputState();
             }
         }, 300000);
