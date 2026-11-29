@@ -211,50 +211,52 @@
         .auth-legal-footer span { color: #8c8c8c; cursor: pointer; }
         .auth-legal-footer span:hover { color: #fff; text-decoration: underline; }
         .auth-legal-divider { color: #3a3a42; }
-        /* ===== Profile (design v4: full rebuild, global-apps fusion) ===== */
-        .pf-wrap { max-width: 720px; margin: 0 auto; padding: 0 20px 34px; }
-        .pf-banner { position: relative; height: 112px; margin: 0 -20px; overflow: hidden; background: radial-gradient(460px 200px at 85% -60px, rgba(227,38,54,0.4), rgba(227,38,54,0) 70%), linear-gradient(135deg, #2a0e13, #141419 55%, #0d0d10); }
-        .pf-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45)); pointer-events: none; }
+        /* ===== Profile (design v5: tidy stacked bands, zero overlap) ===== */
+        .pf-wrap { max-width: 720px; margin: 0 auto; padding: 0 0 34px; }
+        .pf-pad { padding-inline: 20px; }
+        .pf-banner { position: relative; height: 128px; overflow: hidden; background: radial-gradient(460px 200px at 85% -60px, rgba(227,38,54,0.4), rgba(227,38,54,0) 70%), linear-gradient(135deg, #2a0e13, #141419 55%, #0d0d10); }
+        .pf-banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35)); pointer-events: none; }
         .pf-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .pf-cover-btn { position: absolute; bottom: 10px; inset-inline-end: 12px; z-index: 2; background: rgba(10,10,12,0.72); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 10px; padding: 6px 11px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; }
-        .pf-cover-btn:hover { background: rgba(10,10,12,0.9); }
-        .pf-topband { display: flex; align-items: center; gap: 16px; margin-top: -40px; position: relative; z-index: 2; }
-        .pf-avatar-wrap { position: relative; width: 94px; height: 94px; flex-shrink: 0; }
-        .pf-avatar { width: 94px; height: 94px; border-radius: 50%; padding: 3px; background: linear-gradient(150deg, var(--accent), rgba(227,38,54,0.05) 60%, rgba(255,255,255,0.16)); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+        .pf-cover-btn { position: absolute; bottom: 10px; inset-inline-end: 12px; z-index: 2; background: rgba(10,10,12,0.74); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 10px; padding: 6px 11px; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; }
+        .pf-cover-btn:hover { background: rgba(10,10,12,0.92); }
+        .pf-headrow { display: flex; align-items: center; gap: 14px; padding: 16px 20px 0; }
+        .pf-avatar-wrap { position: relative; width: 86px; height: 86px; flex-shrink: 0; }
+        .pf-avatar { width: 86px; height: 86px; border-radius: 50%; padding: 3px; background: linear-gradient(150deg, var(--accent), rgba(227,38,54,0.05) 60%, rgba(255,255,255,0.16)); display: flex; align-items: center; justify-content: center; color: var(--accent); }
         .pf-avatar > img, .pf-avatar > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #141417; }
-        .pf-avatar > i { font-size: 2rem; }
-        .pf-avatar-btn { position: absolute; bottom: 2px; inset-inline-end: 2px; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
-        .pf-bandstats { flex: 1; display: flex; padding-top: 34px; }
-        .pf-stat { flex: 1; text-align: center; }
-        .pf-stat b { display: block; font-size: 1.08rem; font-weight: 800; color: #fff; line-height: 1.3; }
-        .pf-stat span { font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); }
-        .pf-identity { margin-top: 14px; }
-        .pf-name { font-size: 1.32rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .pf-avatar > i { font-size: 1.9rem; }
+        .pf-avatar-btn { position: absolute; bottom: 1px; inset-inline-end: 1px; width: 29px; height: 29px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+        .pf-headtxt { flex: 1; min-width: 0; }
+        .pf-name { font-size: 1.24rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 1.35; }
         .pf-badge-admin { display: inline-flex; align-items: center; gap: 5px; background: rgba(46,204,113,0.14); border: 1px solid rgba(46,204,113,0.55); color: #2ecc71; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
-        .pf-username { color: var(--text-secondary); font-size: 0.9rem; margin-top: 2px; direction: ltr; text-align: right; }
-        .pf-bio { color: #d5d5dc; font-size: 0.92rem; line-height: 1.9; margin-top: 9px; white-space: pre-wrap; word-break: break-word; }
-        .pf-bio-empty { color: #6d6d76; font-size: 0.85rem; margin-top: 9px; }
-        .pf-actions { display: flex; gap: 10px; margin-top: 18px; }
-        .pf-act-btn { flex: 1; padding: 12px 10px; border-radius: 12px; border: 1px solid #2e2e35; background: #1b1b1f; color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .pf-username { color: var(--text-secondary); font-size: 0.88rem; margin-top: 3px; direction: ltr; text-align: right; }
+        .pf-bio { color: #d5d5dc; font-size: 0.92rem; line-height: 1.9; margin-top: 13px; padding-inline: 20px; white-space: pre-wrap; word-break: break-word; }
+        .pf-bio-empty { color: #6d6d76; font-size: 0.85rem; margin-top: 13px; padding-inline: 20px; }
+        .pf-actions { display: flex; gap: 10px; margin-top: 17px; padding-inline: 20px; }
+        .pf-act-btn { flex: 1; padding: 12px 6px; border-radius: 12px; border: 1px solid #2e2e35; background: #1b1b1f; color: #fff; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
         .pf-act-btn.primary { background: var(--accent); border-color: var(--accent); }
         .pf-act-btn:active { opacity: 0.8; }
-        .pf-highlights { display: flex; gap: 14px; overflow-x: auto; padding: 20px 2px 4px; scrollbar-width: none; }
+        .pf-statsband { display: flex; margin-top: 20px; padding: 14px 12px; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .pf-stat { flex: 1; text-align: center; }
+        .pf-stat b { display: block; font-size: 1.1rem; font-weight: 800; color: #fff; line-height: 1.3; }
+        .pf-stat span { font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+        .pf-highlights { display: flex; gap: 14px; overflow-x: auto; padding: 18px 20px 4px; scrollbar-width: none; }
         .pf-highlights::-webkit-scrollbar { display: none; }
         .pf-hl { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 62px; background: none; border: none; cursor: pointer; color: #e6e6ea; font-family: inherit; padding: 0; }
         .pf-hl .ring { width: 57px; height: 57px; border-radius: 50%; padding: 2px; background: linear-gradient(150deg, var(--accent), rgba(255,255,255,0.14)); }
         .pf-hl .ring i { width: 100%; height: 100%; border-radius: 50%; background: #17171b; display: flex; align-items: center; justify-content: center; font-size: 1.12rem; color: var(--accent); }
         .pf-hl span { font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
         .pf-hl:active { opacity: 0.65; }
-        .pf-tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.07); margin-top: 18px; }
+        .pf-tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.07); margin-top: 18px; padding-inline: 20px; }
         .pf-tab { flex: 1; background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.9rem; padding: 12px 0; cursor: pointer; position: relative; font-family: inherit; }
         .pf-tab.active { color: #fff; }
         .pf-tab.active::after { content: ""; position: absolute; bottom: -1px; inset-inline-start: 22%; inset-inline-end: 22%; height: 3px; border-radius: 3px; background: var(--accent); }
-        .pf-panel { padding-top: 8px; }
+        .pf-panel { padding: 8px 20px 0; }
         .pf-info-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 2px; font-size: 0.9rem; }
         .pf-info-row + .pf-info-row { border-top: 1px solid rgba(255,255,255,0.05); }
-        .pf-info-row .k { color: var(--text-secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 9px; }
+        .pf-info-row .k { color: var(--text-secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
         .pf-info-row .k i { color: var(--accent); width: 17px; text-align: center; }
-        .pf-info-row .v { font-weight: 800; color: #f0f0f4; text-align: left; word-break: break-word; }
+        .pf-info-row .v { font-weight: 800; color: #f0f0f4; text-align: left; word-break: break-word; min-width: 0; }
+        .pf-info-row .v.mail { direction: ltr; font-size: 0.8rem; letter-spacing: -0.2px; white-space: nowrap; }
         .pf-row-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; color: #eeeef2; font-size: 0.93rem; font-weight: 700; padding: 15px 2px; cursor: pointer; font-family: inherit; text-align: right; }
         .pf-row-btn + .pf-row-btn { border-top: 1px solid rgba(255,255,255,0.05); }
         .pf-row-btn:hover { color: #fff; }
@@ -276,7 +278,7 @@
         .ax-input-wrap textarea:focus { border-color: #7c7c88; background: #191920; }
         .pf-note { color: var(--text-secondary); font-size: 0.78rem; line-height: 1.8; margin-top: 6px; }
         .pf-preview-note { display: flex; align-items: center; gap: 8px; background: rgba(227,38,54,0.1); border: 1px solid rgba(227,38,54,0.4); color: #ffb9be; border-radius: 12px; padding: 10px 13px; font-size: 0.82rem; font-weight: 700; margin-bottom: 14px; }
-        .pf-private-note { text-align: center; color: var(--text-secondary); padding: 26px 10px 8px; font-size: 0.88rem; line-height: 2; }
+        .pf-private-note { text-align: center; color: var(--text-secondary); padding: 26px 20px 8px; font-size: 0.88rem; line-height: 2; }
         .comment-avatar[data-uid], .comment-username[data-uid] { cursor: pointer; }
 
 
@@ -1613,7 +1615,7 @@
         function pfAvatarSrc(p) {
             const url = (p && p.avatar_url) || (currentUser && currentUser.user_metadata && currentUser.user_metadata.avatar_url) || null;
             if (!url) return null;
-            return _pfImgVer ? url + (url.includes('?') ? '&' : '?') + 'v=' + _pfImgVer : url;
+            return url;
         }
 
         function pfJoinLabel(iso) {
@@ -1661,23 +1663,17 @@
             const cover = p.cover_url ? `<img src="${pfEsc(p.cover_url)}" alt="">` : '';
             return `
             <div class="pf-banner">${cover}${isOwner ? `<button class="pf-cover-btn" onclick="document.getElementById('pfCoverFileInput').click()"><i class="fa-solid fa-camera"></i> الغلاف</button>` : ''}</div>
-            <div class="pf-topband">
+            <div class="pf-headrow">
                 <div class="pf-avatar-wrap">
                     <div class="pf-avatar">${src ? `<img src="${pfEsc(src)}" alt="">` : '<i class="fa-solid fa-user"></i>'}</div>
                     ${isOwner ? `<button class="pf-avatar-btn" onclick="document.getElementById('pfAvatarFileInput').click()" aria-label="تغيير الصورة الشخصية"><i class="fa-solid fa-camera"></i></button>` : ''}
                 </div>
-                ${isOwner ? `<div class="pf-bandstats">
-                    <div class="pf-stat"><b id="pfStatFav">–</b><span>مفضلة</span></div>
-                    <div class="pf-stat"><b id="pfStatDone">–</b><span>فصول منجزة</span></div>
-                    <div class="pf-stat"><b id="pfStatRated">–</b><span>تقييمات</span></div>
-                    <div class="pf-stat"><b id="pfStatComments">–</b><span>تعليقات</span></div>
-                </div>` : ''}
+                <div class="pf-headtxt">
+                    <div class="pf-name">${pfEsc(pfDisplayName(p))}${p.role === 'admin' ? '<span class="pf-badge-admin"><i class="fa-solid fa-circle-check"></i> إدارة</span>' : ''}</div>
+                    <div class="pf-username">@${pfEsc(p.username || '')}</div>
+                </div>
             </div>
-            <div class="pf-identity">
-                <div class="pf-name">${pfEsc(pfDisplayName(p))}${p.role === 'admin' ? '<span class="pf-badge-admin"><i class="fa-solid fa-circle-check"></i> إدارة</span>' : ''}</div>
-                <div class="pf-username">@${pfEsc(p.username || '')}</div>
-                ${p.bio ? `<p class="pf-bio">${pfEsc(p.bio)}</p>` : (isOwner ? '<p class="pf-bio-empty">لا توجد نبذة بعد — أضفها من «تعديل الملف الشخصي».</p>' : '')}
-            </div>`;
+            ${p.bio ? `<p class="pf-bio">${pfEsc(p.bio)}</p>` : (isOwner ? '<p class="pf-bio-empty">لا توجد نبذة بعد — أضفها من «تعديل الملف».</p>' : '')}`;
         }
 
         function pfSwitchTab(name) {
@@ -1686,6 +1682,22 @@
             const ac = document.getElementById('pfPanelAccount');
             if (ov) ov.style.display = name === 'overview' ? 'block' : 'none';
             if (ac) ac.style.display = name === 'account' ? 'block' : 'none';
+        }
+
+        const _pfIdentityCache = new Map();
+        async function pfLiveIdentity(userId) {
+            if (!userId) return null;
+            if (currentUser && userId === currentUser.id && currentProfile) {
+                return { name: pfDisplayName(currentProfile), avatar: currentProfile.avatar_url || null };
+            }
+            if (_pfIdentityCache.has(userId)) return _pfIdentityCache.get(userId);
+            let out = null;
+            try {
+                const { data } = await db.rpc('get_public_profile', { p_user_id: userId });
+                if (data) out = { name: data.display_name || data.username || null, avatar: data.avatar_url || null };
+            } catch (e) { /* fall back to the comment snapshot */ }
+            _pfIdentityCache.set(userId, out);
+            return out;
         }
 
         async function loadProfileStats() {
@@ -1726,8 +1738,14 @@
             <div class="pf-wrap">
                 ${pfHeaderHtml(p, { isOwner: true })}
                 <div class="pf-actions">
-                    <button class="pf-act-btn primary" onclick="openProfileEdit()"><i class="fa-solid fa-pen"></i> تعديل الملف الشخصي</button>
+                    <button class="pf-act-btn primary" onclick="openProfileEdit()"><i class="fa-solid fa-pen"></i> تعديل الملف</button>
                     <button class="pf-act-btn" onclick="openProfilePreview()"><i class="fa-solid fa-eye"></i> معاينة كزائر</button>
+                </div>
+                <div class="pf-statsband">
+                    <div class="pf-stat"><b id="pfStatFav">–</b><span>مفضلة</span></div>
+                    <div class="pf-stat"><b id="pfStatDone">–</b><span>منجزة</span></div>
+                    <div class="pf-stat"><b id="pfStatRated">–</b><span>تقييمات</span></div>
+                    <div class="pf-stat"><b id="pfStatComments">–</b><span>تعليقات</span></div>
                 </div>
                 <div class="pf-highlights">
                     <button class="pf-hl" onclick="navigateTo('fav')"><span class="ring"><i class="fa-solid fa-bookmark"></i></span><span>مكتبتي</span></button>
@@ -1743,7 +1761,7 @@
                 <div class="pf-panel" id="pfPanelOverview">
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-signature"></i> الاسم الظاهر</span><span class="v">${pfEsc(pfDisplayName(p))}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-at"></i> اسم المستخدم</span><span class="v" dir="ltr">@${pfEsc(p.username || '')}</span></div>
-                    ${p.email ? `<div class="pf-info-row"><span class="k"><i class="fa-solid fa-lock"></i> البريد الإلكتروني</span><span class="v">${pfEsc(p.email)}</span></div>` : ''}
+                    ${p.email ? `<div class="pf-info-row"><span class="k"><i class="fa-solid fa-lock"></i> البريد الإلكتروني</span><span class="v mail">${pfEsc(p.email)}</span></div>` : ''}
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${p.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-eye"></i> ظهور الملف</span><span class="v">${p.is_private ? 'خاص' : 'عام'}</span></div>
                     ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
@@ -1763,7 +1781,7 @@
             return `<div class="pf-wrap">${pfHeaderHtml(pub, { isOwner: false })}
                 ${pub.is_private
                     ? '<div class="pf-private-note"><i class="fa-solid fa-lock" style="font-size:1.4rem; display:block; margin-bottom:6px;"></i>هذا الحساب خاص — تفاصيل النشاط والمكتبة مخفية.</div>'
-                    : `<div style="margin-top:18px;">
+                    : `<div class="pf-pad" style="margin-top:16px;">
                         <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${pub.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
                         ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
                       </div>`}
@@ -1896,7 +1914,7 @@
                 const up = await db.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
                 if (up.error) throw up.error;
                 const { data: pub } = db.storage.from('avatars').getPublicUrl(path);
-                const publicUrl = pub.publicUrl;
+                const publicUrl = pub.publicUrl + '?v=' + Date.now();
                 const field = kind === 'avatar' ? 'avatar_url' : 'cover_url';
                 const payload = { id: currentUser.id, username: currentProfile?.username || undefined };
                 payload[field] = publicUrl;
@@ -3671,11 +3689,19 @@
             }
         }
 
-        function sortAndRenderIndependentComments() {
+        async function sortAndRenderIndependentComments() {
             let list = [...currentWorkComments];
             if (currentCommentsSortOrder === 'latest') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            else if (currentCommentsSortOrder === 'oldest') list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            else if (currentCommentsSortOrder === 'oldest') list.sort((a, b) => new Date(a.created_at) - new Date(a.created_at));
             else list.sort((a, b) => { const d = (b.likes || 0) - (a.likes || 0); return d !== 0 ? d : new Date(b.created_at) - new Date(a.created_at); });
+            // Live identity: show each commenter's CURRENT name/avatar, not the posting-time snapshot.
+            try {
+                const ids = [...new Set(list.map(c => c.user_id).filter(Boolean))];
+                await Promise.all(ids.map(async (id) => {
+                    const li = await pfLiveIdentity(id);
+                    if (li) list.forEach(c => { if (c.user_id === id) c._live = li; });
+                }));
+            } catch (e) { /* snapshots remain as fallback */ }
             renderIndependentCommentsUI(list);
         }
 
@@ -3703,12 +3729,13 @@
                     displaySafeText = `<span class="spoiler-text" onclick="this.classList.add('revealed')" title="اضغط لكشف الحرق">${safeText}</span>`;
                 }
 
-                const userName = escapeHtml(comm.username || 'قارئ');
+                const userName = escapeHtml((comm._live && comm._live.name) || comm.username || 'قارئ');
                 const isMyComment = comm.user_id === userId;
                 const isReply = !!comm.reply_to_id;
                 const likesCount = comm.likes || 0;
                 const isLiked = comm.is_liked || false;
-                const avatarHtml = comm.user_avatar ? `<img src="${escapeHtml(comm.user_avatar)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
+                const avatarSrc = (comm._live && comm._live.avatar) || comm.user_avatar;
+                const avatarHtml = avatarSrc ? `<img src="${escapeHtml(avatarSrc)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
 
                 const reportBtn = !isMyComment ? `<button class="comment-action-btn comment-report-trigger" data-report-id="${comm.id}" title="إبلاغ"><i class="fa-solid fa-flag"></i></button>` : '';
 
