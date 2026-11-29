@@ -211,37 +211,38 @@
         .auth-legal-footer span { color: #8c8c8c; cursor: pointer; }
         .auth-legal-footer span:hover { color: #fff; text-decoration: underline; }
         .auth-legal-divider { color: #3a3a42; }
-        /* ===== Profile (Phase 1: identity) ===== */
-        .pf-wrap { max-width: 720px; margin: 0 auto; padding: 0 14px 30px; }
-        .pf-cover { position: relative; height: 168px; border-radius: 0 0 20px 20px; overflow: hidden; background: radial-gradient(420px 200px at 85% -40px, rgba(227,38,54,0.35), rgba(227,38,54,0) 70%), linear-gradient(135deg, #2a0e13, #141419 55%, #0d0d10); }
+        /* ===== Profile (Phase 1: identity, boxless design v2) ===== */
+        .pf-wrap { max-width: 720px; margin: 0 auto; padding: 0 20px 34px; }
+        .pf-cover { position: relative; height: 192px; margin: 0 -20px; overflow: hidden; background: radial-gradient(460px 220px at 85% -50px, rgba(227,38,54,0.38), rgba(227,38,54,0) 70%), linear-gradient(135deg, #2a0e13, #141419 55%, #0d0d10); }
         .pf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .pf-cover-btn { position: absolute; bottom: 12px; inset-inline-start: 12px; background: rgba(10,10,12,0.72); border: 1px solid rgba(255,255,255,0.22); color: #fff; border-radius: 10px; padding: 7px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-family: inherit; }
         .pf-cover-btn:hover { background: rgba(10,10,12,0.9); }
-        .pf-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -52px; position: relative; z-index: 2; padding: 0 10px; }
-        .pf-avatar-wrap { position: relative; width: 104px; height: 104px; }
-        .pf-avatar { width: 104px; height: 104px; border-radius: 50%; border: 4px solid #08080a; background: #1b1b20; overflow: hidden; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 2.4rem; }
-        .pf-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .pf-avatar-btn { position: absolute; bottom: 2px; inset-inline-end: 2px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .pf-name { font-size: 1.35rem; font-weight: 800; margin-top: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .pf-head { display: flex; flex-direction: column; align-items: center; text-align: center; margin-top: -54px; position: relative; z-index: 2; }
+        .pf-avatar-wrap { position: relative; width: 108px; height: 108px; }
+        .pf-avatar { width: 108px; height: 108px; border-radius: 50%; padding: 3px; background: linear-gradient(150deg, var(--accent), rgba(227,38,54,0.05) 60%, rgba(255,255,255,0.14)); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 2.4rem; }
+        .pf-avatar > img, .pf-avatar > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #141417; }
+        .pf-avatar > i { font-size: 2.3rem; }
+        .pf-avatar-btn { position: absolute; bottom: 3px; inset-inline-end: 3px; width: 33px; height: 33px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
+        .pf-name { font-size: 1.45rem; font-weight: 800; margin-top: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
         .pf-badge-admin { display: inline-flex; align-items: center; gap: 5px; background: rgba(46,204,113,0.14); border: 1px solid rgba(46,204,113,0.55); color: #2ecc71; font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
-        .pf-username { color: var(--text-secondary); font-size: 0.88rem; margin-top: 2px; direction: ltr; }
-        .pf-bio { color: #cfcfd6; font-size: 0.9rem; line-height: 1.9; margin-top: 10px; max-width: 520px; white-space: pre-wrap; word-break: break-word; }
+        .pf-username { color: var(--text-secondary); font-size: 0.9rem; margin-top: 3px; direction: ltr; }
+        .pf-bio { color: #cfcfd6; font-size: 0.92rem; line-height: 1.9; margin-top: 10px; max-width: 520px; white-space: pre-wrap; word-break: break-word; }
         .pf-bio-empty { color: #6d6d76; font-size: 0.85rem; margin-top: 10px; }
         .pf-meta { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 0.8rem; margin-top: 12px; }
         .pf-meta span { display: inline-flex; align-items: center; gap: 6px; }
-        .pf-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; margin-top: 24px; }
-        .pf-link { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; color: #e8e8ec; font-size: 0.8rem; font-weight: 700; transition: border-color 0.2s, transform 0.15s; }
-        .pf-link:hover { border-color: var(--accent); transform: translateY(-2px); }
-        .pf-link i { font-size: 1.15rem; color: var(--accent); }
-        .pf-section { margin-top: 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-        .pf-section-title { padding: 14px 16px 6px; font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); }
-        .pf-row-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; border-top: 1px solid rgba(255,255,255,0.05); color: #eeeef2; font-size: 0.92rem; font-weight: 700; padding: 15px 16px; cursor: pointer; font-family: inherit; text-align: right; }
-        .pf-row-btn:first-of-type { border-top: none; }
-        .pf-row-btn:hover { background: rgba(255,255,255,0.03); }
-        .pf-row-btn .r { display: inline-flex; align-items: center; gap: 11px; }
-        .pf-row-btn .r i { color: var(--accent); width: 18px; text-align: center; }
+        .pf-navrow { display: flex; justify-content: space-between; gap: 4px; margin-top: 26px; padding: 15px 0; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .pf-navitem { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; background: none; border: none; color: #dcdce2; font-size: 0.74rem; font-weight: 700; cursor: pointer; font-family: inherit; padding: 2px 0; }
+        .pf-navitem i { font-size: 1.22rem; color: var(--accent); }
+        .pf-navitem:active { opacity: 0.65; }
+        .pf-group { margin-top: 28px; }
+        .pf-group-title { font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); margin-bottom: 4px; padding: 0 2px; }
+        .pf-row-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; color: #eeeef2; font-size: 0.93rem; font-weight: 700; padding: 16px 2px; cursor: pointer; font-family: inherit; text-align: right; }
+        .pf-row-btn + .pf-row-btn { border-top: 1px solid rgba(255,255,255,0.05); }
+        .pf-row-btn:hover { color: #fff; }
+        .pf-row-btn .r { display: inline-flex; align-items: center; gap: 12px; }
+        .pf-row-btn .r i { color: var(--accent); width: 19px; text-align: center; font-size: 1.02rem; }
         .pf-row-btn.danger, .pf-row-btn.danger .r i { color: #ff5a64; }
-        .pf-row-btn > i { color: var(--text-secondary); font-size: 0.8rem; }
+        .pf-row-btn > i { color: var(--text-secondary); font-size: 0.78rem; }
         .pf-guest { max-width: 430px; margin: 0 auto; padding: 54px 22px 40px; text-align: center; }
         .pf-guest img.app-ic { width: 92px; height: 92px; border-radius: 22px; border: 1px solid #2b2b31; margin-bottom: 20px; }
         .pf-loading { text-align: center; padding: 70px 0; color: var(--text-secondary); }
@@ -1679,15 +1680,15 @@
             root.innerHTML = `
             <div class="pf-wrap">
                 ${pfHeaderHtml(p, { isOwner: true })}
-                <div class="pf-links">
-                    <div class="pf-link" onclick="navigateTo('fav')"><i class="fa-solid fa-bookmark"></i> مكتبتي</div>
-                    <div class="pf-link" onclick="navigateTo('history')"><i class="fa-solid fa-clock-rotate-left"></i> سجل القراءة</div>
-                    <div class="pf-link" onclick="navigateTo('my_requests')"><i class="fa-solid fa-clipboard-list"></i> طلباتي</div>
-                    <div class="pf-link" onclick="navigateTo('notifications')"><i class="fa-solid fa-bell"></i> إشعاراتي</div>
-                    <div class="pf-link" onclick="navigateTo('settings')"><i class="fa-solid fa-gear"></i> الإعدادات</div>
+                <div class="pf-navrow">
+                    <button class="pf-navitem" onclick="navigateTo('fav')"><i class="fa-solid fa-bookmark"></i> مكتبتي</button>
+                    <button class="pf-navitem" onclick="navigateTo('history')"><i class="fa-solid fa-clock-rotate-left"></i> سجل القراءة</button>
+                    <button class="pf-navitem" onclick="navigateTo('my_requests')"><i class="fa-solid fa-clipboard-list"></i> طلباتي</button>
+                    <button class="pf-navitem" onclick="navigateTo('notifications')"><i class="fa-solid fa-bell"></i> إشعاراتي</button>
+                    <button class="pf-navitem" onclick="navigateTo('settings')"><i class="fa-solid fa-gear"></i> الإعدادات</button>
                 </div>
-                <div class="pf-section">
-                    <div class="pf-section-title">الحساب</div>
+                <div class="pf-group">
+                    <div class="pf-group-title">الحساب</div>
                     <button class="pf-row-btn" onclick="openProfileEdit()"><span class="r"><i class="fa-solid fa-pen"></i> تعديل الملف الشخصي</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="openProfilePreview()"><span class="r"><i class="fa-solid fa-eye"></i> معاينة الملف كما يراه الآخرون</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
