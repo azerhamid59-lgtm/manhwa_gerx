@@ -2164,6 +2164,56 @@
             return new Date(iso).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
         }
 
+        function pfUsernameError(u) {
+            if (!u) return 'أدخل اسم المستخدم.';
+            if (u.length < 3 || u.length > 30) return 'اسم المستخدم من 3 إلى 30 حرفاً.';
+            if (!/^[a-z0-9._]+$/.test(u)) return 'حروف إنجليزية وأرقام وشرطة سفلية (_) ونقطة (.) فقط.';
+            if (u.startsWith('.') || u.endsWith('.')) return 'لا يبدأ اسم المستخدم بنقطة ولا ينتهي بها.';
+            if (u.indexOf('..') !== -1) return 'لا نقطتين متتاليتين في اسم المستخدم.';
+            return '';
+        }
+
+        let _pfUsernameTimer = null;
+
+        async function pfLoadUsernameState() {
+            const inp = document.getElementById('pfEditUsername');
+            const st = document.getElementById('pfUsernameStatus');
+            if (!inp || !currentUser) return;
+            if (currentProfile && currentProfile.role === 'admin') return;
+            try {
+                const { data } = await db.from('profiles').select('username_changed_at').eq('id', currentUser.id).single();
+                if (data && data.username_changed_at) {
+                    const next = new Date(data.username_changed_at).getTime() + 30 * 86400000;
+                    const left = Math.ceil((next - Date.now()) / 86400000);
+                    if (left > 0) {
+                        inp.disabled = true; inp.style.opacity = '0.55';
+                        if (st) st.textContent = 'غيّرت اسم المستخدم مؤخراً — يمكنك تغييره مجدداً بعد ' + left + ' يوم.';
+                    }
+                }
+            } catch (e) { /* column may not exist yet */ }
+        }
+
+        function pfOnUsernameInput() {
+            const inp = document.getElementById('pfEditUsername');
+            const st = document.getElementById('pfUsernameStatus');
+            if (!inp) return;
+            const low = inp.value.toLowerCase();
+            if (inp.value !== low) inp.value = low;
+            const u = low.trim();
+            clearTimeout(_pfUsernameTimer);
+            const def = 'حروف إنجليزية أو فرنسية وأرقام وشرطة سفلية (_) ونقطة (.) فقط — ويمكنك تغييره مرة كل 30 يوماً.';
+            if (u === (currentProfile?.username || '').toLowerCase()) { if (st) st.textContent = def; return; }
+            const err = pfUsernameError(u);
+            if (err) { if (st) st.textContent = err; return; }
+            if (st) st.textContent = 'جارٍ التحقق من التوفر...';
+            _pfUsernameTimer = setTimeout(async () => {
+                try {
+                    const { data } = await db.rpc('check_username_available', { p_username: u });
+                    if (st) st.textContent = data ? 'اسم المستخدم متاح ✓' : 'اسم المستخدم مستخدم بالفعل.';
+                } catch (e) { if (st) st.textContent = 'تعذر التحقق من التوفر الآن.'; }
+            }, 500);
+        }
+
         function pfRelTime(iso) { try { return formatRelativeArabicTime(iso); } catch (e) { return ''; } }
 
         async function loadWalletView() {
@@ -2880,15 +2930,16 @@
                 <button class="pf-edit-photo" onclick="document.getElementById('pfCoverFileInput').click()"><span class="r"><i class="fa-solid fa-image"></i> تغيير صورة الغلاف</span><i class="fa-solid fa-chevron-left"></i></button>
                 <label class="pf-edit-label" for="pfEditDisplayName">الاسم الظاهر</label>
                 <div class="ax-input-wrap"><input type="text" id="pfEditDisplayName" maxlength="40" value="${pfEsc(p.display_name || '')}" placeholder="مثال: قارئ المانهوا"></div>
-                <label class="pf-edit-label">اسم المستخدم</label>
-                <div class="ax-input-wrap"><input type="text" value="@${pfEsc(p.username || '')}" disabled style="opacity:0.55;"></div>
-                <p class="pf-note">اسم المستخدم هو هويتك المرتبطة بتعليقاتك وتقييماتك، ولا يمكن تغييره.</p>
+                <label class="pf-edit-label" for="pfEditUsername">اسم المستخدم</label>
+                <div class="ax-input-wrap"><input type="text" id="pfEditUsername" dir="ltr" style="text-align:left;" maxlength="30" value="${pfEsc(p.username || '')}" placeholder="username" autocomplete="off" oninput="pfOnUsernameInput()"></div>
+                <p class="pf-note" id="pfUsernameStatus">حروف إنجليزية أو فرنسية وأرقام وشرطة سفلية (_) ونقطة (.) فقط — ويمكنك تغييره مرة كل 30 يوماً.</p>
                 <label class="pf-edit-label" for="pfEditBio">النبذة الشخصية</label>
                 <div class="ax-input-wrap"><textarea id="pfEditBio" maxlength="200" placeholder="اكتب نبذة قصيرة عنك...">${pfEsc(p.bio || '')}</textarea></div>
                 <button class="auth-btn btn-ax-primary" id="pfSaveProfileBtn" style="margin-top:22px;" onclick="saveProfileEdit()">حفظ التغييرات</button>
                 <button class="auth-btn" style="background:none; color:var(--text-secondary); margin-top:6px;" onclick="closeProfileEdit()">إلغاء</button>
             </div>`;
             navigateTo('profile-edit');
+            pfLoadUsernameState();
         }
 
         function closeProfileEdit() { navigateTo('profile'); }
@@ -2905,6 +2956,23 @@
                     .select('id');
                 if (error) throw error;
                 if (!data || data.length === 0) throw new Error('no-row');
+                const nameInp = document.getElementById('pfEditUsername');
+                const newName = (nameInp && !nameInp.disabled) ? nameInp.value.trim().toLowerCase() : (currentProfile.username || '');
+                if (newName && newName !== (currentProfile.username || '').toLowerCase()) {
+                    const fmtErr = pfUsernameError(newName);
+                    if (fmtErr) { showToast(fmtErr, 'error'); if (btn) { btn.disabled = false; btn.textContent = 'حفظ التغييرات'; } return; }
+                    const { data: ch } = await db.rpc('change_username', { p_username: newName });
+                    if (!ch || !ch.ok) {
+                        let msg = 'تعذر تغيير اسم المستخدم.';
+                        if (ch && ch.error === 'taken') msg = 'اسم المستخدم مستخدم بالفعل.';
+                        else if (ch && ch.error === 'invalid') msg = 'صيغة اسم المستخدم غير صحيحة.';
+                        else if (ch && ch.error === 'cooldown') msg = 'يمكنك تغيير اسم المستخدم بعد ' + (ch.days_left || 30) + ' يوم.';
+                        showToast(msg, 'error');
+                        if (btn) { btn.disabled = false; btn.textContent = 'حفظ التغييرات'; }
+                        return;
+                    }
+                    if (ch.username) { currentProfile.username = ch.username; localStorage.setItem('mg_username', ch.username); }
+                }
                 currentProfile.display_name = displayName || null;
                 currentProfile.bio = bio || null;
                 applyIdentityToChrome();
@@ -3249,18 +3317,33 @@
             submitBtn.classList.toggle('is-disabled', !ok);
         }
 
+        let _regUsernameTimer = null, _regUsernameTaken = false, _regUsernameCheckedFor = '';
+
         function validateRegisterFormInputs() {
-            const username = document.getElementById('regUsernameInput')?.value.trim() || '';
+            const unameEl = document.getElementById('regUsernameInput');
+            if (unameEl && unameEl.value !== unameEl.value.toLowerCase()) unameEl.value = unameEl.value.toLowerCase();
+            const username = unameEl?.value.trim() || '';
             const email = document.getElementById('regEmailInput')?.value.trim() || '';
             const pass = document.getElementById('regPassInput')?.value || '';
             const confirm = document.getElementById('regConfirmPassInput')?.value || '';
             const submitBtn = document.getElementById('submitRegisterBtn');
             if (!submitBtn) return;
-            setFieldError('regUsernameInput', (username.length > 0 && username.length < 3) ? 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل.' : '');
+            setFieldError('regUsernameInput', username.length > 0 ? (pfUsernameError(username) || (_regUsernameTaken && _regUsernameCheckedFor === username ? 'اسم المستخدم مستخدم بالفعل.' : '')) : '');
+            if (username && pfUsernameError(username) === '' && username !== _regUsernameCheckedFor) {
+                clearTimeout(_regUsernameTimer);
+                _regUsernameTimer = setTimeout(async () => {
+                    try {
+                        const { data } = await db.rpc('check_username_available', { p_username: username });
+                        _regUsernameCheckedFor = username;
+                        _regUsernameTaken = (data === false);
+                        validateRegisterFormInputs();
+                    } catch (e) { /* availability is best-effort here */ }
+                }, 500);
+            }
             setFieldError('regEmailInput', (email.length > 0 && !EMAIL_RE.test(email)) ? 'صيغة البريد الإلكتروني غير صحيحة.' : '');
             setFieldError('regPassInput', (pass.length > 0 && pass.length < 6) ? 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.' : '');
             setFieldError('regConfirmPassInput', (confirm.length > 0 && confirm !== pass) ? 'كلمتا المرور غير متطابقتين.' : '');
-            const ok = username.length >= 3 && EMAIL_RE.test(email) && pass.length >= 6 && confirm === pass;
+            const ok = pfUsernameError(username) === '' && !_regUsernameTaken && EMAIL_RE.test(email) && pass.length >= 6 && confirm === pass;
             submitBtn.disabled = !ok;
             submitBtn.classList.toggle('is-disabled', !ok);
         }
@@ -3315,7 +3398,7 @@
         }
 
         async function handleEmailRegister() {
-            const username = document.getElementById('regUsernameInput').value.trim();
+            const username = document.getElementById('regUsernameInput').value.trim().toLowerCase();
             const email = document.getElementById('regEmailInput').value.trim();
             const password = document.getElementById('regPassInput').value;
             if (!db) return;
