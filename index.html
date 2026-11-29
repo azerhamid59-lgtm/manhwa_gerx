@@ -2209,7 +2209,7 @@
                 : '<i class="fa-solid fa-coins" style="color:#fbbf24;"></i>';
             const bg = isGem ? 'rgba(56,189,248,0.12)' : 'rgba(251,191,36,0.12)';
             const label = WALLET_SOURCES[tx.source] || 'حركة محفظة';
-            const note = tx.note ? ' · ' + pfEsc(tx.note) : '';
+            const note = (tx.note && tx.note !== label) ? ' · ' + pfEsc(tx.note) : '';
             return `<div class="wlt-row">
                 <span class="ic" style="background:${bg};">${cur}</span>
                 <div class="mid"><div class="tt">${pfEsc(label)}${note}</div><div class="ss">${pfRelTime(tx.created_at)}</div></div>
