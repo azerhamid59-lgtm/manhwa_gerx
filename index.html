@@ -216,7 +216,8 @@
 
 
         /* ===== Tasks & rewards (phase 6) ===== */
-        #walletView, #storeView, #achievementsView, #tasksView { margin-inline: -16px; }
+        #walletView, #storeView, #achievementsView, #tasksView, #accountPrivacyView { margin-inline: -16px; }
+        #privacyRoot .pf-priv-row { padding-inline: 12px; }
         #pfAchRoot { padding-inline: 10px; }
         #storeRoot .pf-items-sec { padding-inline: 12px; }
         #tasksRoot { padding: 14px 12px 24px; }
@@ -1221,6 +1222,47 @@
             <div id="tasksRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
         </div>
 
+        <div id="accountPrivacyView" class="view">
+            <div class="wlt-head">
+                <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <span class="t">خصوصية الحساب</span>
+            </div>
+            <div id="privacyRoot">
+                <div class="pf-priv-row">
+                    <div class="pf-act-ic"><i class="fa-solid fa-lock"></i></div>
+                    <div class="pf-priv-texts">
+                        <div class="pf-priv-title">حساب خاص</div>
+                        <div class="pf-priv-desc">عند التفعيل يرى الزوار اسمك وصورتك ونبذتك فقط، ويبقى بقية ملفك مخفياً عنهم.</div>
+                    </div>
+                    <label class="pf-switch"><input type="checkbox" id="pfPrivateToggle" onchange="pfTogglePrivate(this)"><span></span></label>
+                </div>
+                <div class="pf-priv-row">
+                    <div class="pf-act-ic"><i class="fa-solid fa-bookmark"></i></div>
+                    <div class="pf-priv-texts">
+                        <div class="pf-priv-title">إخفاء المفضلة</div>
+                        <div class="pf-priv-desc">يخفي قائمة أعمالك المفضلة عن زوار ملفك.</div>
+                    </div>
+                    <label class="pf-switch"><input type="checkbox" id="pfTglFav" onchange="pfTogglePrivacyFlag('hide_favorites', this)"><span></span></label>
+                </div>
+                <div class="pf-priv-row">
+                    <div class="pf-act-ic"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    <div class="pf-priv-texts">
+                        <div class="pf-priv-title">إخفاء آخر القراءات</div>
+                        <div class="pf-priv-desc">يخفي قائمة آخر ما قرأته عن زوار ملفك.</div>
+                    </div>
+                    <label class="pf-switch"><input type="checkbox" id="pfTglHist" onchange="pfTogglePrivacyFlag('hide_history', this)"><span></span></label>
+                </div>
+                <div class="pf-priv-row">
+                    <div class="pf-act-ic"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div class="pf-priv-texts">
+                        <div class="pf-priv-title">إخفاء الإحصائيات</div>
+                        <div class="pf-priv-desc">يخفي أرقام نشاطك ومستواك عن زوار ملفك.</div>
+                    </div>
+                    <label class="pf-switch"><input type="checkbox" id="pfTglStats" onchange="pfTogglePrivacyFlag('hide_stats', this)"><span></span></label>
+                </div>
+            </div>
+        </div>
+
         <div id="walletView" class="view">
             <div class="wlt-head">
                 <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
@@ -1977,6 +2019,15 @@
                 root.innerHTML = '<div class="pf-private-note">تعذر تحميل الإنجازات.<br><button class="wlt-more" style="margin-top:12px;" onclick="loadAchievementsPanel()">إعادة المحاولة</button></div>';
                 _pfAchLoaded = false;
             }
+        }
+
+        function pfSyncPrivacyPage() {
+            if (!currentProfile) return;
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+            set('pfPrivateToggle', currentProfile.is_private);
+            set('pfTglFav', currentProfile.hide_favorites);
+            set('pfTglHist', currentProfile.hide_history);
+            set('pfTglStats', currentProfile.hide_stats);
         }
 
         async function pfTogglePrivate(input) {
@@ -2789,38 +2840,7 @@
                 </div>
                 <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
-                    <div class="pf-priv-row">
-                        <div class="pf-act-ic"><i class="fa-solid fa-lock"></i></div>
-                        <div class="pf-priv-texts">
-                            <div class="pf-priv-title">حساب خاص</div>
-                            <div class="pf-priv-desc">عند التفعيل يرى الزوار اسمك وصورتك ونبذتك فقط، ويبقى بقية ملفك مخفياً عنهم.</div>
-                        </div>
-                        <label class="pf-switch"><input type="checkbox" id="pfPrivateToggle" ${p.is_private ? 'checked' : ''} onchange="pfTogglePrivate(this)"><span></span></label>
-                    </div>
-                    <div class="pf-priv-row">
-                        <div class="pf-act-ic"><i class="fa-solid fa-bookmark"></i></div>
-                        <div class="pf-priv-texts">
-                            <div class="pf-priv-title">إخفاء المفضلة</div>
-                            <div class="pf-priv-desc">يخفي قائمة أعمالك المفضلة عن زوار ملفك.</div>
-                        </div>
-                        <label class="pf-switch"><input type="checkbox" ${p.hide_favorites ? 'checked' : ''} onchange="pfTogglePrivacyFlag('hide_favorites', this)"><span></span></label>
-                    </div>
-                    <div class="pf-priv-row">
-                        <div class="pf-act-ic"><i class="fa-solid fa-clock-rotate-left"></i></div>
-                        <div class="pf-priv-texts">
-                            <div class="pf-priv-title">إخفاء آخر القراءات</div>
-                            <div class="pf-priv-desc">يخفي قائمة آخر ما قرأته عن زوار ملفك.</div>
-                        </div>
-                        <label class="pf-switch"><input type="checkbox" ${p.hide_history ? 'checked' : ''} onchange="pfTogglePrivacyFlag('hide_history', this)"><span></span></label>
-                    </div>
-                    <div class="pf-priv-row">
-                        <div class="pf-act-ic"><i class="fa-solid fa-chart-simple"></i></div>
-                        <div class="pf-priv-texts">
-                            <div class="pf-priv-title">إخفاء الإحصائيات</div>
-                            <div class="pf-priv-desc">يخفي أرقام نشاطك ومستواك عن زوار ملفك.</div>
-                        </div>
-                        <label class="pf-switch"><input type="checkbox" ${p.hide_stats ? 'checked' : ''} onchange="pfTogglePrivacyFlag('hide_stats', this)"><span></span></label>
-                    </div>
+                    <button class="pf-row-btn" onclick="navigateTo('account-privacy')"><span class="r"><i class="fa-solid fa-shield-halved"></i> خصوصية الحساب</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="handleLogout()"><span class="r"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn danger" onclick="handleDeleteAccount()"><span class="r"><i class="fa-solid fa-trash"></i> حذف الحساب</span><i class="fa-solid fa-chevron-left"></i></button>
@@ -4668,6 +4688,8 @@
                 document.getElementById('storeView').classList.add('active'); window.scrollTo(0, 0); loadStorePage();
             } else if (viewName === 'tasks') {
                 document.getElementById('tasksView').classList.add('active'); window.scrollTo(0, 0); loadTasksPage();
+            } else if (viewName === 'account-privacy') {
+                document.getElementById('accountPrivacyView').classList.add('active'); window.scrollTo(0, 0); pfSyncPrivacyPage();
             } else if (viewName === 'wallet') {
                 document.getElementById('walletView').classList.add('active'); window.scrollTo(0, 0); loadWalletView();
             } else if (viewName === 'profile-edit') {
