@@ -288,6 +288,35 @@
         .pf-edit-label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); margin: 16px 0 7px; }
         .pf-preview-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: rgba(227,38,54,0.12); border-bottom: 1px solid rgba(227,38,54,0.35); color: #ffb9be; padding: 10px 20px; font-size: 0.82rem; font-weight: 700; margin: 0 -16px 16px; }
         .pf-preview-bar button { background: rgba(10,10,12,0.55); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 9px; padding: 5px 11px; font-size: 0.74rem; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .pf-sec-title { font-size: 0.84rem; font-weight: 800; color: var(--text-secondary); margin: 20px 0 6px; padding: 0 2px; }
+        .pf-ach { display: flex; align-items: center; gap: 13px; padding: 14px 2px; }
+        .pf-ach + .pf-ach { border-top: 1px solid rgba(255,255,255,0.05); }
+        .pf-ach-ic { width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0; padding: 2px; background: linear-gradient(150deg, var(--accent), rgba(255,255,255,0.14)); }
+        .pf-ach-ic i { width: 100%; height: 100%; border-radius: 50%; background: #17171b; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; color: var(--accent); }
+        .pf-ach.locked .pf-ach-ic { background: #26262c; }
+        .pf-ach.locked .pf-ach-ic i { color: #5c5c66; background: #121215; }
+        .pf-ach-body { flex: 1; min-width: 0; }
+        .pf-ach-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .pf-ach-title { font-weight: 800; font-size: 0.94rem; }
+        .pf-ach.locked .pf-ach-title { color: #9a9aa4; }
+        .pf-ach-date { font-size: 0.7rem; color: #2ecc71; font-weight: 700; white-space: nowrap; }
+        .pf-ach-desc { color: var(--text-secondary); font-size: 0.8rem; margin-top: 2px; line-height: 1.7; }
+        .pf-ach-bar { height: 5px; border-radius: 4px; background: #232329; margin-top: 8px; overflow: hidden; }
+        .pf-ach-bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+        .pf-ach-prog { font-size: 0.7rem; color: var(--text-secondary); font-weight: 700; margin-top: 4px; }
+        .pf-ach-check { color: #2ecc71; font-size: 1.05rem; }
+        .pf-ach-lock { color: #4c4c55; font-size: 0.9rem; }
+        .pf-cal-grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; padding: 4px 2px 0; }
+        .pf-cal-cell { aspect-ratio: 1; border-radius: 3px; background: #1b1b20; }
+        .pf-cal-cell.lv1 { background: rgba(227,38,54,0.32); }
+        .pf-cal-cell.lv2 { background: rgba(227,38,54,0.62); }
+        .pf-cal-cell.lv3 { background: var(--accent); }
+        .pf-act-item { display: flex; gap: 12px; padding: 13px 2px; align-items: flex-start; }
+        .pf-act-item + .pf-act-item { border-top: 1px solid rgba(255,255,255,0.05); }
+        .pf-act-ic { width: 38px; height: 38px; border-radius: 50%; background: #17171b; border: 1px solid #26262c; color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.92rem; }
+        .pf-act-body { flex: 1; min-width: 0; }
+        .pf-act-text { font-size: 0.9rem; font-weight: 700; line-height: 1.8; }
+        .pf-act-time { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; margin-top: 1px; }
         .comment-avatar[data-uid], .comment-username[data-uid] { cursor: pointer; }
 
 
@@ -1642,6 +1671,7 @@
 
         async function loadCurrentProfile() {
             if (!currentUser || !db) { currentProfile = null; return; }
+            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfIdentityCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -1675,6 +1705,148 @@
             if (dn && currentProfile) dn.innerText = pfDisplayName(currentProfile);
         }
 
+        let _pfAchLoaded = false, _pfActLoaded = false, _pfEvaluated = false, _pfHistoryRows = null;
+
+        async function pfFetchHistory() {
+            if (_pfHistoryRows) return _pfHistoryRows;
+            try {
+                const { data } = await db.from('reading_history').select('manhwa_id, chapter_num, status, completed_at, last_read_at').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(300);
+                _pfHistoryRows = data || [];
+            } catch (e) { _pfHistoryRows = []; }
+            return _pfHistoryRows;
+        }
+
+        function pfDayKey(d) {
+            if (!d) return '';
+            const x = new Date(d);
+            return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate();
+        }
+
+        async function pfEvaluateAchievements() {
+            if (_pfEvaluated || !currentUser || !db) return;
+            _pfEvaluated = true;
+            try {
+                const { data } = await db.rpc('evaluate_achievements');
+                if (Array.isArray(data) && data.length) {
+                    const { data: cat } = await db.from('achievements').select('key, title_ar').in('key', data);
+                    (cat || []).forEach(a => showToast('إنجاز جديد: ' + a.title_ar, 'success', 4500));
+                }
+            } catch (e) { /* evaluation is silent on failure */ }
+        }
+
+        async function pfMetrics() {
+            const [fav, works, rated, commented, done, hist] = await Promise.all([
+                db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'favorite'),
+                db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'completed'),
+                db.from('ratings').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
+                db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('is_deleted', false),
+                db.from('reading_history').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).not('completed_at', 'is', null),
+                pfFetchHistory()
+            ]);
+            const days = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean));
+            return { favorites: fav.count || 0, works_completed: works.count || 0, ratings: rated.count || 0, comments: commented.count || 0, chapters_completed: done.count || 0, active_days: days.size };
+        }
+
+        async function loadAchievementsPanel() {
+            if (_pfAchLoaded || !currentUser) return;
+            _pfAchLoaded = true;
+            const root = document.getElementById('pfAchRoot');
+            if (!root) return;
+            try {
+                const [cat, mine, metrics] = await Promise.all([
+                    db.from('achievements').select('*').order('sort_order'),
+                    db.from('user_achievements').select('achievement_key, unlocked_at').eq('user_id', currentUser.id),
+                    pfMetrics()
+                ]);
+                const unlocked = new Map((mine.data || []).map(r => [r.achievement_key, r.unlocked_at]));
+                const groups = {};
+                (cat.data || []).forEach(a => { (groups[a.category] = groups[a.category] || []).push(a); });
+                const cats = Object.entries(groups);
+                root.innerHTML = cats.length ? cats.map(([g, items]) => `
+                    <div class="pf-sec-title">${pfEsc(g)}</div>
+                    ${items.map(a => {
+                        const un = unlocked.get(a.key);
+                        const cur = Math.min(metrics[a.metric] || 0, a.threshold);
+                        const pct = Math.max(4, Math.round(cur / a.threshold * 100));
+                        return `<div class="pf-ach ${un ? '' : 'locked'}">
+                            <div class="pf-ach-ic"><i class="fa-solid ${pfEsc(a.icon)}"></i></div>
+                            <div class="pf-ach-body">
+                                <div class="pf-ach-top"><span class="pf-ach-title">${pfEsc(a.title_ar)}</span>${un ? `<span class="pf-ach-date">${new Date(un).toLocaleDateString('ar-DZ', { year: 'numeric', month: 'short', day: 'numeric' })}</span>` : ''}</div>
+                                <div class="pf-ach-desc">${pfEsc(a.desc_ar)}</div>
+                                ${un ? '' : `<div class="pf-ach-bar"><i style="width:${pct}%"></i></div><div class="pf-ach-prog">${cur} / ${a.threshold}</div>`}
+                            </div>
+                            ${un ? '<i class="fa-solid fa-circle-check pf-ach-check"></i>' : '<i class="fa-solid fa-lock pf-ach-lock"></i>'}
+                        </div>`;
+                    }).join('')}`).join('') : '<div class="pf-private-note">لا إنجازات معرّفة بعد.</div>';
+            } catch (e) {
+                root.innerHTML = '<div class="pf-private-note">تعذر تحميل الإنجازات.</div>';
+                _pfAchLoaded = false;
+            }
+        }
+
+        function pfActivityLabel(a, titles) {
+            const w = a.manhwa_id ? (titles[a.manhwa_id] || 'عمل') : null;
+            switch (a.activity_type) {
+                case 'read': case 'chapter_read': return w ? `قرأت فصلاً من «${w}»` : 'قرأت فصلاً';
+                case 'comment': return w ? `علّقت على «${w}»` : 'كتبت تعليقاً';
+                case 'rate': case 'rating': return w ? `قيّمت «${w}»` : 'قيّمت عملاً';
+                case 'favorite': return w ? `أضفت «${w}» إلى المفضلة` : 'أضفت عملاً إلى المفضلة';
+                default: return 'نشاط مسجل';
+            }
+        }
+
+        async function loadActivityPanel() {
+            if (_pfActLoaded || !currentUser) return;
+            _pfActLoaded = true;
+            const calRoot = document.getElementById('pfCalRoot');
+            const listRoot = document.getElementById('pfActRoot');
+            try {
+                const hist = await pfFetchHistory();
+                const [acts, achs, comms] = await Promise.all([
+                    db.from('user_activities').select('activity_type, manhwa_id, chapter_num, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20),
+                    db.from('user_achievements').select('achievement_key, unlocked_at').eq('user_id', currentUser.id).order('unlocked_at', { ascending: false }).limit(10),
+                    db.from('comments').select('manhwa_id, created_at').eq('user_id', currentUser.id).eq('is_deleted', false).order('created_at', { ascending: false }).limit(15)
+                ]);
+                const needIds = [...new Set([...hist.map(r => r.manhwa_id), ...(acts.data || []).map(a => a.manhwa_id), ...(comms.data || []).map(c => c.manhwa_id)].filter(Boolean))];
+                const titles = {};
+                if (needIds.length) {
+                    const { data } = await db.from('manhwa').select('id, title').in('id', needIds);
+                    (data || []).forEach(m => { titles[m.id] = m.title; });
+                }
+                const counts = {};
+                hist.forEach(r => { [r.last_read_at, r.completed_at].forEach(d => { if (d) { const k = pfDayKey(d); counts[k] = (counts[k] || 0) + 1; } }); });
+                let cells = '';
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                for (let i = 83; i >= 0; i--) {
+                    const d = new Date(today); d.setDate(d.getDate() - i);
+                    const c = counts[pfDayKey(d)] || 0;
+                    const lv = c === 0 ? 0 : c === 1 ? 1 : c <= 3 ? 2 : 3;
+                    cells += `<span class="pf-cal-cell lv${lv}"></span>`;
+                }
+                if (calRoot) calRoot.innerHTML = `<div class="pf-sec-title">تقويم القراءة — آخر 12 أسبوعاً</div><div class="pf-cal-grid">${cells}</div>`;
+                const events = [];
+                hist.slice(0, 60).forEach(r => {
+                    const w = titles[r.manhwa_id] || 'عمل';
+                    if (r.completed_at) events.push({ t: r.completed_at, icon: 'fa-circle-check', text: `أنجزت الفصل ${formatChapterNum(r.chapter_num)} من «${w}»` });
+                    else if (r.last_read_at) events.push({ t: r.last_read_at, icon: 'fa-book-open', text: `قرأت الفصل ${formatChapterNum(r.chapter_num)} من «${w}»` });
+                });
+                (comms.data || []).forEach(c => events.push({ t: c.created_at, icon: 'fa-comment', text: `علّقت على «${titles[c.manhwa_id] || 'عمل'}»` }));
+                let achTitles = {};
+                if ((achs.data || []).length) {
+                    const { data } = await db.from('achievements').select('key, title_ar').in('key', achs.data.map(a => a.achievement_key));
+                    (data || []).forEach(a => { achTitles[a.key] = a.title_ar; });
+                }
+                (achs.data || []).forEach(a => events.push({ t: a.unlocked_at, icon: 'fa-trophy', text: `فتحت إنجاز «${achTitles[a.achievement_key] || a.achievement_key}»` }));
+                (acts.data || []).forEach(a => events.push({ t: a.created_at, icon: 'fa-bolt', text: pfActivityLabel(a, titles) }));
+                events.sort((x, y) => new Date(y.t) - new Date(x.t));
+                const top = events.slice(0, 30);
+                if (listRoot) listRoot.innerHTML = '<div class="pf-sec-title">آخر النشاطات</div>' + (top.length ? top.map(e => `<div class="pf-act-item"><div class="pf-act-ic"><i class="fa-solid ${e.icon}"></i></div><div class="pf-act-body"><div class="pf-act-text">${pfEsc(e.text)}</div><div class="pf-act-time">${formatRelativeArabicTime(e.t)}</div></div></div>`).join('') : '<div class="pf-private-note">لا نشاط بعد — ابدأ القراءة وسيظهر سجلك هنا.</div>');
+            } catch (e) {
+                if (listRoot) listRoot.innerHTML = '<div class="pf-private-note">تعذر تحميل النشاط.</div>';
+                _pfActLoaded = false;
+            }
+        }
+
         function pfHeaderHtml(p, opts) {
             const isOwner = !!opts.isOwner;
             const src = opts.isOwner ? pfAvatarSrc(p) : (p.avatar_url || null);
@@ -1696,10 +1868,10 @@
 
         function pfSwitchTab(name) {
             document.querySelectorAll('.pf-tab').forEach(b => b.classList.toggle('active', b.dataset.pftab === name));
-            const ov = document.getElementById('pfPanelOverview');
-            const ac = document.getElementById('pfPanelAccount');
-            if (ov) ov.style.display = name === 'overview' ? 'block' : 'none';
-            if (ac) ac.style.display = name === 'account' ? 'block' : 'none';
+            const panels = { overview: 'pfPanelOverview', achievements: 'pfPanelAchievements', activity: 'pfPanelActivity', account: 'pfPanelAccount' };
+            Object.entries(panels).forEach(([k, id]) => { const el = document.getElementById(id); if (el) el.style.display = k === name ? 'block' : 'none'; });
+            if (name === 'achievements') loadAchievementsPanel();
+            if (name === 'activity') loadActivityPanel();
         }
 
         const _pfIdentityCache = new Map();
@@ -1729,6 +1901,11 @@
                     db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('is_deleted', false)
                 ]);
                 set('pfStatFav', fav.count); set('pfStatDone', done.count); set('pfStatRated', rated.count); set('pfStatComments', commented.count);
+                const hist = await pfFetchHistory();
+                const wEl = document.getElementById('pfInfoWorksRead');
+                if (wEl) wEl.textContent = new Set(hist.map(r => r.manhwa_id)).size.toLocaleString('en-US');
+                const dEl = document.getElementById('pfInfoActiveDays');
+                if (dEl) dEl.textContent = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean)).size.toLocaleString('en-US');
             } catch (e) { /* stats stay as placeholders if a count fails */ }
         }
 
@@ -1774,6 +1951,8 @@
                 </div>
                 <div class="pf-tabs">
                     <button class="pf-tab active" data-pftab="overview" onclick="pfSwitchTab('overview')">نظرة عامة</button>
+                    <button class="pf-tab" data-pftab="achievements" onclick="pfSwitchTab('achievements')">الإنجازات</button>
+                    <button class="pf-tab" data-pftab="activity" onclick="pfSwitchTab('activity')">النشاط</button>
                     <button class="pf-tab" data-pftab="account" onclick="pfSwitchTab('account')">الحساب</button>
                 </div>
                 <div class="pf-panel" id="pfPanelOverview">
@@ -1783,7 +1962,11 @@
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${p.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-eye"></i> ظهور الملف</span><span class="v">${p.is_private ? 'خاص' : 'عام'}</span></div>
                     ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
+                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-book-open"></i> أعمال مقروءة</span><span class="v" id="pfInfoWorksRead">–</span></div>
+                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">–</span></div>
                 </div>
+                <div class="pf-panel" id="pfPanelAchievements" style="display:none;"><div id="pfAchRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
+                <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
                     <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="handleLogout()"><span class="r"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</span><i class="fa-solid fa-chevron-left"></i></button>
@@ -1791,6 +1974,7 @@
                 </div>
             </div>`;
             loadProfileStats();
+            pfEvaluateAchievements();
         }
 
         function pfPublicHtml(pub) {
