@@ -217,10 +217,10 @@
 
         /* ===== Tasks & rewards (phase 6) ===== */
         #walletView, #storeView, #achievementsView, #tasksView { margin-inline: -16px; }
-        #pfAchRoot { padding-inline: 3px; }
-        #storeRoot .pf-items-sec { padding-inline: 5px; }
-        #tasksRoot { padding: 14px 5px 22px; }
-        #tasksRoot .pf-items-sec { padding: 18px 0 2px; }
+        #pfAchRoot { padding-inline: 10px; }
+        #storeRoot .pf-items-sec { padding-inline: 12px; }
+        #tasksRoot { padding: 14px 12px 24px; }
+        #tasksRoot .pf-items-sec { padding: 20px 0 4px; }
         .pf-daily { border: 1px solid rgba(251,191,36,0.35); background: rgba(251,191,36,0.06); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 11px; }
         .pf-daily .ic { width: 42px; height: 42px; border-radius: 12px; background: rgba(251,191,36,0.15); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex: 0 0 auto; }
         .pf-daily .tx { flex: 1; min-width: 0; }
@@ -264,7 +264,7 @@
         .pf-verified-ic { color: #ef4444; font-size: 0.85rem; margin-inline-start: 2px; }
         .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; }
         .pf-items-sec { padding: 16px 20px 4px; font-weight: 800; font-size: 0.95rem; }
-        .pf-item-row { display: flex; align-items: center; gap: 12px; padding: 12px 5px; border-bottom: 1px solid var(--border-color); }
+        .pf-item-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-bottom: 1px solid var(--border-color); }
         .pf-item-prev { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
         .pf-item-prev .mini-av { width: 38px; height: 38px; border-radius: 50%; padding: 3px; }
         .pf-item-prev .mini-av i { width: 100%; height: 100%; border-radius: 50%; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); font-size: 0.85rem; }
@@ -284,21 +284,21 @@
         .pf-equip-btn.ghost { background: none; border: 1px solid var(--border-color); color: var(--text-primary); }
         .pf-equipped-tag { color: #4ade80; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
         .pf-price { color: var(--text-secondary); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
-        .pf-verif-block { padding: 14px 5px; border-bottom: 1px solid var(--border-color); line-height: 1.9; font-size: 0.9rem; }
+        .pf-verif-block { padding: 14px 12px; border-bottom: 1px solid var(--border-color); line-height: 1.9; font-size: 0.9rem; }
         /* ===== Wallet (phase 4, polished) ===== */
         .wlt-head { display: flex; align-items: center; gap: 12px; padding: 16px 5px 2px; }
         .wlt-head .t { font-size: 1.15rem; font-weight: 800; }
-        .wlt-sec { padding: 18px 5px 2px; font-weight: 800; font-size: 0.95rem; }
-        .wlt-balances { display: flex; padding: 12px 5px 4px; }
+        .wlt-sec { padding: 20px 12px 4px; font-weight: 800; font-size: 0.95rem; }
+        .wlt-balances { display: flex; padding: 12px 12px 4px; }
         .wlt-bal { flex: 1; text-align: center; }
         .wlt-bal + .wlt-bal { border-inline-start: 1px solid var(--border-color); }
         .wlt-bal .ic { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
         .wlt-bal .n { font-size: 1.65rem; font-weight: 800; margin-top: 8px; line-height: 1.1; }
         .wlt-bal .l { color: var(--text-secondary); font-size: 0.82rem; margin-top: 2px; }
-        .wlt-admin-note { text-align: center; color: var(--text-secondary); font-size: 0.8rem; padding: 6px 5px 0; }
+        .wlt-admin-note { text-align: center; color: var(--text-secondary); font-size: 0.8rem; padding: 6px 12px 0; }
         .wlt-summary { margin: 14px 20px 0; padding-top: 12px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: 0.8rem; }
-        .wlt-day { padding: 16px 5px 2px; color: var(--text-secondary); font-size: 0.76rem; font-weight: 700; }
-        .wlt-row { display: flex; align-items: center; gap: 12px; padding: 12px 5px; border-bottom: 1px solid var(--border-color); }
+        .wlt-day { padding: 18px 12px 4px; color: var(--text-secondary); font-size: 0.76rem; font-weight: 700; }
+        .wlt-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-bottom: 1px solid var(--border-color); }
         .wlt-row .ic { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex: 0 0 auto; }
         .wlt-row .mid { flex: 1; min-width: 0; }
         .wlt-row .tt { font-weight: 700; font-size: 0.92rem; }
@@ -310,7 +310,7 @@
         .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; }
         .wlt-more { display: block; margin: 14px auto 26px; background: none; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
         .pf-cover-chips { position: absolute; top: 10px; inset-inline-end: 10px; display: flex; gap: 8px; z-index: 5; direction: ltr; }
-        .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 10px); margin: 16px 5px 0; padding: 15px 16px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+        .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 24px); margin: 16px 12px 0; padding: 15px 16px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
         .wlt-store-entry .r { display: flex; align-items: center; gap: 10px; }
         .wlt-store-entry .r i { color: var(--accent); font-size: 1.1rem; }
         .pf-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; line-height: 1; }
