@@ -1650,6 +1650,7 @@
             }
             if (!res.error && res.data) {
                 currentProfile = res.data;
+                if (!currentProfile.email && currentUser.email) currentProfile.email = currentUser.email;
                 if (currentProfile.username) localStorage.setItem('mg_username', currentProfile.username);
             } else {
                 currentProfile = {
