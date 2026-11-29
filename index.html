@@ -317,6 +317,18 @@
         .pf-act-body { flex: 1; min-width: 0; }
         .pf-act-text { font-size: 0.9rem; font-weight: 700; line-height: 1.8; }
         .pf-act-time { font-size: 0.72rem; color: var(--text-secondary); font-weight: 700; margin-top: 1px; }
+        .pf-priv-row { display: flex; align-items: center; gap: 13px; padding: 15px 2px; }
+        .pf-priv-row .pf-act-ic { flex-shrink: 0; }
+        .pf-priv-texts { flex: 1; min-width: 0; }
+        .pf-priv-title { font-weight: 800; font-size: 0.94rem; }
+        .pf-priv-desc { color: var(--text-secondary); font-size: 0.78rem; margin-top: 2px; line-height: 1.7; }
+        .pf-switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; display: inline-block; }
+        .pf-switch input { opacity: 0; width: 0; height: 0; }
+        .pf-switch span { position: absolute; inset: 0; border-radius: 999px; background: #2a2a31; border: 1px solid #34343c; cursor: pointer; transition: background 0.2s ease; }
+        .pf-switch span::before { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #8b8b95; transition: transform 0.2s ease, background 0.2s ease; }
+        .pf-switch input:checked + span { background: rgba(227,38,54,0.25); border-color: rgba(227,38,54,0.55); }
+        .pf-switch input:checked + span::before { transform: translateX(-22px); background: var(--accent); }
+        .pf-switch input:disabled + span { opacity: 0.55; cursor: wait; }
         .comment-avatar[data-uid], .comment-username[data-uid] { cursor: pointer; }
 
 
@@ -1802,6 +1814,24 @@
             }
         }
 
+        async function pfTogglePrivate(input) {
+            if (!currentUser || !db || !currentProfile) { input.checked = !input.checked; return; }
+            const next = !!input.checked;
+            input.disabled = true;
+            try {
+                const { error } = await db.from('profiles').update({ is_private: next }).eq('id', currentUser.id);
+                if (error) throw error;
+                currentProfile.is_private = next;
+                const vis = document.getElementById('pfVisValue');
+                if (vis) vis.textContent = next ? 'خاص' : 'عام';
+                showToast(next ? 'أصبح ملفك خاصاً' : 'أصبح ملفك عاماً', 'success');
+            } catch (e) {
+                input.checked = !next;
+                showToast('تعذر تغيير الخصوصية. حاول مجدداً', 'error');
+            }
+            input.disabled = false;
+        }
+
         function pfActivityLabel(a, titles) {
             const w = a.manhwa_id ? (titles[a.manhwa_id] || 'عمل') : null;
             switch (a.activity_type) {
@@ -1978,7 +2008,7 @@
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-at"></i> اسم المستخدم</span><span class="v" dir="ltr">@${pfEsc(p.username || '')}</span></div>
                     ${p.email ? `<div class="pf-info-row"><span class="k"><i class="fa-solid fa-lock"></i> البريد الإلكتروني</span><span class="v mail">${pfEsc(p.email)}</span></div>` : ''}
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${p.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
-                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-eye"></i> ظهور الملف</span><span class="v">${p.is_private ? 'خاص' : 'عام'}</span></div>
+                    <div class="pf-info-row"><span class="k"><i class="fa-solid fa-eye"></i> ظهور الملف</span><span class="v" id="pfVisValue">${p.is_private ? 'خاص' : 'عام'}</span></div>
                     ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-book-open"></i> أعمال مقروءة</span><span class="v" id="pfInfoWorksRead">–</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">–</span></div>
@@ -1986,6 +2016,14 @@
                 <div class="pf-panel" id="pfPanelAchievements" style="display:none;"><div id="pfAchRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
                 <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
+                    <div class="pf-priv-row">
+                        <div class="pf-act-ic"><i class="fa-solid fa-lock"></i></div>
+                        <div class="pf-priv-texts">
+                            <div class="pf-priv-title">حساب خاص</div>
+                            <div class="pf-priv-desc">عند التفعيل يرى الزوار اسمك وصورتك ونبذتك فقط، ويبقى بقية ملفك مخفياً عنهم.</div>
+                        </div>
+                        <label class="pf-switch"><input type="checkbox" id="pfPrivateToggle" ${p.is_private ? 'checked' : ''} onchange="pfTogglePrivate(this)"><span></span></label>
+                    </div>
                     <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="handleLogout()"><span class="r"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn danger" onclick="handleDeleteAccount()"><span class="r"><i class="fa-solid fa-trash"></i> حذف الحساب</span><i class="fa-solid fa-chevron-left"></i></button>
