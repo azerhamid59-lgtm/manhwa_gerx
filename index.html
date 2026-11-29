@@ -1845,6 +1845,14 @@
         let _pfXpLoaded = false;
 
         function pfXpBandHtml(x) {
+            if (x.is_admin) {
+                return `<div class="pf-xp-lv"><div class="pf-xp-lv-in"><span>LV</span><b style="font-size:1.45rem;">∞</b></div></div>
+            <div class="pf-xp-main">
+                <div class="pf-xp-top"><span class="pf-xp-rank">إدارة · كل شيء مفتوح</span><span class="pf-xp-total">∞ XP</span></div>
+                <div class="pf-ach-bar"><i style="width:100%"></i></div>
+                <div class="pf-xp-sub">حساب إدارة — المستوى والخبرة بلا حدود</div>
+            </div>`;
+            }
             const pct = x.level >= 200 ? 100 : Math.max(3, Math.round(((x.xp_into_level || 0) / Math.max(1, x.xp_span || 1)) * 100));
             return `<div class="pf-xp-lv"><div class="pf-xp-lv-in"><span>LV</span><b>${x.level}</b></div></div>
             <div class="pf-xp-main">
@@ -1862,7 +1870,7 @@
                 const { data } = await db.rpc('evaluate_xp');
                 if (!data || !data.level) { if (band) band.style.display = 'none'; return; }
                 if (band) band.innerHTML = pfXpBandHtml(data);
-                if (data.leveled_up) showToast('مستوى جديد: وصلت إلى المستوى ' + data.level + ' · ' + data.rank_ar, 'success', 5000);
+                if (data.leveled_up && !data.is_admin) showToast('مستوى جديد: وصلت إلى المستوى ' + data.level + ' · ' + data.rank_ar, 'success', 5000);
             } catch (e) { if (band) band.style.display = 'none'; }
         }
 
@@ -1871,7 +1879,7 @@
             if (!el || !db) return;
             try {
                 const { data } = await db.rpc('get_user_xp', { p_user_id: userId });
-                el.textContent = data && data.level ? (data.level + ' · ' + data.rank_ar + ' (' + (data.total_xp || 0).toLocaleString('en-US') + ' XP)') : '1 · مبتدئ';
+                el.textContent = data && data.is_admin ? '∞ · إدارة' : (data && data.level ? (data.level + ' · ' + data.rank_ar + ' (' + (data.total_xp || 0).toLocaleString('en-US') + ' XP)') : '1 · مبتدئ');
             } catch (e) { el.textContent = '—'; }
         }
 
