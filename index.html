@@ -263,7 +263,12 @@
         .pf-title-line { color: var(--accent); font-size: 0.8rem; font-weight: 700; margin-top: 2px; }
         .pf-item-badge-ic { font-size: 0.95rem; margin-inline-start: 2px; }
         .pf-verified-ic { color: #ef4444; font-size: 0.85rem; margin-inline-start: 2px; }
-        .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+        .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
+        .pf-avatar-framed { position: relative; overflow: hidden; }
+        .pf-avatar-framed::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 68%, rgba(255,255,255,0.38) 82%, transparent 95%); animation: pfShineSpin 3.4s linear infinite; pointer-events: none; }
+        @keyframes pfShineSpin { to { transform: rotate(360deg); } }
+        .mini-theme { display: flex; gap: 4px; align-items: center; }
+        .mini-theme i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); display: block; }
         .pf-items-sec { padding: 16px 20px 4px; font-weight: 800; font-size: 0.95rem; }
         .pf-item-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-bottom: 1px solid var(--border-color); }
         .pf-item-prev { width: 46px; height: 46px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
@@ -1896,7 +1901,7 @@
         }
 
         async function loadCurrentProfile() {
-            if (!currentUser || !db) { currentProfile = null; return; }
+            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); return; }
             _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
@@ -1918,6 +1923,7 @@
                 };
             }
             applyIdentityToChrome();
+            pfApplyMyTheme();
             if (document.getElementById('profileView')?.classList.contains('active')) renderProfilePage();
         }
 
@@ -2421,8 +2427,8 @@
         let _pfItemsState = null;
         const _pfShowcaseCache = new Map();
         const ITEM_TYPES = [
-            ['frame', 'إطارات الصور'], ['title', 'الألقاب'], ['name_effect', 'تأثيرات الاسم'],
-            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات']
+            ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'],
+            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['theme', 'الثيمات']
         ];
         const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
 
@@ -2449,12 +2455,19 @@
             try {
                 if (show.frame && show.frame.ring) {
                     const av = container.querySelector('.pf-avatar');
-                    if (av) av.style.background = show.frame.ring;
+                    if (av) {
+                        av.style.background = show.frame.ring;
+                        av.classList.add('pf-avatar-framed');
+                        const cols = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/g) || [];
+                        if (cols.length) av.style.boxShadow = `0 0 16px ${cols[0]}73, 0 0 38px ${(cols[1] || cols[0])}40`;
+                    }
                 }
                 const nameEl = container.querySelector('.pf-name');
                 const dname = container.querySelector('.pf-dname');
                 if (dname && show.name_effect && show.name_effect.background) {
-                    dname.style.background = show.name_effect.background;
+                    dname.style.backgroundImage = show.name_effect.background;
+                    dname.style.webkitBackgroundClip = 'text';
+                    dname.style.backgroundClip = 'text';
                     dname.classList.add('pf-fx-name');
                 }
                 if (nameEl) {
@@ -2465,19 +2478,16 @@
                         nameEl.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check pf-verified-ic" title="حساب موثق"></i>');
                     }
                 }
-                if (show.title) {
-                    const un = container.querySelector('.pf-username');
-                    if (un) un.insertAdjacentHTML('afterend', `<div class="pf-title-line">${pfEsc(show.title)}</div>`);
-                }
             } catch (e) { /* cosmetics are optional */ }
         }
 
         function pfItemPreview(it) {
             const css = it.css || {};
-            if (it.type === 'frame') return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}"><i class="fa-solid fa-user"></i></span>`;
+            if (it.type === 'frame') { const fm = String(css.ring || '').match(/#[0-9a-fA-F]{6}/); return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}${fm ? `; box-shadow: 0 0 10px ${fm[0]}59` : ''}"><i class="fa-solid fa-user"></i></span>`; }
             if (it.type === 'title') return `<span class="mini-title">${pfEsc(it.name_ar)}</span>`;
-            if (it.type === 'name_effect') return `<span class="mini-name pf-fx-name" style="background:${pfEsc(css.background || '')}">اسمك</span>`;
+            if (it.type === 'name_effect') return `<span class="mini-name pf-fx-name" style="background-image:${pfEsc(css.background || '')}">اسمك</span>`;
             if (it.type === 'comment_box') return `<span class="mini-box" style="border-color:${pfEsc(css.border || '#888')}; background:${pfEsc(css.bg || 'transparent')}"></span>`;
+            if (it.type === 'theme') return `<span class="mini-theme"><i style="background:${pfEsc(css.bg || '#111')}"></i><i style="background:${pfEsc(css.card || '#222')}"></i><i style="background:${pfEsc(css.accent || '#e50914')}"></i></span>`;
             if (it.type === 'badge') return `<span class="mini-badge"><i class="${pfEsc(css.icon || 'fa-solid fa-star')}" style="color:${pfEsc(css.color || '#fff')}"></i></span>`;
             return '<i class="fa-solid fa-box"></i>';
         }
@@ -2595,18 +2605,18 @@
         }
 
         async function loadStorePage() {
-            const balEl = document.getElementById('storeBalances');
             const root = document.getElementById('storeRoot');
             if (!root) return;
             if (!currentUser) {
                 root.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لتصفح المتجر.</div>';
-                if (balEl) balEl.innerHTML = '';
+                const balEl0 = document.getElementById('storeBalances');
+                if (balEl0) balEl0.innerHTML = '';
                 return;
             }
-            try {
-                const { data } = await db.rpc('get_my_wallet');
-                if (data) { _pfWalletCache = data; if (balEl) balEl.innerHTML = storeBalancesHtml(data); }
-            } catch (e) { /* keep previous strip */ }
+            // Balances refresh in the background — never blocks the store render.
+            db.rpc('get_my_wallet').then(({ data, error }) => {
+                if (!error && data) { _pfWalletCache = data; const balEl = document.getElementById('storeBalances'); if (balEl) balEl.innerHTML = storeBalancesHtml(data); }
+            }).catch(() => { /* keep previous strip */ });
             if (_storeLoaded && _storeState) { renderStore(); return; }
             root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             try {
@@ -2695,12 +2705,33 @@
             });
         }
 
+        const THEME_VARS = { accent: '--accent', accent_glow: '--accent-glow', bg: '--bg-main', card: '--bg-card', header: '--bg-header', border: '--border', text2: '--text-secondary' };
+        function pfApplyTheme(css) {
+            const rootEl = document.documentElement;
+            Object.values(THEME_VARS).forEach(v => rootEl.style.removeProperty(v));
+            rootEl.style.removeProperty('--surface-2'); rootEl.style.removeProperty('--border-color');
+            if (!css) return;
+            Object.entries(THEME_VARS).forEach(([k, v]) => { if (css[k]) rootEl.style.setProperty(v, css[k]); });
+            if (css.card) rootEl.style.setProperty('--surface-2', css.card);
+            if (css.border) rootEl.style.setProperty('--border-color', css.border);
+        }
+        async function pfApplyMyTheme() {
+            if (!currentUser || !db) { pfApplyTheme(null); return; }
+            try {
+                const eq = await db.from('user_equipped').select('item_key').eq('user_id', currentUser.id).eq('slot', 'theme').maybeSingle();
+                if (eq.error || !eq.data) { pfApplyTheme(null); return; }
+                const cat = await db.from('items_catalog').select('css').eq('key', eq.data.item_key).single();
+                pfApplyTheme(!cat.error && cat.data ? cat.data.css : null);
+            } catch (e) { /* themes are cosmetic; defaults stay */ }
+        }
+
         async function pfEquip(key) {
             try {
                 const { data, error } = await db.rpc('equip_item', { p_item_key: key });
                 if (error || !data || data.error) { showToast('تعذر التجهيز', 'error'); return; }
                 if (_storeState) _storeState.mine.equipped[data.slot] = key;
                 _pfShowcaseCache.delete(currentUser.id);
+                pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
                 showToast('تم تجهيز العنصر', 'success');
@@ -2713,6 +2744,7 @@
                 if (error || !data || data.error) { showToast('تعذرت الإزالة', 'error'); return; }
                 if (_storeState) delete _storeState.mine.equipped[slot];
                 _pfShowcaseCache.delete(currentUser.id);
+                pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
                 showToast('أُزيل العنصر', 'success');
@@ -2727,6 +2759,7 @@
                     _storeState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: (_storeState.mine.verification && _storeState.mine.verification.activated_at) || new Date().toISOString() };
                 }
                 _pfShowcaseCache.delete(currentUser.id);
+                pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
                 showToast('فُعّل توثيق حسابك لـ30 يوماً', 'success');
@@ -4954,17 +4987,21 @@
                 if (show) {
                     try {
                         if (show.comment_box) {
-                            div.style.borderInlineStart = '3px solid ' + (show.comment_box.border || 'transparent');
+                            const bc = show.comment_box.border || 'transparent';
+                            div.style.borderInlineStart = '3px solid ' + bc;
                             div.style.background = show.comment_box.bg || '';
-                            div.style.borderRadius = '10px';
+                            div.style.borderRadius = '12px';
+                            div.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
                         }
                         if (show.frame && show.frame.ring) {
                             const av = div.querySelector('.comment-avatar');
-                            if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; }
+                            if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
                         }
                         const un = div.querySelector('.comment-username');
                         if (un && show.name_effect && show.name_effect.background) {
-                            un.style.background = show.name_effect.background;
+                            un.style.backgroundImage = show.name_effect.background;
+                            un.style.webkitBackgroundClip = 'text';
+                            un.style.backgroundClip = 'text';
                             un.classList.add('pf-fx-name');
                         }
                         if (un && show.badge && show.badge.icon) {
@@ -4972,10 +5009,6 @@
                         }
                         if (un && show.verified && show.role !== 'admin') {
                             un.insertAdjacentHTML('afterend', ' <i class="fa-solid fa-circle-check pf-verified-ic"></i>');
-                        }
-                        if (un && show.title) {
-                            const hr = div.querySelector('.comment-header-row');
-                            if (hr) hr.insertAdjacentHTML('afterend', `<div class="comment-title-line">${pfEsc(show.title)}</div>`);
                         }
                     } catch (e) { /* cosmetics optional */ }
                 }
