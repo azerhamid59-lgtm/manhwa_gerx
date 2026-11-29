@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ManhwaGerx</title>
-    <link rel="icon" type="image/png" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
     <link rel="apple-touch-icon" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
+    <link rel="manifest" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/manifest.webmanifest">
+    <meta name="theme-color" content="#060607">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="/manhwa_gerx/manifest.json">
@@ -163,8 +165,8 @@
         .ax-input-wrap input::placeholder { color: #6f6f78; }
         .ax-input-wrap input:focus { border-color: #7c7c88; background: #191920; }
         .ax-input-wrap input:-webkit-autofill, .ax-input-wrap input:-webkit-autofill:hover, .ax-input-wrap input:-webkit-autofill:focus, .ax-input-wrap input:-webkit-autofill:active { -webkit-text-fill-color: #ffffff; -webkit-box-shadow: 0 0 0 1000px #151518 inset; box-shadow: 0 0 0 1000px #151518 inset; caret-color: #ffffff; border-color: #26262b; transition: background-color 99999s ease-in-out 0s; }
-        .ax-field.invalid input { border-color: #e87c03; }
-        .ax-error { display: none; color: #e87c03; font-size: 0.76rem; font-weight: 700; margin-top: 6px; }
+        .ax-field.invalid input { border-color: var(--accent); }
+        .ax-error { display: none; color: #ff5a64; font-size: 0.76rem; font-weight: 700; margin-top: 6px; }
         .ax-field.invalid .ax-error { display: block; }
         .ax-eye { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); }
         .auth-alert { display: none; padding: 12px 14px; border-radius: 12px; font-size: 0.84rem; line-height: 1.6; margin-bottom: 16px; text-align: right; }
@@ -1608,7 +1610,15 @@
             return 'حدث خطأ غير متوقع. حاول مجدداً بعد قليل.';
         }
 
-        function setAuthAlert(html, type) {
+        function markAuthTouched(inputId) {
+            const wrap = document.getElementById('wrap_' + inputId);
+            const err = document.getElementById('err_' + inputId);
+            if (!wrap) return;
+            wrap.classList.add('touched');
+            if (err && err.textContent) wrap.classList.add('invalid');
+        }
+
+        function showAuthAlert(type, html) {
             const el = document.getElementById('authAlert');
             if (!el) return;
             if (!html) { el.className = 'auth-alert'; el.innerHTML = ''; return; }
@@ -1619,7 +1629,7 @@
         function axField(opts) {
             return `<div class="ax-field" id="wrap_${opts.id}">
                 <div class="ax-input-wrap">
-                    <input type="${opts.type}" id="${opts.id}" placeholder="${opts.placeholder || ''}" aria-label="${opts.label}" autocomplete="${opts.autocomplete || 'off'}" ${opts.oninput ? `oninput="${opts.oninput}"` : ''}>
+                    <input type="${opts.type}" id="${opts.id}" placeholder="${opts.placeholder || ''}" aria-label="${opts.label}" autocomplete="${opts.autocomplete || 'off'}" onblur="markAuthTouched('${opts.id}')" ${opts.oninput ? `oninput="${opts.oninput}"` : ''}>
                     ${opts.eye ? `<button type="button" class="auth-password-toggle ax-eye" onclick="togglePasswordVisibility('${opts.id}', this)" aria-label="إظهار كلمة المرور"><i class="fa-solid fa-eye-slash"></i></button>` : ''}
                 </div>
                 <div class="ax-error" id="err_${opts.id}"></div>
@@ -1630,7 +1640,7 @@
             const wrap = document.getElementById('wrap_' + inputId);
             const err = document.getElementById('err_' + inputId);
             if (!wrap || !err) return;
-            if (msg) { wrap.classList.add('invalid'); err.textContent = msg; }
+            if (msg) { err.textContent = msg; if (wrap.classList.contains('touched')) wrap.classList.add('invalid'); }
             else { wrap.classList.remove('invalid'); err.textContent = ''; }
         }
 
