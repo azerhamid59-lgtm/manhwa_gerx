@@ -213,6 +213,21 @@
         .auth-legal-divider { color: #3a3a42; }
 
 
+
+        /* ===== Public sections & privacy (phase 5b) ===== */
+        .pf-hidden-note { padding: 10px 20px; color: var(--text-secondary); font-size: 0.82rem; }
+        .pf-fav-row { display: flex; gap: 12px; overflow-x: auto; padding: 10px 20px 4px; scrollbar-width: none; }
+        .pf-fav-row::-webkit-scrollbar { display: none; }
+        .pf-fav-item { background: none; border: none; padding: 0; width: 76px; flex: 0 0 auto; cursor: pointer; font-family: inherit; text-align: center; }
+        .pf-fav-item .cv { width: 76px; height: 106px; border-radius: 10px; overflow: hidden; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+        .pf-fav-item .cv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pf-fav-item .tt { display: block; margin-top: 6px; font-size: 0.72rem; font-weight: 700; color: var(--text-primary); line-height: 1.5; max-height: 2.2em; overflow: hidden; }
+        .pf-recent-row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; border-bottom: 1px solid var(--border-color); padding: 10px 20px; cursor: pointer; font-family: inherit; color: var(--text-primary); text-align: start; }
+        .pf-recent-row .th { width: 40px; height: 56px; border-radius: 7px; overflow: hidden; background: var(--surface-2); flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+        .pf-recent-row .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .pf-recent-row .mid { flex: 1; min-width: 0; }
+        .pf-recent-row .tt { display: block; font-weight: 700; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pf-recent-row .ss { display: block; color: var(--text-secondary); font-size: 0.76rem; margin-top: 2px; }
         /* ===== Collectibles (phase 5) ===== */
         .pf-title-line { color: var(--accent); font-size: 0.8rem; font-weight: 700; margin-top: 2px; }
         .pf-item-badge-ic { font-size: 0.95rem; margin-inline-start: 2px; }
@@ -1934,6 +1949,24 @@
             input.disabled = false;
         }
 
+
+        async function pfTogglePrivacyFlag(flag, input) {
+            if (!currentUser || !db || !currentProfile) { input.checked = !input.checked; return; }
+            const next = !!input.checked;
+            input.disabled = true;
+            try {
+                const patch = {}; patch[flag] = next;
+                const { error } = await db.from('profiles').update(patch).eq('id', currentUser.id);
+                if (error) throw error;
+                currentProfile[flag] = next;
+                showToast('حُفظت إعدادات الخصوصية', 'success');
+            } catch (e) {
+                input.checked = !next;
+                showToast('تعذر الحفظ. حاول مجدداً', 'error');
+            }
+            input.disabled = false;
+        }
+
         let _pfXpLoaded = false;
 
         function pfXpBandHtml(x) {
@@ -2535,6 +2568,30 @@
                         </div>
                         <label class="pf-switch"><input type="checkbox" id="pfPrivateToggle" ${p.is_private ? 'checked' : ''} onchange="pfTogglePrivate(this)"><span></span></label>
                     </div>
+                    <div class="pf-priv-row">
+                        <div class="pf-act-ic"><i class="fa-solid fa-bookmark"></i></div>
+                        <div class="pf-priv-texts">
+                            <div class="pf-priv-title">إخفاء المفضلة</div>
+                            <div class="pf-priv-desc">يخفي قائمة أعمالك المفضلة عن زوار ملفك.</div>
+                        </div>
+                        <label class="pf-switch"><input type="checkbox" ${p.hide_favorites ? 'checked' : ''} onchange="pfTogglePrivacyFlag('hide_favorites', this)"><span></span></label>
+                    </div>
+                    <div class="pf-priv-row">
+                        <div class="pf-act-ic"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <div class="pf-priv-texts">
+                            <div class="pf-priv-title">إخفاء آخر القراءات</div>
+                            <div class="pf-priv-desc">يخفي قائمة آخر ما قرأته عن زوار ملفك.</div>
+                        </div>
+                        <label class="pf-switch"><input type="checkbox" ${p.hide_history ? 'checked' : ''} onchange="pfTogglePrivacyFlag('hide_history', this)"><span></span></label>
+                    </div>
+                    <div class="pf-priv-row">
+                        <div class="pf-act-ic"><i class="fa-solid fa-chart-simple"></i></div>
+                        <div class="pf-priv-texts">
+                            <div class="pf-priv-title">إخفاء الإحصائيات</div>
+                            <div class="pf-priv-desc">يخفي أرقام نشاطك ومستواك عن زوار ملفك.</div>
+                        </div>
+                        <label class="pf-switch"><input type="checkbox" ${p.hide_stats ? 'checked' : ''} onchange="pfTogglePrivacyFlag('hide_stats', this)"><span></span></label>
+                    </div>
                     <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="handleLogout()"><span class="r"><i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn danger" onclick="handleDeleteAccount()"><span class="r"><i class="fa-solid fa-trash"></i> حذف الحساب</span><i class="fa-solid fa-chevron-left"></i></button>
@@ -2553,9 +2610,51 @@
                     : `<div class="pf-pad" style="margin-top:16px;">
                         <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${pub.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
                         ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
-                        <div class="pf-info-row"><span class="k"><i class="fa-solid fa-arrow-trend-up"></i> المستوى</span><span class="v" id="pfPubXp">…</span></div>
-                      </div>`}
+                        <div class="pf-info-row" id="pfPubXpRow"><span class="k"><i class="fa-solid fa-arrow-trend-up"></i> المستوى</span><span class="v" id="pfPubXp">…</span></div>
+                      </div><div id="pfPubSections"></div>`}
             </div>`;
+        }
+
+
+        async function pfLoadPublicStats(userId) {
+            const root = document.getElementById('pfPubSections');
+            if (!root || !db || !userId) return;
+            try {
+                const { data } = await db.rpc('get_public_stats', { p_user_id: userId });
+                if (!data || !data.exists || data.private) { root.innerHTML = ''; return; }
+                let html = '';
+                if (data.stats) {
+                    const s = data.stats;
+                    html += `<div class="pf-statsband" style="margin-top:18px;">
+                        <div class="pf-stat"><b>${(s.works_read || 0).toLocaleString('en-US')}</b><span>أعمال مقروءة</span></div>
+                        <div class="pf-stat"><b>${(s.chapters_completed || 0).toLocaleString('en-US')}</b><span>فصول منجزة</span></div>
+                        <div class="pf-stat"><b>${(s.ratings || 0).toLocaleString('en-US')}</b><span>تقييمات</span></div>
+                        <div class="pf-stat"><b>${(s.comments || 0).toLocaleString('en-US')}</b><span>تعليقات</span></div>
+                    </div>
+                    <div class="pf-pad"><div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v">${(s.active_days || 0).toLocaleString('en-US')}</span></div></div>`;
+                } else {
+                    const row = document.getElementById('pfPubXpRow');
+                    if (row) row.style.display = 'none';
+                    html += '<div class="pf-hidden-note"><i class="fa-solid fa-lock"></i> أخفى المستخدم إحصائياته</div>';
+                }
+                html += '<div class="pf-items-sec">المفضلة</div>';
+                if (data.favorites === null) {
+                    html += '<div class="pf-hidden-note"><i class="fa-solid fa-lock"></i> أخفى المستخدم مفضلته</div>';
+                } else if (!data.favorites.length) {
+                    html += '<div class="pf-hidden-note">لا أعمال مفضلة بعد</div>';
+                } else {
+                    html += `<div class="pf-fav-row">${data.favorites.map(f => `<button class="pf-fav-item" onclick="openDetails('${f.manhwa_id}')"><span class="cv">${f.cover ? `<img src="${pfEsc(f.cover)}" alt="">` : '<i class="fa-solid fa-book"></i>'}</span><span class="tt">${pfEsc(f.title || '')}</span></button>`).join('')}</div>`;
+                }
+                html += '<div class="pf-items-sec">آخر القراءات</div>';
+                if (data.recent === null) {
+                    html += '<div class="pf-hidden-note"><i class="fa-solid fa-lock"></i> أخفى المستخدم آخر قراءاته</div>';
+                } else if (!data.recent.length) {
+                    html += '<div class="pf-hidden-note">لا قراءات بعد</div>';
+                } else {
+                    html += data.recent.map(r => `<button class="pf-recent-row" onclick="openDetails('${r.manhwa_id}')"><span class="th">${r.cover ? `<img src="${pfEsc(r.cover)}" alt="">` : '<i class="fa-solid fa-book"></i>'}</span><span class="mid"><span class="tt">${pfEsc(r.title || '')}</span><span class="ss">${r.chapter_num != null ? 'الفصل ' + r.chapter_num + ' · ' : ''}${pfRelTime(r.last_read_at)}</span></span><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></button>`).join('');
+                }
+                root.innerHTML = html;
+            } catch (e) { root.innerHTML = ''; }
         }
 
         async function openProfilePreview() {
@@ -2569,7 +2668,7 @@
                 if (error) throw error;
                 if (root) root.innerHTML = '<div class="pf-preview-bar"><span><i class="fa-solid fa-eye"></i> وضع المعاينة — هكذا يرى الآخرون ملفك، وبريدك لا يظهر أبداً</span></div>' + pfPublicHtml(data);
                 if (data) pfApplyShowcase(root, data.id);
-                if (data && !data.is_private) pfLoadPublicXp(data.id);
+                if (data && !data.is_private) { pfLoadPublicXp(data.id); pfLoadPublicStats(data.id); }
             } catch (e) {
                 if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل المعاينة. حاول مجدداً.</div>';
             }
@@ -2591,7 +2690,7 @@
                 if (error) throw error;
                 if (root) root.innerHTML = pfPublicHtml(data);
                 if (data) pfApplyShowcase(root, data.id);
-                if (data && !data.is_private) pfLoadPublicXp(data.id);
+                if (data && !data.is_private) { pfLoadPublicXp(data.id); pfLoadPublicStats(data.id); }
             } catch (e) {
                 if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل الملف الشخصي.</div>';
             }
