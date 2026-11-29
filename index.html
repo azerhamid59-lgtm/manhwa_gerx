@@ -289,14 +289,14 @@
         .wlt-head { display: flex; align-items: center; gap: 12px; padding: 16px 5px 2px; }
         .wlt-head .t { font-size: 1.15rem; font-weight: 800; }
         .wlt-sec { padding: 20px 12px 4px; font-weight: 800; font-size: 0.95rem; }
-        .wlt-balances { display: flex; padding: 12px 12px 4px; }
+        .wlt-balances { display: flex; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 16px; margin: 14px 12px 0; padding: 16px 6px; }
         .wlt-bal { flex: 1; text-align: center; }
         .wlt-bal + .wlt-bal { border-inline-start: 1px solid var(--border-color); }
         .wlt-bal .ic { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
         .wlt-bal .n { font-size: 1.65rem; font-weight: 800; margin-top: 8px; line-height: 1.1; }
         .wlt-bal .l { color: var(--text-secondary); font-size: 0.82rem; margin-top: 2px; }
         .wlt-admin-note { text-align: center; color: var(--text-secondary); font-size: 0.8rem; padding: 6px 12px 0; }
-        .wlt-summary { margin: 14px 20px 0; padding-top: 12px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: 0.8rem; }
+        .wlt-summary { margin: 14px 12px 0; padding-top: 12px; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: 0.8rem; }
         .wlt-day { padding: 18px 12px 4px; color: var(--text-secondary); font-size: 0.76rem; font-weight: 700; }
         .wlt-row { display: flex; align-items: center; gap: 12px; padding: 12px 12px; border-bottom: 1px solid var(--border-color); }
         .wlt-row .ic { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex: 0 0 auto; }
@@ -310,7 +310,11 @@
         .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; }
         .wlt-more { display: block; margin: 14px auto 26px; background: none; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
         .pf-cover-chips { position: absolute; top: 10px; inset-inline-end: 10px; display: flex; gap: 8px; z-index: 5; direction: ltr; }
-        .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 24px); margin: 16px 12px 0; padding: 15px 16px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+        .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 24px); margin: 10px 12px 0; padding: 13px 14px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
+                .wlt-entry-ic { width: 42px; height: 42px; border-radius: 12px; background: rgba(225,29,72,0.12); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+        .wlt-entry-tx { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: start; }
+        .wlt-entry-tx .t { font-weight: 800; font-size: 0.95rem; line-height: 1.35; }
+        .wlt-entry-tx .s { font-weight: 400; font-size: 0.74rem; color: var(--text-secondary); line-height: 1.5; }
         .wlt-store-entry .r { display: flex; align-items: center; gap: 10px; }
         .wlt-store-entry .r i { color: var(--accent); font-size: 1.1rem; }
         .pf-chip { display: inline-flex; align-items: center; gap: 6px; background: rgba(10,10,12,0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.28); color: #fff; border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 0.78rem; font-weight: 800; cursor: pointer; line-height: 1; }
@@ -1219,11 +1223,10 @@
                 <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المحفظة</span>
             </div>
-            <div class="wlt-sec">رصيدك الحالي</div>
             <div class="wlt-balances" id="walletBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletAdminNote"></div>
-            <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><i class="fa-solid fa-store"></i> المتجر</span><i class="fa-solid fa-chevron-left"></i></button>
-            <button class="wlt-store-entry" onclick="navigateTo('tasks')"><span class="r"><i class="fa-solid fa-gift"></i> المهام والمكافآت</span><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-store"></i></span><span class="wlt-entry-tx"><span class="t">المتجر</span><span class="s">إطارات وألقاب وتأثيرات وشارة التوثيق</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="wlt-store-entry" onclick="navigateTo('tasks')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-gift"></i></span><span class="wlt-entry-tx"><span class="t">المهام والمكافآت</span><span class="s">مكافأة يومية ومهام بالعملات والجواهر</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
             <div id="walletSummary"></div>
             <div class="wlt-sec">سجل الحركات</div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
@@ -2157,6 +2160,8 @@
             if (key === pfDayKey(y)) return 'أمس';
             return new Date(iso).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
         }
+
+        function pfRelTime(iso) { try { return formatRelativeArabicTime(iso); } catch (e) { return ''; } }
 
         async function loadWalletView() {
             const balEl = document.getElementById('walletBalances');
