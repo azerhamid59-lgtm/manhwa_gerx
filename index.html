@@ -1844,7 +1844,7 @@
 
         async function loadCurrentProfile() {
             if (!currentUser || !db) { currentProfile = null; return; }
-            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
+            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -1879,13 +1879,16 @@
         }
 
         let _pfAchLoaded = false, _pfActLoaded = false, _pfEvaluated = false, _pfHistoryRows = null;
+        let _pfHistoryOk = false;
 
         async function pfFetchHistory() {
             if (_pfHistoryRows) return _pfHistoryRows;
             try {
-                const { data } = await db.from('reading_history').select('manhwa_id, chapter_num, status, completed_at, last_read_at').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(1000);
+                const { data, error } = await db.from('reading_history').select('manhwa_id, chapter_num, status, completed_at, last_read_at').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(1000);
+                if (error) throw error;
                 _pfHistoryRows = data || [];
-            } catch (e) { _pfHistoryRows = []; }
+                _pfHistoryOk = true;
+            } catch (e) { return []; }
             return _pfHistoryRows;
         }
 
@@ -1897,9 +1900,10 @@
 
         async function pfEvaluateAchievements() {
             if (_pfEvaluated || !currentUser || !db) return;
-            _pfEvaluated = true;
             try {
-                const { data } = await db.rpc('evaluate_achievements');
+                const { data, error } = await db.rpc('evaluate_achievements');
+                if (error) throw error;
+                _pfEvaluated = true;
                 if (Array.isArray(data) && data.length === 1) {
                     const { data: cat } = await db.from('achievements').select('key, title_ar').eq('key', data[0]);
                     showToast('إنجاز جديد: ' + ((cat && cat[0] && cat[0].title_ar) || data[0]), 'success', 4500);
@@ -1970,7 +1974,7 @@
                         </div>`;
                     }).join('')}`).join('') : '<div class="pf-private-note">لا إنجازات معرّفة بعد.</div>';
             } catch (e) {
-                root.innerHTML = '<div class="pf-private-note">تعذر تحميل الإنجازات.</div>';
+                root.innerHTML = '<div class="pf-private-note">تعذر تحميل الإنجازات.<br><button class="wlt-more" style="margin-top:12px;" onclick="loadAchievementsPanel()">إعادة المحاولة</button></div>';
                 _pfAchLoaded = false;
             }
         }
@@ -2012,6 +2016,7 @@
         }
 
         let _pfXpLoaded = false;
+        let _pfXpInFlight = null;
 
         function pfXpBandHtml(x) {
             if (x.is_admin) {
@@ -2039,16 +2044,22 @@
                 if (chip0) chip0.textContent = _pfXpCache.is_admin ? '∞' : String(_pfXpCache.level).padStart(2, '0');
                 return;
             }
-            if (_pfXpLoaded || !currentUser || !db) return;
-            _pfXpLoaded = true;
-            const band = document.getElementById('pfXpBand');
-            try {
-                const { data } = await db.rpc('evaluate_xp');
-                if (!data || !data.level) { if (band) band.style.display = 'none'; return; }
-                if (band) band.innerHTML = pfXpBandHtml(data);
-                const chipLv = document.getElementById('pfChipLevel'); if (chipLv) chipLv.textContent = data.is_admin ? '∞' : String(data.level).padStart(2, '0');
-                if (data.leveled_up && !data.is_admin) showToast('مستوى جديد: وصلت إلى المستوى ' + data.level + ' · ' + data.rank_ar, 'success', 5000);
-            } catch (e) { if (band) band.style.display = 'none'; }
+            if (_pfXpInFlight || !currentUser || !db) return;
+            _pfXpInFlight = (async () => {
+                try {
+                    const { data, error } = await db.rpc('evaluate_xp');
+                    if (error || !data || !data.level) throw new Error('xp');
+                    _pfXpCache = data;
+                    const band = document.getElementById('pfXpBand');
+                    if (band) band.innerHTML = pfXpBandHtml(data);
+                    const chipLv = document.getElementById('pfChipLevel'); if (chipLv) chipLv.textContent = data.is_admin ? '∞' : String(data.level).padStart(2, '0');
+                    if (data.leveled_up && !data.is_admin) showToast('مستوى جديد: وصلت إلى المستوى ' + data.level + ' · ' + data.rank_ar, 'success', 5000);
+                } catch (e) {
+                    const band = document.getElementById('pfXpBand');
+                    if (band) band.innerHTML = '<button onclick="pfEvaluateXp()" style="background:none; border:1px solid var(--border-color); color:var(--text-secondary); border-radius:999px; padding:8px 18px; font-family:inherit; font-size:0.82rem; cursor:pointer;">تعذر تحميل المستوى — اضغط لإعادة المحاولة</button>';
+                } finally { _pfXpInFlight = null; }
+            })();
+            return _pfXpInFlight;
         }
 
         async function pfLoadPublicXp(userId) {
@@ -2074,7 +2085,6 @@
         async function loadActivityPanel() {
             if (!currentUser) return;
             if (_pfActLoaded && document.getElementById('pfCalRoot') && document.getElementById('pfCalRoot').innerHTML.trim() !== '') return;
-            _pfActLoaded = true;
             const calRoot = document.getElementById('pfCalRoot');
             const listRoot = document.getElementById('pfActRoot');
             try {
@@ -2118,6 +2128,7 @@
                 events.sort((x, y) => new Date(y.t) - new Date(x.t));
                 const top = events.slice(0, 30);
                 if (listRoot) listRoot.innerHTML = '<div class="pf-sec-title">آخر النشاطات</div>' + (top.length ? top.map(e => `<div class="pf-act-item"><div class="pf-act-ic"><i class="fa-solid ${e.icon}"></i></div><div class="pf-act-body"><div class="pf-act-text">${pfEsc(e.text)}</div><div class="pf-act-time">${formatRelativeArabicTime(e.t)}</div></div></div>`).join('') : '<div class="pf-private-note">لا نشاط بعد — ابدأ القراءة وسيظهر سجلك هنا.</div>');
+                _pfActLoaded = true;
             } catch (e) {
                 if (listRoot) listRoot.innerHTML = '<div class="pf-private-note">تعذر تحميل النشاط.</div>';
                 _pfActLoaded = false;
@@ -2301,7 +2312,7 @@
                 }
                 if (moreEl) moreEl.innerHTML = _walletDone ? '' : '<button class="wlt-more" onclick="walletLoadLedger(false)">عرض المزيد</button>';
             } catch (e) {
-                if (reset) ledEl.innerHTML = '<div class="wlt-empty">تعذر تحميل السجل.</div>';
+                if (reset) ledEl.innerHTML = '<div class="wlt-empty">تعذر تحميل السجل.<br><button class="wlt-more" style="margin-top:14px;" onclick="walletLoadLedger(true)">إعادة المحاولة</button></div>';
             }
         }
 
@@ -2329,12 +2340,12 @@
             const el = document.getElementById('pfChipCoins');
             if (_pfWalletCache) { if (el) el.textContent = _pfWalletCache.is_admin ? '∞' : (_pfWalletCache.coins || 0).toLocaleString('en-US'); return; }
             if (_pfWalletChipsLoaded || !currentUser || !db) return;
-            _pfWalletChipsLoaded = true;
             if (!el) return;
             try {
-                const { data } = await db.rpc('get_my_wallet');
-                if (data) { _pfWalletCache = data; el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US'); }
-            } catch (e) { /* placeholder stays */ }
+                const { data, error } = await db.rpc('get_my_wallet');
+                if (error) throw error;
+                if (data) { _pfWalletCache = data; _pfWalletChipsLoaded = true; el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US'); }
+            } catch (e) { /* placeholder stays — retried on the next profile render */ }
         }
 
         function pfChipLevelTap() {
@@ -2358,10 +2369,11 @@
             if (_pfShowcaseCache.has(userId)) return _pfShowcaseCache.get(userId);
             let out = null;
             try {
-                const { data } = await db.rpc('get_user_showcase', { p_user_id: userId });
+                const { data, error } = await db.rpc('get_user_showcase', { p_user_id: userId });
+                if (error) throw error;
                 if (data) out = data;
-            } catch (e) { /* no cosmetics */ }
-            _pfShowcaseCache.set(userId, out);
+                _pfShowcaseCache.set(userId, out);
+            } catch (e) { /* no cosmetics — and nothing cached, so a later call retries */ }
             return out;
         }
 
@@ -2438,7 +2450,7 @@
                 if (error) throw error;
                 _pfTasksState = data;
                 pfRenderTasks();
-            } catch (e) { root.innerHTML = '<div class="wlt-empty">تعذر تحميل المهام. حاول مجدداً.</div>'; }
+            } catch (e) { root.innerHTML = '<div class="wlt-empty">تعذر تحميل المهام.<br><button class="wlt-more" style="margin-top:14px;" onclick="loadTasksPage()">إعادة المحاولة</button></div>'; }
         }
 
         function pfTaskIcon(key) {
@@ -2545,7 +2557,7 @@
                 _storeLoaded = true;
                 renderStore();
             } catch (e) {
-                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتجر. حاول مجدداً.</div>';
+                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتجر.<br><button class="wlt-more" style="margin-top:14px;" onclick="loadStorePage()">إعادة المحاولة</button></div>';
             }
         }
 
@@ -2681,10 +2693,11 @@
                     pfShowcase(userId)
                 ]);
                 const data = profRes && profRes.data;
+                if (profRes && profRes.error) throw new Error('profile');
                 if (data) out = { name: data.display_name || data.username || null, avatar: data.avatar_url || null, show };
                 else if (show) out = { name: null, avatar: null, show };
-            } catch (e) { /* fall back to the comment snapshot */ }
-            _pfIdentityCache.set(userId, out);
+                _pfIdentityCache.set(userId, out);
+            } catch (e) { /* fall back to the comment snapshot — uncached, retried later */ }
             return out;
         }
 
@@ -2698,17 +2711,20 @@
                     db.from('ratings').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
                     db.from('comments').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('is_deleted', false)
                 ]);
-                set('pfStatFav', fav.count); set('pfStatDone', done.count); set('pfStatRated', rated.count); set('pfStatComments', commented.count);
-                _pfStatsCache = { fav: fav.count || 0, done: done.count || 0, rated: rated.count || 0, commented: commented.count || 0, works: null, days: null };
+                const prev = _pfStatsCache || {};
+                const pick = (res, key) => (res && !res.error && typeof res.count === 'number') ? res.count : (prev[key] != null ? prev[key] : null);
+                const favN = pick(fav, 'fav'), doneN = pick(done, 'done'), ratedN = pick(rated, 'rated'), comN = pick(commented, 'commented');
+                set('pfStatFav', favN); set('pfStatDone', doneN); set('pfStatRated', ratedN); set('pfStatComments', comN);
+                _pfStatsCache = { fav: favN, done: doneN, rated: ratedN, commented: comN, works: prev.works != null ? prev.works : null, days: prev.days != null ? prev.days : null };
                 const hist = await pfFetchHistory();
-                const wEl = document.getElementById('pfInfoWorksRead');
-                const worksN = new Set(hist.map(r => r.manhwa_id)).size;
-                if (wEl) wEl.textContent = worksN.toLocaleString('en-US');
-                if (_pfStatsCache) _pfStatsCache.works = worksN;
-                const dEl = document.getElementById('pfInfoActiveDays');
-                const daysN = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean)).size;
-                if (dEl) dEl.textContent = daysN.toLocaleString('en-US');
-                if (_pfStatsCache) _pfStatsCache.days = daysN;
+                if (_pfHistoryOk) {
+                    const worksN = new Set(hist.map(r => r.manhwa_id)).size;
+                    set('pfInfoWorksRead', worksN);
+                    _pfStatsCache.works = worksN;
+                    const daysN = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean)).size;
+                    set('pfInfoActiveDays', daysN);
+                    _pfStatsCache.days = daysN;
+                }
             } catch (e) { /* stats stay as placeholders if a count fails */ }
         }
 
@@ -2740,10 +2756,10 @@
                     <button class="pf-act-btn" onclick="openProfilePreview()"><i class="fa-solid fa-eye"></i> معاينة كزائر</button>
                 </div>
                 <div class="pf-statsband">
-                    <div class="pf-stat"><b id="pfStatFav">${_pfStatsCache ? _pfStatsCache.fav.toLocaleString('en-US') : '–'}</b><span>مفضلة</span></div>
-                    <div class="pf-stat"><b id="pfStatDone">${_pfStatsCache ? _pfStatsCache.done.toLocaleString('en-US') : '–'}</b><span>منجزة</span></div>
-                    <div class="pf-stat"><b id="pfStatRated">${_pfStatsCache ? _pfStatsCache.rated.toLocaleString('en-US') : '–'}</b><span>تقييمات</span></div>
-                    <div class="pf-stat"><b id="pfStatComments">${_pfStatsCache ? _pfStatsCache.commented.toLocaleString('en-US') : '–'}</b><span>تعليقات</span></div>
+                    <div class="pf-stat"><b id="pfStatFav">${_pfStatsCache && _pfStatsCache.fav != null ? _pfStatsCache.fav.toLocaleString('en-US') : '–'}</b><span>مفضلة</span></div>
+                    <div class="pf-stat"><b id="pfStatDone">${_pfStatsCache && _pfStatsCache.done != null ? _pfStatsCache.done.toLocaleString('en-US') : '–'}</b><span>منجزة</span></div>
+                    <div class="pf-stat"><b id="pfStatRated">${_pfStatsCache && _pfStatsCache.rated != null ? _pfStatsCache.rated.toLocaleString('en-US') : '–'}</b><span>تقييمات</span></div>
+                    <div class="pf-stat"><b id="pfStatComments">${_pfStatsCache && _pfStatsCache.commented != null ? _pfStatsCache.commented.toLocaleString('en-US') : '–'}</b><span>تعليقات</span></div>
                 </div>
                 <div class="pf-highlights">
                     <button class="pf-hl" onclick="navigateTo('fav')"><span class="ring"><i class="fa-solid fa-bookmark"></i></span><span>مكتبتي</span></button>
