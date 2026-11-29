@@ -348,6 +348,13 @@
         .pf-act-btn.primary { background: var(--accent); border-color: var(--accent); }
         .pf-act-btn:active { opacity: 0.8; }
         .pf-statsband { display: flex; margin-top: 20px; padding: 14px 12px; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .pf-public .pf-items-sec { padding: 24px 20px 8px; font-size: 1rem; display: flex; align-items: center; gap: 9px; }
+        .pf-public .pf-items-sec::before { content: ''; width: 4px; height: 17px; border-radius: 2px; background: var(--accent); flex-shrink: 0; }
+        .pf-public .pf-statsband { margin-top: 4px; }
+        .pf-public .pf-fav-item { max-width: 92px; }
+        .pf-public .pf-fav-item .cv { width: 92px; height: 128px; }
+        .pf-public .pf-fav-row { padding-top: 4px; padding-bottom: 10px; }
+        .pf-public .pf-recent-row:last-child { border-bottom: none; }
         .pf-stat { flex: 1; text-align: center; }
         .pf-stat b { display: block; font-size: 1.16rem; font-weight: 800; color: #fff; line-height: 1.3; }
         .pf-stat span { font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
@@ -2853,10 +2860,11 @@
         function pfPublicHtml(pub) {
             if (!pub) return '<div class="pf-private-note"><i class="fa-solid fa-user-slash" style="font-size:1.6rem; display:block; margin-bottom:8px;"></i>المستخدم غير موجود.</div>';
             const join = pfJoinLabel(pub.created_at);
-            return `<div class="pf-wrap">${pfHeaderHtml(pub, { isOwner: false })}
+            return `<div class="pf-wrap pf-public">${pfHeaderHtml(pub, { isOwner: false })}
                 ${pub.is_private
                     ? '<div class="pf-private-note"><i class="fa-solid fa-lock" style="font-size:1.4rem; display:block; margin-bottom:6px;"></i>هذا الحساب خاص — تفاصيل النشاط والمكتبة مخفية.</div>'
-                    : `<div class="pf-pad" style="margin-top:16px;">
+                    : `<div class="pf-items-sec">نظرة عامة</div>
+                      <div class="pf-pad">
                         <div class="pf-info-row"><span class="k"><i class="fa-solid fa-shield-halved"></i> نوع الحساب</span><span class="v">${pub.role === 'admin' ? 'إدارة' : 'عضو'}</span></div>
                         ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
                         <div class="pf-info-row" id="pfPubXpRow"><span class="k"><i class="fa-solid fa-arrow-trend-up"></i> المستوى</span><span class="v" id="pfPubXp">…</span></div>
@@ -2874,7 +2882,7 @@
                 let html = '';
                 if (data.stats) {
                     const s = data.stats;
-                    html += `<div class="pf-statsband" style="margin-top:18px;">
+                    html += '<div class="pf-items-sec">الإحصائيات</div>' + `<div class="pf-statsband">
                         <div class="pf-stat"><b>${(s.works_read || 0).toLocaleString('en-US')}</b><span>أعمال مقروءة</span></div>
                         <div class="pf-stat"><b>${(s.chapters_completed || 0).toLocaleString('en-US')}</b><span>فصول منجزة</span></div>
                         <div class="pf-stat"><b>${(s.ratings || 0).toLocaleString('en-US')}</b><span>تقييمات</span></div>
@@ -2884,7 +2892,7 @@
                 } else {
                     const row = document.getElementById('pfPubXpRow');
                     if (row) row.style.display = 'none';
-                    html += '<div class="pf-hidden-note"><i class="fa-solid fa-lock"></i> أخفى المستخدم إحصائياته</div>';
+                    html += '<div class="pf-items-sec">الإحصائيات</div><div class="pf-hidden-note"><i class="fa-solid fa-lock"></i> أخفى المستخدم إحصائياته</div>';
                 }
                 html += '<div class="pf-items-sec">المفضلة</div>';
                 if (data.favorites === null) {
