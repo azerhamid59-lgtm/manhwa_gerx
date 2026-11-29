@@ -139,15 +139,28 @@
         .nav-item.active { color: var(--accent); }
 
         .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 5000; display: none; }
-        .side-drawer { position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: var(--bg-card); border-left: 1px solid var(--border); z-index: 5001; transition: right 0.25s ease; display: flex; flex-direction: column; }
-        .side-drawer.open { right: 0; }
-        .drawer-header { padding: 20px 16px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
-        .drawer-avatar-wrap { position: relative; }
-        .drawer-avatar { width: 50px; height: 50px; border-radius: 50%; background: #2c2545; color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; border: 2px solid var(--accent); }
-        .drawer-body { flex: 1; overflow-y: auto; padding: 8px 0; }
-        .drawer-item { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; color: var(--text-primary); font-size: 0.85rem; cursor: pointer; text-decoration: none; }
+        .side-drawer { position: fixed; top: 0; right: -320px; width: 300px; max-width: 86vw; height: 100%; background: var(--bg-main); border-left: 1px solid var(--border); z-index: 5001; transition: right 0.28s ease; display: flex; flex-direction: column; }
+        .side-drawer.open { right: 0; box-shadow: -18px 0 44px rgba(0,0,0,0.5); }
+        .drawer-header { padding: 22px 18px 18px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 13px; }
+        .drawer-avatar-wrap { position: relative; flex: 0 0 auto; }
+        .drawer-avatar { width: 54px; height: 54px; border-radius: 50%; background: var(--surface-2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; border: 2px solid var(--acc-35); overflow: hidden; }
+        .drawer-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .dr-head-tx { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        #drawerUsername { font-size: 1rem; font-weight: 800; line-height: 1.35; white-space: nowrap; }
+        #drawerProfileLink { font-size: 0.72rem; color: var(--accent); cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+        .drawer-body { flex: 1; overflow-y: auto; padding: 10px 10px 6px; scrollbar-width: none; }
+        .drawer-body::-webkit-scrollbar { display: none; }
+        .drawer-section-title { padding: 16px 8px 6px; font-size: 0.68rem; color: var(--text-secondary); font-weight: 800; }
+        .drawer-section-title:first-child { padding-top: 4px; }
+        .drawer-item { padding: 7px 8px; display: flex; align-items: center; gap: 12px; color: var(--text-primary); font-size: 0.9rem; font-weight: 600; cursor: pointer; border-radius: 12px; }
+        .drawer-item:active { background: var(--surface-2); }
+        .dr-ic { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 11px; background: var(--acc-12); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.98rem; }
+        .dr-lb { flex: 1; min-width: 0; }
+        .drawer-foot { border-top: 1px solid var(--border); padding: 10px; background: var(--bg-header); }
+        .dr-auth-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 7px 8px; background: none; border: none; border-radius: 12px; color: var(--accent); font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; text-align: start; }
+        .dr-version { text-align: center; padding: 8px 0 2px; color: var(--text-secondary); font-size: 0.68rem; }
         .drawer-item-left { display: flex; align-items: center; gap: 12px; }
-        .drawer-section-title { padding: 12px 16px 4px 16px; font-size: 0.7rem; color: var(--text-secondary); font-weight: 700; }
+        .drawer-item > .fa-chevron-left { margin-inline-start: auto; }
 
         /* ===== Auth (redesign v3: clean full-page, reference pattern, own identity) ===== */
         .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 6000; display: none; flex-direction: column; overflow-y: auto; background: radial-gradient(620px 340px at 50% -60px, rgba(227,38,54,0.13), rgba(227,38,54,0) 70%), #060607; color-scheme: dark; }
@@ -1008,30 +1021,37 @@
 
     <div class="drawer-overlay" id="drawerOverlay"></div>
     <div class="side-drawer" id="sideDrawer">
-        <div class="drawer-header"><div class="drawer-avatar-wrap"><div class="drawer-avatar" id="drawerAvatar"><i class="fa-solid fa-user"></i></div></div><div><h4 id="drawerUsername" style="font-size:0.95rem; font-weight:700;">زائر</h4><span id="drawerProfileLink" style="font-size:0.7rem; color:var(--text-secondary); cursor:pointer;">الملف الشخصي</span></div></div>
+        <div class="drawer-header"><div class="drawer-avatar-wrap"><div class="drawer-avatar" id="drawerAvatar"><i class="fa-solid fa-user"></i></div></div><div class="dr-head-tx"><h4 id="drawerUsername">زائر</h4><span id="drawerProfileLink">الملف الشخصي <i class="fa-solid fa-chevron-left" style="font-size:0.55rem;"></i></span></div></div>
         <div class="drawer-body">
             <div class="drawer-section-title">القائمة الرئيسية</div>
-            <div class="drawer-item" data-nav="home"><div class="drawer-item-left"><i class="fa-solid fa-house"></i> الرئيسية</div></div>
-            <div class="drawer-item" id="drawerSearchBtn"><div class="drawer-item-left"><i class="fa-solid fa-magnifying-glass"></i> بحث</div></div>
-            <div class="drawer-item" data-nav="recommendations"><div class="drawer-item-left"><i class="fa-solid fa-wand-magic-sparkles"></i> التوصيات</div></div>
-            
+            <div class="drawer-item" data-nav="home"><span class="dr-ic"><i class="fa-solid fa-house"></i></span><span class="dr-lb">الرئيسية</span></div>
+            <div class="drawer-item" id="drawerSearchBtn"><span class="dr-ic"><i class="fa-solid fa-magnifying-glass"></i></span><span class="dr-lb">بحث</span></div>
+            <div class="drawer-item" data-nav="recommendations"><span class="dr-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="dr-lb">التوصيات</span></div>
+
             <div class="drawer-section-title">مكتبتي وسجلي</div>
-            <div class="drawer-item" data-nav="reading_history"><div class="drawer-item-left"><i class="fa-solid fa-clock-rotate-left"></i> سجل المشاهدة</div></div>
-            <div class="drawer-item" data-nav="fav"><div class="drawer-item-left"><i class="fa-solid fa-bookmark"></i> المفضلة ومكتبتي</div></div>
-            <div class="drawer-item" data-nav="my_requests"><div class="drawer-item-left"><i class="fa-solid fa-clipboard-list"></i> طلباتي</div></div>
-            <div class="drawer-item" data-nav="downloads"><div class="drawer-item-left"><i class="fa-solid fa-download"></i> التنزيلات</div></div>
-            
+            <div class="drawer-item" data-nav="reading_history"><span class="dr-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="dr-lb">سجل المشاهدة</span></div>
+            <div class="drawer-item" data-nav="fav"><span class="dr-ic"><i class="fa-solid fa-bookmark"></i></span><span class="dr-lb">المفضلة ومكتبتي</span></div>
+            <div class="drawer-item" data-nav="my_requests"><span class="dr-ic"><i class="fa-solid fa-clipboard-list"></i></span><span class="dr-lb">طلباتي</span></div>
+            <div class="drawer-item" data-nav="downloads"><span class="dr-ic"><i class="fa-solid fa-download"></i></span><span class="dr-lb">التنزيلات</span></div>
+
+            <div class="drawer-section-title">حسابي</div>
+            <div class="drawer-item" onclick="pfDrawerGo('wallet')"><span class="dr-ic"><i class="fa-solid fa-wallet"></i></span><span class="dr-lb">المحفظة</span></div>
+            <div class="drawer-item" onclick="pfDrawerGo('store')"><span class="dr-ic"><i class="fa-solid fa-store"></i></span><span class="dr-lb">المتجر</span></div>
+            <div class="drawer-item" onclick="pfDrawerGo('achievements')"><span class="dr-ic"><i class="fa-solid fa-trophy"></i></span><span class="dr-lb">الإنجازات</span></div>
+
             <div class="drawer-section-title">الإعدادات والتنبيهات</div>
-            <div class="drawer-item" data-nav="notifications"><div class="drawer-item-left"><i class="fa-solid fa-bell"></i> الإشعارات</div></div>
-            <div class="drawer-item" data-nav="settings"><div class="drawer-item-left"><i class="fa-solid fa-gear"></i> الإعدادات</div></div>
-            
+            <div class="drawer-item" data-nav="notifications"><span class="dr-ic"><i class="fa-solid fa-bell"></i></span><span class="dr-lb">الإشعارات</span></div>
+            <div class="drawer-item" data-nav="settings"><span class="dr-ic"><i class="fa-solid fa-gear"></i></span><span class="dr-lb">الإعدادات</span></div>
+
             <div class="drawer-section-title">معلومات قانونية</div>
-            <div class="drawer-item" data-nav="privacy"><div class="drawer-item-left"><i class="fa-solid fa-shield"></i> سياسة الخصوصية</div></div>
-            <div class="drawer-item" data-nav="terms"><div class="drawer-item-left"><i class="fa-solid fa-file-contract"></i> شروط الاستخدام</div></div>
-            <div class="drawer-item" data-nav="faq"><div class="drawer-item-left"><i class="fa-solid fa-circle-question"></i> الأسئلة الشائعة</div></div>
-            <div class="drawer-item" data-nav="about"><div class="drawer-item-left"><i class="fa-solid fa-circle-info"></i> حول التطبيق</div></div>
-            <div class="drawer-item" id="logoutDrawerBtn" style="color:var(--accent); border-top:1px solid var(--border); margin-top:8px;"><div class="drawer-item-left"><i class="fa-solid fa-right-from-bracket" style="color:var(--accent);"></i> تسجيل الخروج</div></div>
-            <div style="text-align:center; padding:12px; color:var(--text-secondary); font-size:0.7rem;">الإصدار <span id="drawerVersionText">1.0.0</span></div>
+            <div class="drawer-item" data-nav="privacy"><span class="dr-ic"><i class="fa-solid fa-shield"></i></span><span class="dr-lb">سياسة الخصوصية</span></div>
+            <div class="drawer-item" data-nav="terms"><span class="dr-ic"><i class="fa-solid fa-file-contract"></i></span><span class="dr-lb">شروط الاستخدام</span></div>
+            <div class="drawer-item" data-nav="faq"><span class="dr-ic"><i class="fa-solid fa-circle-question"></i></span><span class="dr-lb">الأسئلة الشائعة</span></div>
+            <div class="drawer-item" data-nav="about"><span class="dr-ic"><i class="fa-solid fa-circle-info"></i></span><span class="dr-lb">حول التطبيق</span></div>
+        </div>
+        <div class="drawer-foot">
+            <button class="dr-auth-btn" id="logoutDrawerBtn"><span class="dr-ic"><i class="fa-solid fa-right-from-bracket"></i></span><span class="dr-lb">تسجيل الخروج</span></button>
+            <div class="dr-version">الإصدار <span id="drawerVersionText">1.0.0</span></div>
         </div>
     </div>
 
@@ -3240,6 +3260,7 @@
         }
 
         function updateProfileUI() {
+            pfDrawerAuthBtn();
             const drawerName = document.getElementById('drawerUsername');
             const profileName = document.getElementById('profileUsernameText');
             const profileEmail = document.getElementById('profileEmailText');
@@ -3248,14 +3269,14 @@
             const loginTrigger = document.getElementById('profileLoginTriggerBtn');
             const username = currentUser ? (currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : null)) : null;
             if (isUserLoggedIn() && username) {
-                if (drawerName) drawerName.innerText = username;
+                if (drawerName) { drawerName.textContent = currentProfile ? pfDisplayName(currentProfile) : username; delete drawerName.dataset.scUser; }
                 if (profileName) profileName.innerText = username;
                 if (profileEmail) profileEmail.innerText = currentUser ? currentUser.email : '';
                 if (logoutBtn) logoutBtn.style.display = 'block';
                 if (deleteBtn) deleteBtn.style.display = 'block';
                 if (loginTrigger) loginTrigger.style.display = 'none';
             } else {
-                if (drawerName) drawerName.innerText = 'زائر';
+                if (drawerName) { drawerName.innerText = 'زائر'; delete drawerName.dataset.scUser; }
                 if (profileName) profileName.innerText = 'زائر';
                 if (profileEmail) profileEmail.innerText = 'غير مسجل الدخول';
                 if (logoutBtn) logoutBtn.style.display = 'none';
@@ -3697,7 +3718,20 @@
             const overlay = document.getElementById('drawerOverlay');
             if (!drawer || !overlay) return;
             if (forceClose) { drawer.classList.remove('open'); overlay.style.display = 'none'; }
-            else { const isOpen = drawer.classList.toggle('open'); overlay.style.display = isOpen ? 'block' : 'none'; if (isOpen) pfApplyDrawerShowcase(); }
+            else { const isOpen = drawer.classList.toggle('open'); overlay.style.display = isOpen ? 'block' : 'none'; if (isOpen) { pfApplyDrawerShowcase(); pfDrawerAuthBtn(); } }
+        }
+
+        function pfDrawerAuthBtn() {
+            const btn = document.getElementById('logoutDrawerBtn');
+            if (!btn) return;
+            const logged = isUserLoggedIn();
+            btn.innerHTML = `<span class="dr-ic"><i class="fa-solid fa-${logged ? 'right-from-bracket' : 'right-to-bracket'}"></i></span><span class="dr-lb">${logged ? 'تسجيل الخروج' : 'تسجيل الدخول'}</span>`;
+        }
+
+        function pfDrawerGo(view) {
+            toggleDrawer(true);
+            if (!isUserLoggedIn()) { renderAuthModalState('main'); return; }
+            navigateTo(view);
         }
 
         function openAdvancedSearch() { document.getElementById('advancedSearchModal').style.display = 'flex'; }
