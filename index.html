@@ -146,6 +146,9 @@
         #lbRoot { padding: 12px 12px 4px; display: flex; flex-direction: column; gap: 9px; }
         #lbRoot:has(.wlt-empty) { min-height: 54vh; justify-content: center; }
         .lb-row { display: flex; align-items: center; gap: 11px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; cursor: pointer; width: 100%; text-align: right; font-family: inherit; color: var(--text-primary); }
+        .lb-row.top1 { border-color: rgba(245,197,24,0.55); }
+        .lb-row.top2 { border-color: rgba(207,212,220,0.45); }
+        .lb-row.top3 { border-color: rgba(229,154,95,0.5); }
         .lb-rank { font-weight: 800; font-size: 0.95rem; color: var(--text-secondary); min-width: 30px; text-align: center; direction: ltr; }
         .lb-rank.r1 { color: #f5c518; }
         .lb-rank.r2 { color: #cfd4dc; }
@@ -3772,10 +3775,12 @@
         }
 
         /* ===== Reading-time tracker =====
-           Counts a 5s tick only while the reader is open, the page
-           is visible and there was interaction in the last 90s.
-           Flushes to log_reading_time at ~25s (server clamps). */
-        let _rtTimer = null, _rtPending = 0, _rtLastAct = 0, _rtFlushing = false;
+           Measures real elapsed time between 5s ticks (capped at
+           10s per tick against timer throttling) only while the
+           reader is open, the page is visible and there was
+           interaction in the last 90s. Flushes to
+           log_reading_time at ~25s (server clamps). */
+        let _rtTimer = null, _rtPending = 0, _rtLastAct = 0, _rtFlushing = false, _rtLastTick = 0;
         function rtIsReading() {
             const rv = document.getElementById('readerView');
             return !!(rv && rv.classList.contains('active') && !document.hidden && currentUser);
@@ -3792,18 +3797,23 @@
             _rtFlushing = false;
         }
         function rtTick() {
-            if (rtIsReading() && (Date.now() - _rtLastAct) < 90000) {
-                _rtPending += 5;
-                if (_rtPending >= 25) rtFlush();
+            const now = Date.now();
+            if (_rtLastTick && rtIsReading() && (now - _rtLastAct) < 90000) {
+                const elapsed = Math.min(Math.round((now - _rtLastTick) / 1000), 10);
+                if (elapsed > 0) {
+                    _rtPending += elapsed;
+                    if (_rtPending >= 25) rtFlush();
+                }
             }
+            _rtLastTick = now;
         }
         function initReadingTracker() {
             if (_rtTimer) return;
-            _rtLastAct = Date.now();
+            _rtLastAct = Date.now(); _rtLastTick = Date.now();
             ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'].forEach(ev =>
                 window.addEventListener(ev, rtMarkActivity, { passive: true, capture: true }));
             _rtTimer = setInterval(rtTick, 5000);
-            document.addEventListener('visibilitychange', () => { if (document.hidden) rtFlush(); });
+            document.addEventListener('visibilitychange', () => { if (document.hidden) rtFlush(); else _rtLastTick = Date.now(); });
             window.addEventListener('pagehide', rtFlush);
             const rv = document.getElementById('readerView');
             if (rv && window.MutationObserver) {
@@ -3849,7 +3859,7 @@
             const initial = pfEsc(String(name).trim().charAt(0) || '؟');
             const av = r.avatar_url ? `<img src="${pfEsc(r.avatar_url)}" alt="">` : initial;
             const lvl = r.role === 'admin' ? '∞ · إدارة' : ('المستوى ' + (r.level || 1));
-            return `<button class="lb-row" onclick="openUserProfile('${r.user_id}')">
+            return `<button class="lb-row${rank <= 3 ? ' top' + rank : ''}" onclick="openUserProfile('${r.user_id}')">
                 <span class="lb-rank ${rank <= 3 ? 'r' + rank : ''}">#${rank}</span>
                 <span class="lb-av" data-u="${r.user_id}"><span class="lb-av-in">${av}</span></span>
                 <span class="lb-mid"><span class="lb-name" data-u="${r.user_id}">${pfEsc(name)}<span class="lb-badges" data-u="${r.user_id}"></span></span><span class="lb-lvl">${lvl}</span></span>
