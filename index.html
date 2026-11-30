@@ -636,22 +636,35 @@
         .comments-title-subtitle { display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
         .comment-sort-dropdown-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; }
         
-        #independentCommentsList { padding: 16px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #independentCommentsList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
 
-        .comment-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; gap: 12px; position: relative; }
-        .comment-item.is-reply { margin-right: 28px; background: rgba(21,21,26,0.7); border-right: 3px solid var(--accent); }
-        .comment-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: #2c2545; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 0.95rem; border: 1px solid var(--border); }
+        .comment-item { background: transparent; border: none; padding: 0 16px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
+        .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; }
+        .comment-more-row { margin: -8px 16px 14px; padding-inline-start: 96px; }
+        .comment-more-btn { background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; }
+        .comment-more-btn::before { content: ''; width: 26px; height: 1px; background: var(--border); }
+        .comments-my-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #2c2545; }
+        .comment-item.is-reply { margin-inline-start: 46px; }
+        .comment-item.is-reply .comment-avatar { width: 28px; height: 28px; font-size: 0.75rem; }
+        .comment-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #2c2545; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 0.95rem; border: 1px solid var(--border); }
         .comment-avatar.pf-frame-on { padding: 2px; border: none; box-sizing: border-box; }
         .comment-avatar.pf-frame-on img { border-radius: 50%; }
         .comment-title-line { font-size: 0.68rem; color: var(--text-secondary); font-weight: 700; margin-top: 1px; }
         .comment-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .comment-body { flex: 1; min-width: 0; }
-        .comment-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+        .comment-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+        .comment-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; gap: 8px; }
+        .comment-head-main { flex: 1; min-width: 0; }
+        .comment-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .comment-you { font-size: 0.62rem; background: var(--acc-12); color: var(--accent); padding: 1px 7px; border-radius: 8px; font-weight: 800; }
+        .pf-admin-ic { color: #4ade80; font-size: 0.85rem; margin-inline-start: 2px; }
+        .comments-empty { text-align: center; padding: 64px 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.9; }
+        .comments-empty i { font-size: 2.4rem; opacity: 0.45; display: block; margin-bottom: 10px; }
         .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; }
         .comment-time { font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; }
-        .comment-text { font-size: 0.85rem; color: #e0e0e8; line-height: 1.55; margin-bottom: 8px; word-break: break-word; }
+        .comment-text { font-size: 0.9rem; color: #e8e8ef; line-height: 1.55; margin-bottom: 0; word-break: break-word; }
         .comment-text .mention { color: var(--accent); font-weight: 700; background: var(--acc-12); padding: 1px 6px; border-radius: 6px; }
-        .comment-footer-actions { display: flex; gap: 16px; align-items: center; margin-top: 4px; }
+        .comment-footer-actions { display: flex; gap: 18px; align-items: center; margin-top: 5px; padding-inline-start: 12px; }
+        .comment-name-line .comment-options-trigger { margin-inline-start: auto; }
         .comment-action-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; padding: 3px 0; }
         .comment-action-btn.active { color: var(--accent); }
         .comment-action-btn.danger:hover { color: #e74c3c; }
@@ -1568,6 +1581,7 @@
                 <div class="replying-indicator-row" id="replyingIndicatorRow"><span id="replyingToText">الرد على المستخدم...</span><button class="header-action-icon" id="cancelReplyBtn" style="font-size:0.75rem; color:var(--accent);"><i class="fa-solid fa-xmark"></i> إلغاء</button></div>
                 
                 <div class="comments-inputs-row">
+                    <img id="indepMyAvatar" class="comments-my-avatar" alt="" style="display:none;">
                     <button class="comments-action-icon-btn" id="emojiPickerToggleBtn" title="الإيموجي"><i class="fa-regular fa-face-smile"></i></button>
                     <button class="comments-action-icon-btn" id="spoilerToggleBtn" title="حرق أحداث (Spoiler)" style="font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; gap: 3px;">HK <i class="fa-solid fa-eye-slash" style="font-size: 0.85rem;"></i></button>
                     <textarea id="indepCommentInput" class="comments-input-field" placeholder="اكتب تعليقك هنا..." rows="1"></textarea>
@@ -5297,6 +5311,8 @@
 
         async function fetchIndependentComments(manhwaId, chNum = null) {
             const container = document.getElementById('independentCommentsList'); if (!container) return;
+            const ma = document.getElementById('indepMyAvatar');
+            if (ma) { const msrc = (typeof currentProfile !== 'undefined' && currentProfile && currentProfile.avatar_url) || ''; if (msrc) { ma.src = msrc; ma.style.display = ''; } else { ma.style.display = 'none'; } }
             if (!db) { container.innerHTML = '<p class="empty-state-text">لا توجد تعليقات.</p>'; return; }
             try {
                 // [FIX] Paged comment loading with explicit columns (was: one unbounded select('*')).
@@ -5308,7 +5324,7 @@
                 });
                 if (currentOpenManhwaId !== manhwaId || currentCommentTargetChapterNum !== chNum) return;
                 if (!data || data.length === 0) {
-                    container.innerHTML = '<p class="empty-state-text">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
+                    container.innerHTML = '<div class="comments-empty"><i class="fa-regular fa-comments"></i>لا توجد تعليقات بعد.<br>كن أول من يعلّق!</div>';
                     currentWorkComments = []; return;
                 }
                 let userLikes = [];
@@ -5343,14 +5359,25 @@
             const container = document.getElementById('independentCommentsList');
             if (!container) return;
             if (commentsList.length === 0) {
-                container.innerHTML = '<p class="empty-state-text">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
+                container.innerHTML = '<div class="comments-empty"><i class="fa-regular fa-comments"></i>لا توجد تعليقات بعد.<br>كن أول من يعلّق!</div>';
                 return;
             }
             const userId = currentUser ? currentUser.id : localStorage.getItem('mg_user_identifier');
             container.innerHTML = '';
             window._commentTexts = window._commentTexts || {};
 
-            commentsList.forEach(comm => {
+            // Threading: replies render directly under their root comment,
+            // chronological inside the thread; top-level keeps the chosen sort.
+            const byId = {};
+            commentsList.forEach(c => { byId[c.id] = c; });
+            const rootOf = (c) => { let cur = c, guard = 0; while (cur && cur.reply_to_id && byId[cur.reply_to_id] && guard++ < 20) cur = byId[cur.reply_to_id]; return cur; };
+            const tops = [], repliesOf = {};
+            commentsList.forEach(c => { const r = rootOf(c); if (r === c) tops.push(c); else (repliesOf[r.id] = repliesOf[r.id] || []).push(c); });
+            Object.values(repliesOf).forEach(rs => rs.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+            const ordered = [];
+            tops.forEach(tp => { ordered.push(tp); (repliesOf[tp.id] || []).forEach(r => ordered.push(r)); });
+
+            ordered.forEach(comm => {
                 window._commentTexts[comm.id] = comm.text || comm.comment || '';
                 const rawText = comm.text || comm.comment || '';
                 const mentionMatch = rawText.match(/^@(\S+)\s+([\s\S]*)$/);
@@ -5365,13 +5392,11 @@
 
                 const userName = escapeHtml((comm._live && comm._live.name) || comm.username || 'قارئ');
                 const isMyComment = comm.user_id === userId;
-                const isReply = !!comm.reply_to_id;
+                const isReply = rootOf(comm) !== comm;
                 const likesCount = comm.likes || 0;
                 const isLiked = comm.is_liked || false;
                 const avatarSrc = (comm._live && comm._live.avatar) || comm.user_avatar;
                 const avatarHtml = avatarSrc ? `<img src="${escapeHtml(avatarSrc)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
-
-                const reportBtn = !isMyComment ? `<button class="comment-action-btn comment-report-trigger" data-report-id="${comm.id}" title="إبلاغ"><i class="fa-solid fa-flag"></i></button>` : '';
 
                 const div = document.createElement('div');
                 div.className = `comment-item ${isReply ? 'is-reply' : ''}`;
@@ -5379,18 +5404,17 @@
                 div.innerHTML = `
                     <div class="comment-avatar" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${avatarHtml}</div>
                     <div class="comment-body">
-                        <div class="comment-header-row">
-                            <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                        <div class="comment-bubble">
+                            <div class="comment-name-line">
+                                <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>${isMyComment ? '<span class="comment-you">أنت</span>' : ''}
                                 <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
+                            <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
-                        <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         <div class="comment-footer-actions">
                             <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
-                            <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}"><i class="fa-solid fa-reply"></i> رد</button>
-                            ${reportBtn}
+                            <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}">ردّ</button>
+                            <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
                         </div>
                     </div>`;
                 const show = comm._live && comm._live.show;
@@ -5398,10 +5422,10 @@
                     try {
                         if (show.comment_box) {
                             const bc = show.comment_box.border || 'transparent';
-                            div.style.borderInlineStart = '3px solid ' + bc;
-                            div.style.background = show.comment_box.bg || '';
-                            div.style.borderRadius = '12px';
-                            div.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
+                            const bub = div.querySelector('.comment-bubble') || div;
+                            bub.style.border = '1px solid ' + bc;
+                            bub.style.background = show.comment_box.bg || '';
+                            bub.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
                         }
                         if (show.frame && show.frame.ring) {
                             const av = div.querySelector('.comment-avatar');
@@ -5420,6 +5444,9 @@
                         if (un && show.verified && show.role !== 'admin') {
                             un.insertAdjacentHTML('afterend', ' <i class="fa-solid fa-circle-check pf-verified-ic"></i>');
                         }
+                        if (un && show.role === 'admin') {
+                            un.insertAdjacentHTML('afterend', ' <i class="fa-solid fa-circle-check pf-admin-ic" title="إدارة"></i>');
+                        }
                     } catch (e) { /* cosmetics optional */ }
                 }
                 container.appendChild(div);
@@ -5434,8 +5461,23 @@
             container.querySelectorAll('[data-like-id]').forEach(btn => {
                 btn.addEventListener('click', () => toggleIndepCommentLike(btn.getAttribute('data-like-id')));
             });
-            container.querySelectorAll('.comment-report-trigger').forEach(btn => {
-                btn.addEventListener('click', () => openReportModal(btn.getAttribute('data-report-id')));
+            // Social-style: threads with more than 2 replies collapse the rest
+            // behind an expander under the thread.
+            tops.forEach(tp => {
+                const rs = repliesOf[tp.id] || [];
+                if (rs.length <= 2) return;
+                const hidden = rs.slice(2);
+                hidden.forEach(r => { const el = document.getElementById('commBox_' + r.id); if (el) el.style.display = 'none'; });
+                const anchor = document.getElementById('commBox_' + rs[1].id);
+                if (!anchor) return;
+                const row = document.createElement('div');
+                row.className = 'comment-more-row';
+                row.innerHTML = `<button class="comment-more-btn">عرض بقية الردود (${hidden.length})</button>`;
+                anchor.after(row);
+                row.querySelector('button').addEventListener('click', () => {
+                    hidden.forEach(r => { const el = document.getElementById('commBox_' + r.id); if (el) el.style.display = ''; });
+                    row.remove();
+                });
             });
         }
 
