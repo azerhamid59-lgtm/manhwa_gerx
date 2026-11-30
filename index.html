@@ -6584,27 +6584,22 @@
 
                 document.getElementById('deleteRatingBtn')?.addEventListener('click', async () => {
                     if (!currentOpenManhwaId) return;
-                    showConfirmationSheet('حذف التقييم', 'هل أنت متأكد من حذف تقييمك لهذا العمل؟', 'حذف', async () => {
-                        const btn = document.getElementById('deleteRatingBtn');
-                        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`; 
-                        btn.disabled = true;
-                        
-                        try {
-                            const { error } = await db.rpc('delete_rating', { p_manhwa_id: currentOpenManhwaId });
-                            if (error) throw error;
-                            
-                            await fetchManhwaFromDB(true);
-                            const item = currentManhwaList.find(m => m.id === currentOpenManhwaId);
-                            if (item) updateDetailsRatingUI(item);
-                            
-                            document.getElementById('ratingModalOverlay').style.display = 'none';
-                        } catch (err) {
-                            showToast("تعذر حذف التقييم.", "error");
-                        } finally {
-                            btn.innerHTML = `حذف التقييم`;
-                            btn.disabled = false;
-                        }
-                    });
+                    const btn = document.getElementById('deleteRatingBtn');
+                    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+                    btn.disabled = true;
+                    try {
+                        const { error } = await db.rpc('delete_rating', { p_manhwa_id: currentOpenManhwaId });
+                        if (error) throw error;
+                        await fetchManhwaFromDB(true);
+                        const item = currentManhwaList.find(m => m.id === currentOpenManhwaId);
+                        if (item) updateDetailsRatingUI(item);
+                        document.getElementById('ratingModalOverlay').style.display = 'none';
+                    } catch (err) {
+                        showToast("تعذر حذف التقييم.", "error");
+                    } finally {
+                        btn.innerHTML = `حذف التقييم`;
+                        btn.disabled = false;
+                    }
                 });
 
                 document.getElementById('closeTitleModalBtn')?.addEventListener('click', () => { document.getElementById('titleModalOverlay').style.display = 'none'; });
