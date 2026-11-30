@@ -139,6 +139,29 @@
         .nav-item.active { color: var(--accent); }
 
         .drawer-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 5000; display: none; }
+        /* ===== Leaderboard ===== */
+        .lb-tabs { display: flex; gap: 4px; padding: 6px 12px 0; border-bottom: 1px solid var(--border); }
+        .lb-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.86rem; font-weight: 700; padding: 10px 2px; cursor: pointer; }
+        .lb-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+        #lbRoot { padding: 12px 12px 4px; display: flex; flex-direction: column; gap: 9px; }
+        .lb-row { display: flex; align-items: center; gap: 11px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; cursor: pointer; width: 100%; text-align: right; font-family: inherit; color: var(--text-primary); }
+        .lb-row.first { border-color: rgba(245,197,24,0.55); background: linear-gradient(135deg, rgba(245,197,24,0.13), var(--surface-2) 55%); }
+        .lb-rank { font-weight: 800; font-size: 0.95rem; color: var(--text-secondary); min-width: 30px; text-align: center; direction: ltr; }
+        .lb-rank.r1 { color: #f5c518; }
+        .lb-rank.r2 { color: #cfd4dc; }
+        .lb-rank.r3 { color: #e59a5f; }
+        .lb-av { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 auto; display: inline-flex; box-sizing: border-box; }
+        .lb-av-in { width: 100%; height: 100%; border-radius: 50%; background: #2c2545; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; font-weight: 800; font-size: 1.05rem; }
+        .lb-av-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .lb-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .lb-name { font-weight: 800; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lb-lvl { color: var(--text-secondary); font-size: 0.74rem; }
+        .lb-side { flex: 0 0 auto; direction: ltr; text-align: left; }
+        .lb-time { display: block; font-weight: 800; font-size: 1.02rem; }
+        .lb-ch { display: block; color: var(--text-secondary); font-size: 0.74rem; margin-top: 2px; }
+        #lbMe { padding: 6px 12px 16px; }
+        .lb-me-row { display: flex; align-items: center; gap: 11px; border: 1px dashed var(--acc-35); border-radius: 14px; padding: 10px 12px; background: var(--acc-05); }
+
         .side-drawer { position: fixed; top: 0; right: -320px; width: 300px; max-width: 86vw; height: 100%; background: var(--bg-main); border-left: 1px solid var(--border); z-index: 5001; transition: right 0.28s ease; display: flex; flex-direction: column; overscroll-behavior: contain; }
         .side-drawer.open { right: 0; box-shadow: -18px 0 44px rgba(0,0,0,0.5); }
         .drawer-header { padding: 22px 18px 18px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 13px; }
@@ -231,7 +254,7 @@
 
 
         /* ===== Tasks & rewards (phase 6) ===== */
-        #walletView, #storeView, #achievementsView, #tasksView, #accountPrivacyView { margin-inline: -16px; }
+        #walletView, #storeView, #achievementsView, #tasksView, #accountPrivacyView, #leaderboardView { margin-inline: -16px; }
         #privacyRoot .pf-priv-row { padding-inline: 12px; }
         #pfAchRoot { padding-inline: 10px; }
         #storeRoot .pf-items-sec { padding-inline: 12px; }
@@ -1038,6 +1061,7 @@
             <div class="drawer-item" onclick="pfDrawerGo('wallet')"><span class="dr-ic"><i class="fa-solid fa-wallet"></i></span><span class="dr-lb">المحفظة</span></div>
             <div class="drawer-item" onclick="pfDrawerGo('store')"><span class="dr-ic"><i class="fa-solid fa-store"></i></span><span class="dr-lb">المتجر</span></div>
             <div class="drawer-item" onclick="pfDrawerGo('achievements')"><span class="dr-ic"><i class="fa-solid fa-trophy"></i></span><span class="dr-lb">الإنجازات</span></div>
+            <div class="drawer-item" onclick="pfDrawerGoBoard()"><span class="dr-ic"><i class="fa-solid fa-ranking-star"></i></span><span class="dr-lb">المتصدرون</span></div>
 
             <div class="drawer-section-title">الإعدادات والتنبيهات</div>
             <div class="drawer-item" data-nav="notifications"><span class="dr-ic"><i class="fa-solid fa-bell"></i></span><span class="dr-lb">الإشعارات</span></div>
@@ -1249,6 +1273,20 @@
             </div>
             <div class="wlt-balances" id="storeBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="storeRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+        </div>
+
+        <div id="leaderboardView" class="view">
+            <div class="wlt-head">
+                <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
+                <span class="t"><i class="fa-solid fa-trophy" style="color:#f5c518;"></i> المتصدرون</span>
+            </div>
+            <div class="lb-tabs">
+                <button class="lb-tab active" data-lb="week" onclick="pfLbTab('week')">هذا الأسبوع</button>
+                <button class="lb-tab" data-lb="month" onclick="pfLbTab('month')">هذا الشهر</button>
+                <button class="lb-tab" data-lb="all" onclick="pfLbTab('all')">كل الأوقات</button>
+            </div>
+            <div id="lbRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div id="lbMe"></div>
         </div>
 
         <div id="tasksView" class="view">
@@ -3728,6 +3766,140 @@
             btn.innerHTML = `<span class="dr-ic"><i class="fa-solid fa-${logged ? 'right-from-bracket' : 'right-to-bracket'}"></i></span><span class="dr-lb">${logged ? 'تسجيل الخروج' : 'تسجيل الدخول'}</span>`;
         }
 
+        function pfDrawerGoBoard() {
+            toggleDrawer(true);
+            navigateTo('leaderboard');
+        }
+
+        /* ===== Reading-time tracker =====
+           Counts a 5s tick only while the reader is open, the page
+           is visible and there was interaction in the last 90s.
+           Flushes to log_reading_time at ~25s (server clamps). */
+        let _rtTimer = null, _rtPending = 0, _rtLastAct = 0, _rtFlushing = false;
+        function rtIsReading() {
+            const rv = document.getElementById('readerView');
+            return !!(rv && rv.classList.contains('active') && !document.hidden && currentUser);
+        }
+        function rtMarkActivity() { _rtLastAct = Date.now(); }
+        async function rtFlush() {
+            if (_rtFlushing || _rtPending <= 0 || !currentUser) return;
+            const secs = Math.min(_rtPending, 60);
+            _rtFlushing = true;
+            try {
+                const { error } = await sb.rpc('log_reading_time', { p_seconds: secs });
+                if (!error) _rtPending -= secs;
+            } catch (e) { /* keep pending, retry next tick */ }
+            _rtFlushing = false;
+        }
+        function rtTick() {
+            if (rtIsReading() && (Date.now() - _rtLastAct) < 90000) {
+                _rtPending += 5;
+                if (_rtPending >= 25) rtFlush();
+            }
+        }
+        function initReadingTracker() {
+            if (_rtTimer) return;
+            _rtLastAct = Date.now();
+            ['pointerdown', 'keydown', 'wheel', 'touchmove', 'scroll'].forEach(ev =>
+                window.addEventListener(ev, rtMarkActivity, { passive: true, capture: true }));
+            _rtTimer = setInterval(rtTick, 5000);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) rtFlush(); });
+            window.addEventListener('pagehide', rtFlush);
+            const rv = document.getElementById('readerView');
+            if (rv && window.MutationObserver) {
+                new MutationObserver(() => {
+                    if (rv.classList.contains('active')) rtMarkActivity(); else rtFlush();
+                }).observe(rv, { attributes: true, attributeFilter: ['class'] });
+            }
+        }
+
+        /* ===== Leaderboard ===== */
+        let _lbPeriod = 'week';
+        const _lbCache = {};
+        function loadLeaderboardPage() { pfRenderLeaderboard(false); }
+        function pfLbTab(p) {
+            _lbPeriod = p;
+            document.querySelectorAll('.lb-tab').forEach(b => b.classList.toggle('active', b.dataset.lb === p));
+            pfRenderLeaderboard(false);
+        }
+        function pfLbTime(secs) {
+            secs = +secs || 0;
+            if (secs < 3600) return Math.max(1, Math.round(secs / 60)) + ' د';
+            const h = secs / 3600;
+            return (h >= 100 ? String(Math.round(h)) : h.toFixed(1)) + ' س';
+        }
+        async function pfRenderLeaderboard(force) {
+            const root = document.getElementById('lbRoot');
+            if (!root) return;
+            if (!force && _lbCache[_lbPeriod]) { pfDrawLb(_lbCache[_lbPeriod]); return; }
+            root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            const meBox = document.getElementById('lbMe');
+            if (meBox) meBox.innerHTML = '';
+            try {
+                const { data, error } = await sb.rpc('get_leaderboard', { p_period: _lbPeriod });
+                if (error || !data) throw error || new Error('empty');
+                _lbCache[_lbPeriod] = data;
+                pfDrawLb(data);
+            } catch (e) {
+                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button></div>';
+            }
+        }
+        function pfLbRowHtml(r, rank) {
+            const name = r.display_name || r.username || 'مستخدم';
+            const initial = pfEsc(String(name).trim().charAt(0) || '؟');
+            const av = r.avatar_url ? `<img src="${pfEsc(r.avatar_url)}" alt="">` : initial;
+            const lvl = r.role === 'admin' ? '∞ · إدارة' : ('المستوى ' + (r.level || 1));
+            return `<button class="lb-row${rank === 1 ? ' first' : ''}" onclick="openUserProfile('${r.user_id}')">
+                <span class="lb-rank ${rank <= 3 ? 'r' + rank : ''}">#${rank}</span>
+                <span class="lb-av" data-u="${r.user_id}"><span class="lb-av-in">${av}</span></span>
+                <span class="lb-mid"><span class="lb-name" data-u="${r.user_id}">${pfEsc(name)}<span class="lb-badges" data-u="${r.user_id}"></span></span><span class="lb-lvl">${lvl}</span></span>
+                <span class="lb-side"><span class="lb-time">${pfLbTime(r.seconds)}</span><span class="lb-ch">${(r.chapters || 0).toLocaleString('en-US')} فصل</span></span>
+            </button>`;
+        }
+        function pfDrawLb(data) {
+            const root = document.getElementById('lbRoot');
+            if (!root) return;
+            const rows = data.rows || [];
+            if (!rows.length) {
+                root.innerHTML = '<div class="wlt-empty">لا قرّاء في هذه الفترة بعد.<br>اقرأ فصلاً وكن أول المتصدرين!</div>';
+            } else {
+                root.innerHTML = rows.map((r, i) => pfLbRowHtml(r, i + 1)).join('');
+                pfLbApplyShowcases(rows);
+            }
+            const meBox = document.getElementById('lbMe');
+            if (meBox) {
+                const inTop = currentUser && rows.some(r => r.user_id === currentUser.id);
+                if (data.me && currentUser && !inTop) {
+                    const lvl = (currentProfile && currentProfile.role === 'admin') ? '∞ · إدارة' : ('المستوى ' + (data.me.level || 1));
+                    meBox.innerHTML = `<div class="lb-me-row"><span class="lb-rank">#${data.me.rank}</span><span class="lb-mid"><span class="lb-name">مركزك الحالي</span><span class="lb-lvl">${lvl}</span></span><span class="lb-side"><span class="lb-time">${pfLbTime(data.me.seconds)}</span><span class="lb-ch">${(data.me.chapters || 0).toLocaleString('en-US')} فصل</span></span></div>`;
+                } else {
+                    meBox.innerHTML = '';
+                }
+            }
+        }
+        function pfLbApplyShowcases(rows) {
+            rows.forEach(r => {
+                Promise.resolve(pfShowcase(r.user_id)).then(sc => {
+                    if (!sc) return;
+                    const root = document.getElementById('lbRoot');
+                    if (!root) return;
+                    const av = root.querySelector(`.lb-av[data-u="${r.user_id}"]`);
+                    if (av && sc.frame && sc.frame.ring) { av.style.background = sc.frame.ring; av.style.padding = '2px'; }
+                    const nm = root.querySelector(`.lb-name[data-u="${r.user_id}"]`);
+                    if (nm && sc.name_effect && sc.name_effect.background) { nm.style.backgroundImage = sc.name_effect.background; nm.classList.add('pf-fx-name'); }
+                    const bd = root.querySelector(`.lb-badges[data-u="${r.user_id}"]`);
+                    if (bd && !bd.dataset.done) {
+                        bd.dataset.done = '1';
+                        let h = '';
+                        if (sc.badge && sc.badge.icon) h += ` <i class="fa-solid ${sc.badge.icon}" style="color:${sc.badge.color || '#f5c518'}; font-size:0.8rem;"></i>`;
+                        if (sc.verified) h += ' <i class="fa-solid fa-circle-check" style="color:#e0243c; font-size:0.8rem;"></i>';
+                        if (sc.role === 'admin') h += ' <i class="fa-solid fa-circle-check" style="color:#22c55e; font-size:0.8rem;"></i>';
+                        bd.innerHTML = h;
+                    }
+                }).catch(() => {});
+            });
+        }
+
         function pfDrawerGo(view) {
             toggleDrawer(true);
             if (!isUserLoggedIn()) { renderAuthModalState('main'); return; }
@@ -4832,6 +5004,8 @@
                 document.getElementById('storeView').classList.add('active'); window.scrollTo(0, 0); loadStorePage();
             } else if (viewName === 'tasks') {
                 document.getElementById('tasksView').classList.add('active'); window.scrollTo(0, 0); loadTasksPage();
+            } else if (viewName === 'leaderboard') {
+                document.getElementById('leaderboardView').classList.add('active'); window.scrollTo(0, 0); loadLeaderboardPage();
             } else if (viewName === 'account-privacy') {
                 document.getElementById('accountPrivacyView').classList.add('active'); window.scrollTo(0, 0); pfSyncPrivacyPage();
             } else if (viewName === 'wallet') {
@@ -6118,6 +6292,7 @@
                 updateViewToggleIcon();
                 renderCategoriesFilterUI();
                 initPullToRefresh();
+                initReadingTracker();
                 navigateTo('home');
 
                 try { await initAuthSystem(); } catch(e) { console.error("Auth init failed", e); }
