@@ -628,7 +628,7 @@
 
         #commentsPageView { min-height: 100vh; padding-bottom: 130px; }
         .comments-section-wrapper { padding: 0; max-width: 800px; margin: 0 auto; }
-        .comments-page-top-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-header); border-bottom: 1px solid var(--border); min-height: 50px; z-index: 1000; margin: -16px -16px 12px; }
+        .comments-page-top-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-header); border-bottom: 1px solid var(--border); min-height: 50px; z-index: 1000; margin: -16px -16px 0; }
         .comments-head-title { font-size: 1rem; font-weight: 800; color: #fff; }
         .comments-page-top-bar .comments-header-actions { margin-inline-start: auto; position: relative; }
         .comments-page-title-main { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; }
@@ -636,12 +636,12 @@
         .comments-title-subtitle { display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
         .comment-sort-dropdown-btn { background: transparent; border: none; color: var(--text-secondary); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
         
-        #independentCommentsList { padding: 16px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #independentCommentsList { padding: 10px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
 
         .comment-item { background: transparent; border: none; padding: 0 12px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
         .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; }
         .comment-item.is-root .comment-bubble { border: 1px solid var(--acc-32); }
-        #commentRepliesList { padding: 16px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #commentRepliesList { padding: 10px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
         .replies-sec-title { padding: 2px 16px 10px; font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); }
         .comment-more-row { margin: -8px 16px 14px; padding-inline-start: 96px; }
         .comment-more-btn { background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; }
@@ -1560,7 +1560,7 @@
             <div class="comments-section-wrapper">
                 <div class="comments-page-top-bar">
                     <button class="btn-back-arrow" id="commentsPageBackBtn"><i class="fa-solid fa-arrow-right"></i></button>
-                    <span class="comments-head-title">التعليقات</span>
+                    <span class="comments-head-title" id="commentsHeadTitle">التعليقات</span>
                     <div class="comments-header-actions"><button class="comment-sort-dropdown-btn" id="commentSortMenuBtn" title="ترتيب"><i class="fa-solid fa-arrow-down-wide-short"></i></button><div class="sort-menu-popup" id="commentSortMenuPopup" style="left: 0; right: auto;"><div class="sort-menu-item active" data-comments-sort="latest"><span>الأحدث أولاً</span><i class="fa-solid fa-check"></i></div><div class="sort-menu-item" data-comments-sort="oldest"><span>الأقدم أولاً</span><i class="fa-solid fa-check"></i></div><div class="sort-menu-item" data-comments-sort="popular"><span>الأكثر إعجابًا</span><i class="fa-solid fa-check"></i></div></div></div>
                 </div>
                 <div id="independentCommentsList"><div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التعليقات...</div></div>
@@ -1571,7 +1571,7 @@
             <div class="comments-section-wrapper">
                 <div class="comments-page-top-bar">
                     <button class="btn-back-arrow" id="repliesPageBackBtn"><i class="fa-solid fa-arrow-right"></i></button>
-                    <span class="comments-head-title">الردود</span>
+                    <span class="comments-head-title" id="repliesHeadTitle">الردود</span>
                 </div>
                 <div id="commentRepliesList"></div>
             </div>
@@ -5292,6 +5292,7 @@
             document.getElementById('commentsBottomBar').style.display = 'flex';
             document.getElementById('appHeaderElement').style.display = 'none'; document.getElementById('bottomNav').style.display = 'none';
             cancelReplyingMode();
+            const csp = document.getElementById('commentSortMenuPopup'); if (csp) csp.style.display = 'none';
             updateCommentsPageTitle(manhwaId, null);
             await fetchIndependentComments(manhwaId, null);
             updateCommentInputState(); 
@@ -5308,6 +5309,7 @@
             document.getElementById('commentsBottomBar').style.display = 'flex';
             document.getElementById('appHeaderElement').style.display = 'none'; document.getElementById('bottomNav').style.display = 'none';
             cancelReplyingMode();
+            const csp = document.getElementById('commentSortMenuPopup'); if (csp) csp.style.display = 'none';
             updateCommentsPageTitle(manhwaId, chNum);
             await fetchIndependentComments(manhwaId, chNum);
             updateCommentInputState(); 
@@ -5361,6 +5363,8 @@
         function renderIndependentCommentsUI(commentsList) {
             const container = document.getElementById('independentCommentsList');
             if (!container) return;
+            const chT = document.getElementById('commentsHeadTitle');
+            if (chT) chT.textContent = 'التعليقات (' + commentsList.length + ')';
             if (commentsList.length === 0) {
                 container.innerHTML = '<div class="comments-empty"><i class="fa-regular fa-comments"></i>لا توجد تعليقات بعد.<br>كن أول من يعلّق!</div>';
                 return;
@@ -5616,6 +5620,8 @@
             }
             const replies = currentWorkComments.filter(c => c !== root && rootOf(c) === root)
                 .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            const rhT = document.getElementById('repliesHeadTitle');
+            if (rhT) rhT.textContent = 'الردود (' + replies.length + ')';
             const subEl = document.getElementById('repliesPageSubtitle');
             if (subEl) subEl.innerText = 'على تعليق ' + ((root._live && root._live.name) || root.username || 'قارئ');
             container.innerHTML = '';
