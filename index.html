@@ -689,10 +689,11 @@
         .cm-rules-list { padding: 2px 12px 44px; }
         .cm-rule { display: flex; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--border); }
         .cm-rule:last-child { border-bottom: none; }
-        .cm-rule-ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; background: #263242; color: #7fb0e6; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
+        .cm-rule-ic { width: 46px; height: 46px; flex-shrink: 0; border-radius: 13px; background: var(--acc-12); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; }
         .cm-rule-body { flex: 1; min-width: 0; padding-top: 2px; }
         .cm-rule-title { font-weight: 800; font-size: 0.98rem; color: #fff; margin-bottom: 6px; }
         .cm-rule-desc { font-size: 0.86rem; line-height: 1.85; color: #c9c9da; margin: 0; }
+        .cm-rules-foot { text-align: center; padding: 20px 0 4px; color: var(--text-secondary); font-size: 0.78rem; }
 
         .comments-bottom-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-header); border-top: 1px solid var(--border); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; z-index: 2500; backdrop-filter: blur(12px); }
         .replying-indicator-row { display: none; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--accent); background: var(--acc-10); padding: 6px 10px; border-radius: 8px; }
@@ -1312,73 +1313,74 @@
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-handshake"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">01. الاحترام المتبادل</div>
+                            <div class="cm-rule-title">الاحترام المتبادل</div>
                             <p class="cm-rule-desc">احترم جميع أعضاء المجتمع، وتجنب الإهانات والسخرية والتنمر والاستفزاز الشخصي.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-triangle-exclamation"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">02. منع الحرق (Spoilers)</div>
+                            <div class="cm-rule-title">منع الحرق (Spoilers)</div>
                             <p class="cm-rule-desc">لا تكشف أحداث الفصول أو المفاجآت المهمة دون تنبيه واضح. احترم تجربة القراء الآخرين.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-comment"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">03. الالتزام بموضوع النقاش</div>
+                            <div class="cm-rule-title">الالتزام بموضوع النقاش</div>
                             <p class="cm-rule-desc">اجعل تعليقاتك مرتبطة بالعمل أو الفصل أو الموضوع المطروح، وتجنب التعليقات العشوائية المتكررة.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-ban"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">04. منع الإساءة والمحتوى غير اللائق</div>
+                            <div class="cm-rule-title">منع الإساءة والمحتوى غير اللائق</div>
                             <p class="cm-rule-desc">يُمنع نشر المحتوى الإباحي أو العنيف بشكل صادم أو العنصري أو المسيء أو أي محتوى غير مناسب للمجتمع.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-user-xmark"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">05. منع المضايقات والاستهداف</div>
+                            <div class="cm-rule-title">منع المضايقات والاستهداف</div>
                             <p class="cm-rule-desc">يُمنع استهداف المستخدمين أو ملاحقتهم بالتعليقات المسيئة أو الردود الاستفزازية أو التهديدات.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-rotate"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">06. منع السبام والتكرار</div>
+                            <div class="cm-rule-title">منع السبام والتكرار</div>
                             <p class="cm-rule-desc">لا تنشر التعليق نفسه عدة مرات، ولا تستخدم التعليقات للترويج العشوائي أو نشر الروابط المزعجة.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-scale-balanced"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">07. احترام اختلاف الآراء</div>
+                            <div class="cm-rule-title">احترام اختلاف الآراء</div>
                             <p class="cm-rule-desc">من الطبيعي أن تختلف تقييماتك وتفضيلاتك عن الآخرين. ناقش الأفكار والأعمال دون مهاجمة أصحابها.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-lock"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">08. حماية الخصوصية</div>
+                            <div class="cm-rule-title">حماية الخصوصية</div>
                             <p class="cm-rule-desc">لا تنشر معلوماتك الشخصية أو معلومات الآخرين الخاصة، مثل أرقام الهواتف أو العناوين أو الحسابات الخاصة دون موافقة.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-flag"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">09. الإبلاغ عن المخالفات</div>
+                            <div class="cm-rule-title">الإبلاغ عن المخالفات</div>
                             <p class="cm-rule-desc">إذا صادفت تعليقاً مخالفاً، استخدم خاصية الإبلاغ بدلاً من الدخول في مشاجرات مع صاحبه.</p>
                         </div>
                     </div>
                     <div class="cm-rule">
                         <div class="cm-rule-ic"><i class="fa-solid fa-shield-halved"></i></div>
                         <div class="cm-rule-body">
-                            <div class="cm-rule-title">10. الالتزام بقرارات الإدارة</div>
+                            <div class="cm-rule-title">الالتزام بقرارات الإدارة</div>
                             <p class="cm-rule-desc">تحتفظ إدارة Manhwa Gerx بحق مراجعة المحتوى المخالف واتخاذ الإجراءات المناسبة، بما في ذلك حذف المحتوى أو تقييد الحساب أو حظره بحسب طبيعة المخالفة وتكرارها.</p>
                         </div>
                     </div>
+                    <div class="cm-rules-foot">© 2026 Manhwa Gerx — جميع الحقوق محفوظة</div>
             </div>
         </div>
 
