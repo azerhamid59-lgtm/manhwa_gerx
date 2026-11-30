@@ -144,6 +144,7 @@
         .lb-tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: var(--text-secondary); font-family: inherit; font-size: 0.86rem; font-weight: 700; padding: 10px 2px; cursor: pointer; }
         .lb-tab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
         #lbRoot { padding: 12px 12px 4px; display: flex; flex-direction: column; gap: 9px; }
+        #lbRoot:has(.wlt-empty) { min-height: 54vh; justify-content: center; }
         .lb-row { display: flex; align-items: center; gap: 11px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; cursor: pointer; width: 100%; text-align: right; font-family: inherit; color: var(--text-primary); }
         .lb-row.first { border-color: rgba(245,197,24,0.55); background: linear-gradient(135deg, rgba(245,197,24,0.13), var(--surface-2) 55%); }
         .lb-rank { font-weight: 800; font-size: 0.95rem; color: var(--text-secondary); min-width: 30px; text-align: center; direction: ltr; }
