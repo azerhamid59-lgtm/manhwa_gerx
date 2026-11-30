@@ -3817,7 +3817,7 @@
         /* ===== Leaderboard ===== */
         let _lbPeriod = 'week';
         const _lbCache = {};
-        function loadLeaderboardPage() { pfRenderLeaderboard(false); }
+        function loadLeaderboardPage() { pfRenderLeaderboard(true); }
         function pfLbTab(p) {
             _lbPeriod = p;
             document.querySelectorAll('.lb-tab').forEach(b => b.classList.toggle('active', b.dataset.lb === p));
