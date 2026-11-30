@@ -628,21 +628,20 @@
 
         #commentsPageView { min-height: 100vh; padding-bottom: 130px; }
         .comments-section-wrapper { padding: 0; max-width: 800px; margin: 0 auto; }
-        .comments-page-top-bar { position: relative; display: flex; align-items: center; justify-content: center; padding: 8px 60px; border-bottom: 1px solid var(--border); min-height: 54px; z-index: 1000; }
-        .comments-page-top-bar .btn-back-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
-        .comments-page-top-bar .comments-header-actions { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); }
+        .comments-page-top-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-header); border-bottom: 1px solid var(--border); min-height: 50px; z-index: 1000; }
+        .comments-head-title { font-size: 1rem; font-weight: 800; color: #fff; }
+        .comments-page-top-bar .comments-header-actions { margin-inline-start: auto; position: relative; }
         .comments-page-title-main { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; }
         .comments-page-title-main .comments-title-text { font-size: 1.02rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
         .comments-title-subtitle { display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
-        .comment-sort-dropdown-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; }
+        .comment-sort-dropdown-btn { background: transparent; border: none; color: var(--text-secondary); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
         
-        #independentCommentsList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #independentCommentsList { padding: 16px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
 
-        .comment-item { background: transparent; border: none; padding: 0 16px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
+        .comment-item { background: transparent; border: none; padding: 0 12px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
         .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; }
-        .comment-bubble.reply-target { outline: 2px solid var(--accent); outline-offset: 1px; }
         .comment-item.is-root .comment-bubble { border: 1px solid var(--acc-32); }
-        #commentRepliesList { padding: 10px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #commentRepliesList { padding: 16px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
         .replies-sec-title { padding: 2px 16px 10px; font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); }
         .comment-more-row { margin: -8px 16px 14px; padding-inline-start: 96px; }
         .comment-more-btn { background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; }
@@ -668,7 +667,8 @@
         .comment-text { font-size: 0.9rem; color: #e8e8ef; line-height: 1.55; margin-bottom: 0; word-break: break-word; }
         .comment-text .mention { color: var(--accent); font-weight: 700; background: var(--acc-12); padding: 1px 6px; border-radius: 6px; }
         .comment-footer-actions { display: flex; gap: 18px; align-items: center; margin-top: 5px; padding-inline-start: 12px; }
-        .comment-name-line .comment-options-trigger { margin-inline-start: auto; }
+        .comment-footer-actions .comment-options-trigger { margin-inline-start: auto; }
+        .comment-name-line .comment-time { margin-inline-start: auto; }
         .comment-action-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; padding: 3px 0; }
         .comment-action-btn.active { color: var(--accent); }
         .comment-action-btn.danger:hover { color: #e74c3c; }
@@ -699,7 +699,7 @@
         .comments-action-icon-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.15rem; cursor: pointer; padding: 4px; }
         .comments-send-icon-btn { background: var(--accent); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; flex-shrink: 0; }
 
-        .comments-action-icon-btn.active-spoiler { color: var(--accent) !important; background: var(--acc-10); border-radius: 6px; }
+        .comments-action-icon-btn.active-spoiler { color: #ff003c !important; background: rgba(255, 0, 60, 0.13); border: 1px solid rgba(255, 0, 60, 0.35); border-radius: 8px; }
         .spoiler-text { filter: blur(5px); cursor: pointer; transition: filter 0.3s ease, background-color 0.3s ease; background-color: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 4px; display: inline-block; }
         .spoiler-text.revealed { filter: blur(0px); background-color: transparent; }
 
@@ -1558,10 +1558,7 @@
             <div class="comments-section-wrapper">
                 <div class="comments-page-top-bar">
                     <button class="btn-back-arrow" id="commentsPageBackBtn"><i class="fa-solid fa-arrow-right"></i></button>
-                    <div class="comments-page-title-main">
-                        <span class="comments-title-text" id="commentsPageTitleSpan" dir="auto">التعليقات</span>
-                        <span class="comments-title-subtitle" id="commentsPageSubtitleSpan">تعليقات العمل</span>
-                    </div>
+                    <span class="comments-head-title">التعليقات</span>
                     <div class="comments-header-actions"><button class="comment-sort-dropdown-btn" id="commentSortMenuBtn" title="ترتيب"><i class="fa-solid fa-arrow-down-wide-short"></i></button><div class="sort-menu-popup" id="commentSortMenuPopup" style="left: 0; right: auto;"><div class="sort-menu-item active" data-comments-sort="latest"><span>الأحدث أولاً</span><i class="fa-solid fa-check"></i></div><div class="sort-menu-item" data-comments-sort="oldest"><span>الأقدم أولاً</span><i class="fa-solid fa-check"></i></div><div class="sort-menu-item" data-comments-sort="popular"><span>الأكثر إعجابًا</span><i class="fa-solid fa-check"></i></div></div></div>
                 </div>
                 <div id="independentCommentsList"><div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التعليقات...</div></div>
@@ -1572,10 +1569,7 @@
             <div class="comments-section-wrapper">
                 <div class="comments-page-top-bar">
                     <button class="btn-back-arrow" id="repliesPageBackBtn"><i class="fa-solid fa-arrow-right"></i></button>
-                    <div class="comments-page-title-main">
-                        <span class="comments-title-text">الردود</span>
-                        <span class="comments-title-subtitle" id="repliesPageSubtitle">ردود التعليق</span>
-                    </div>
+                    <span class="comments-head-title">الردود</span>
                 </div>
                 <div id="commentRepliesList"></div>
             </div>
@@ -1597,7 +1591,7 @@
                 </div>
                 
                 <div class="comments-inputs-row">
-                    <button class="comments-action-icon-btn" id="spoilerToggleBtn" title="حرق أحداث (Spoiler)" style="font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 3px;">حرق <i class="fa-solid fa-eye-slash" style="font-size: 0.85rem;"></i></button>
+                    <button class="comments-action-icon-btn" id="spoilerToggleBtn" title="حرق أحداث (Spoiler)" style="font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 3px;">حرق <i class="fa-solid fa-fire" style="font-size: 0.85rem;"></i></button>
                     <textarea id="indepCommentInput" class="comments-input-field" placeholder="اكتب تعليقك هنا..." rows="1"></textarea>
                     <button class="comments-send-icon-btn" id="indepSendCommentBtn"><i class="fa-solid fa-paper-plane"></i></button>
                 </div>
@@ -5284,12 +5278,7 @@
             } catch (err) { console.error(err); }
         }
 
-        function updateCommentsPageTitle(manhwaId, chNum = null) {
-            const manhwa = currentManhwaList.find(m => m.id === manhwaId);
-            if (!manhwa) return;
-            document.getElementById('commentsPageTitleSpan').innerText = manhwa.title || 'التعليقات';
-            document.getElementById('commentsPageSubtitleSpan').innerText = chNum !== null ? `تعليقات الفصل ${formatChapterNum(chNum)}` : 'تعليقات العمل';
-        }
+        function updateCommentsPageTitle(manhwaId, chNum = null) { /* header now shows a fixed «التعليقات» title */ }
 
         async function openCommentsPageForWork(manhwaId) {
             const seq = ++_commentsOpenSeq;
@@ -5420,15 +5409,14 @@
                         <div class="comment-bubble">
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
-                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
                         <div class="comment-footer-actions">
                             <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
-                            <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}">ردّ</button>
-                            ${replyCount > 0 ? `<button class="comment-action-btn comment-replies-open" data-replies-id="${comm.id}" data-replies-user="${userName}"><i class="fa-regular fa-comment"></i> الردود (${replyCount})</button>` : ''}
-                            <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                            <button class="comment-action-btn comment-replies-open" data-replies-id="${comm.id}" data-replies-user="${userName}"><i class="fa-regular fa-comment"></i> الردود${replyCount > 0 ? ` (${replyCount})` : ''}</button>
+                            <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                         </div>
                     </div>`;
                 const show = comm._live && comm._live.show;
@@ -5469,9 +5457,6 @@
             container.querySelectorAll('.comment-options-trigger').forEach(btn => {
                 btn.addEventListener('click', () => openCommentOptionsModal(btn.getAttribute('data-comment-id'), btn.getAttribute('data-ismine') === 'true'));
             });
-            container.querySelectorAll('.comment-reply-trigger').forEach(btn => {
-                btn.addEventListener('click', () => openCommentReplies(btn.getAttribute('data-reply-id'), btn.getAttribute('data-reply-user'), true));
-            });
             container.querySelectorAll('.comment-replies-open').forEach(btn => {
                 btn.addEventListener('click', () => openCommentReplies(btn.getAttribute('data-replies-id'), btn.getAttribute('data-replies-user'), false));
             });
@@ -5494,21 +5479,13 @@
 
         function pfClearReplyTarget() {
             currentReplyingToCommentId = null; currentReplyingToUsername = null;
-            document.querySelectorAll('.comment-bubble.reply-target').forEach(b => b.classList.remove('reply-target'));
             const inp = document.getElementById('indepCommentInput');
-            if (inp && !isUserBanned) inp.placeholder = 'اكتب تعليقك هنا...';
+            if (inp && !isUserBanned) {
+                const rv = document.getElementById('commentRepliesView');
+                inp.placeholder = (rv && rv.classList.contains('active')) ? 'اكتب ردّك هنا...' : 'اكتب تعليقك هنا...';
+            }
         }
 
-        function pfSetReplyTarget(commentId, username) {
-            if (currentReplyingToCommentId === commentId) { pfClearReplyTarget(); return; }
-            document.querySelectorAll('.comment-bubble.reply-target').forEach(b => b.classList.remove('reply-target'));
-            currentReplyingToCommentId = commentId; currentReplyingToUsername = username;
-            const box = document.getElementById('commBox_' + commentId);
-            const bub = box ? box.querySelector('.comment-bubble') : null;
-            if (bub) bub.classList.add('reply-target');
-            const inp = document.getElementById('indepCommentInput');
-            if (inp) { inp.placeholder = `الرد على @${username}...`; inp.focus(); }
-        }
 
         function pfRefreshCommentsViews() {
             const rv = document.getElementById('commentRepliesView');
@@ -5530,10 +5507,7 @@
             window._commentTexts = window._commentTexts || {};
             window._commentTexts[comm.id] = comm.text || comm.comment || '';
             const rawText = comm.text || comm.comment || '';
-            const mentionMatch = rawText.match(/^@(\S+)\s+([\s\S]*)$/);
-            const safeText = mentionMatch
-                ? `<span class="mention">@${escapeHtml(mentionMatch[1])}</span> ${escapeHtml(mentionMatch[2])}`
-                : escapeHtml(rawText);
+            const safeText = escapeHtml(rawText);
             let displaySafeText = safeText;
             if (comm.is_spoiler) {
                 displaySafeText = `<span class="spoiler-text" onclick="this.classList.add('revealed')" title="اضغط لكشف الحرق">${safeText}</span>`;
@@ -5554,14 +5528,14 @@
                         <div class="comment-bubble">
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
-                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
                         <div class="comment-footer-actions">
                             <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
                             <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}">ردّ</button>
-                            <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                            <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                         </div>
                     </div>`;
             const show = comm._live && comm._live.show;
@@ -5637,11 +5611,6 @@
             container.appendChild(sec);
             replies.forEach(r => container.appendChild(pfBuildCommentItem(r, true, false)));
             pfWireCommentItems(container);
-            if (currentReplyingToCommentId) {
-                const box = document.getElementById('commBox_' + currentReplyingToCommentId);
-                const bub = box ? box.querySelector('.comment-bubble') : null;
-                if (bub) bub.classList.add('reply-target');
-            }
         }
 
         async function openCommentReplies(rootId, username, asReply) {
@@ -5663,7 +5632,12 @@
                 editingCommentId = null;
                 document.getElementById('indepSendCommentBtn').innerHTML = `<i class="fa-solid fa-paper-plane"></i>`;
             }
-            pfSetReplyTarget(commentId, username);
+            // One thread: any reply joins the root comment's thread — no
+            // @mention prefix, no highlight, no labels.
+            currentReplyingToCommentId = currentRepliesRootId || commentId;
+            currentReplyingToUsername = null;
+            const inp = document.getElementById('indepCommentInput');
+            if (inp) inp.focus();
         }
 
         function cancelReplyingMode() {
@@ -6812,9 +6786,9 @@
                 });
 
                 document.getElementById('repliesPageBackBtn')?.addEventListener('click', () => {
-                    cancelReplyingMode();
                     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
                     document.getElementById('commentsPageView').classList.add('active');
+                    cancelReplyingMode();
                     window.scrollTo(0, 0);
                     sortAndRenderIndependentComments();
                 });
