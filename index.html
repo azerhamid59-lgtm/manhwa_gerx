@@ -2323,7 +2323,7 @@
         const WALLET_PAGE = 50;
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
-            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة', daily_task: 'مهمة يومية', promo_code: 'كود مكافأة',
+            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة', daily_task: 'مهمة يومية', promo_code: 'كود مكافأة', verification_renewal: 'تجديد التوثيق',
             verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى'
         };
 
@@ -2824,7 +2824,7 @@
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
             } else if (v.active) {
                 const d = new Date(v.expires_at).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
-                html += `<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> توثيقك نشط حتى ${d}.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً</button></div>`;
+                html += `<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> توثيقك نشط حتى ${d}.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً${vit ? ' · ' + storePriceHtml(vit) : ''}</button></div>`;
             } else if (v.owned) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
             } else {
@@ -2990,7 +2990,13 @@
         async function pfActivateVerification() {
             try {
                 const { data, error } = await db.rpc('activate_verification');
-                if (error || !data || data.error) { showToast('تعذر التفعيل — لا تملك الشارة', 'error'); return; }
+                if (error || !data) { showToast('تعذر التفعيل', 'error'); return; }
+                if (data.error === 'insufficient') {
+                    if (typeof data.coins === 'number' || typeof data.gems === 'number') _pfWalletCache = { coins: data.coins || 0, gems: data.gems || 0 };
+                    pfShowInsufficient({ name_ar: 'تجديد توثيق الحساب', price_coins: 0, price_gems: data.price || 350 });
+                    return;
+                }
+                if (data.error) { showToast('تعذر التفعيل — لا تملك الشارة', 'error'); return; }
                 if (_storeState) {
                     _storeState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: (_storeState.mine.verification && _storeState.mine.verification.activated_at) || new Date().toISOString() };
                 }
