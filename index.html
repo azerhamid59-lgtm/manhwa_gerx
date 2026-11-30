@@ -2307,7 +2307,7 @@
         const WALLET_PAGE = 50;
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
-            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة',
+            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة', daily_task: 'مهمة يومية',
             verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى'
         };
 
@@ -2596,6 +2596,7 @@
 
 
         let _pfTasksState = null;
+        let _pfDailyTasksState = null;
 
         async function loadTasksPage() {
             const root = document.getElementById('tasksRoot');
@@ -2603,9 +2604,13 @@
             if (!currentUser) { root.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لعرض المهام.</div>'; return; }
             root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             try {
-                const { data, error } = await db.rpc('get_tasks_state');
-                if (error) throw error;
-                _pfTasksState = data;
+                const [mainRes, dailyRes] = await Promise.all([
+                    db.rpc('get_tasks_state'),
+                    db.rpc('get_daily_tasks_state')
+                ]);
+                if (mainRes.error) throw mainRes.error;
+                _pfTasksState = mainRes.data;
+                _pfDailyTasksState = (!dailyRes.error && dailyRes.data && dailyRes.data.ok) ? dailyRes.data : { ok: false };
                 pfRenderTasks();
             } catch (e) { root.innerHTML = '<div class="wlt-empty">تعذر تحميل المهام.<br><button class="wlt-more" style="margin-top:14px;" onclick="loadTasksPage()">إعادة المحاولة</button></div>'; }
         }
@@ -2633,6 +2638,27 @@
                 <div class="tx"><div class="tt">المكافأة اليومية</div><div class="ss">${s.is_admin ? 'حساب إدارة — الرصيد غير محدود' : (d.claimed_today ? 'استلمت مكافأة اليوم — عد غداً' : 'استلم 20 عملة عن اليوم' + (d.streak ? ' · أيام الاستلام: ' + d.streak : ''))}</div></div>
                 ${s.is_admin ? '' : (d.claimed_today ? '<button class="pf-claim-btn" disabled>تم</button>' : '<button class="pf-claim-btn" onclick="pfClaimDaily(this)">استلام</button>')}
             </div>`;
+            const dt = _pfDailyTasksState;
+            const dtTasks = (dt && dt.ok && dt.tasks) ? dt.tasks : [];
+            html += `<div class="pf-items-sec">مهام اليوم · ${dtTasks.filter(x => x.claimed).length} / ${dtTasks.length || 5}</div>`;
+            if (!dt || !dt.ok) {
+                html += '<div class="wlt-empty">تعذر تحميل مهام اليوم.<br><button class="wlt-more" style="margin-top:12px;" onclick="loadTasksPage()">إعادة المحاولة</button></div>';
+            } else {
+                html += (dt.tasks || []).map(tk => {
+                    const isMin = tk.metric === 'minutes';
+                    const cur = isMin ? Math.floor((tk.progress || 0) / 60) : (tk.progress || 0);
+                    const tgt = isMin ? Math.floor(tk.target / 60) : tk.target;
+                    const pct = Math.min(100, Math.round(((tk.progress || 0) / Math.max(1, tk.target)) * 100));
+                    const ready = !dt.is_admin && !tk.claimed && (tk.progress || 0) >= tk.target;
+                    const rw = `<span><i class="fa-solid fa-coins"></i> ${tk.reward}</span>`;
+                    const end = tk.claimed
+                        ? '<span class="pf-task-done-wrap"><i class="fa-solid fa-circle-check"></i> تم الاستلام</span>'
+                        : ready
+                            ? `<button class="pf-claim-btn" onclick="pfClaimDailyTask('${tk.key}', this)">استلام</button>`
+                            : `<span class="pf-task-pct">${pct}%</span>`;
+                    return `<div class="pf-task-card${tk.claimed ? ' claimed' : ''}${ready ? ' ready' : ''}"><div class="top"><div class="pf-task-ic"><i class="fa-solid ${pfEsc(tk.icon || 'fa-gift')}"></i></div><span class="tt">${pfEsc(tk.title_ar)}</span><span class="pf-task-chip">${cur.toLocaleString('en-US')} / ${tgt.toLocaleString('en-US')}${isMin ? ' د' : ''}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="bot"><div class="rw">${rw}</div><div class="end">${end}</div></div></div>`;
+                }).join('');
+            }
             html += `<div class="pf-items-sec">مهام الإنجاز · ${claimedCount} / ${tasks.length}</div>`;
             html += tasks.map(tk => {
                 const pct = Math.min(100, Math.round(((tk.value || 0) / Math.max(1, tk.target)) * 100));
@@ -2678,6 +2704,26 @@
                     showToast(data.admin ? 'حساب إدارة — كل شيء مفتوح' : ('استلمت ' + parts.join(' و')), 'success');
                     _pfWalletCache = null; pfLoadWalletChips();
                 } else if (data && data.reason === 'not_reached') {
+                    showToast('لم تبلغ هدف المهمة بعد');
+                } else {
+                    showToast('استلمت هذه المكافأة من قبل');
+                }
+                loadTasksPage();
+            } catch (e) {
+                showToast('تعذر الاستلام. حاول مجدداً', 'error');
+                if (btn) { btn.disabled = false; btn.textContent = 'استلام'; }
+            }
+        }
+
+        async function pfClaimDailyTask(key, btn) {
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+            try {
+                const { data, error } = await db.rpc('claim_daily_task', { p_key: key });
+                if (error) throw error;
+                if (data && data.ok) {
+                    showToast(`استلمت ${data.reward} عملة`, 'success');
+                    _pfWalletCache = null; pfLoadWalletChips();
+                } else if (data && data.error === 'not_ready') {
                     showToast('لم تبلغ هدف المهمة بعد');
                 } else {
                     showToast('استلمت هذه المكافأة من قبل');
