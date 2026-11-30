@@ -636,12 +636,12 @@
         .comments-title-subtitle { display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
         .comment-sort-dropdown-btn { background: transparent; border: none; color: var(--text-secondary); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
         
-        #independentCommentsList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; margin-inline: -16px; }
+        #independentCommentsList { padding: 12px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; margin-inline: -16px; }
 
         .comment-item { background: transparent; border: none; padding: 0 12px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
-        .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; }
+        .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; width: 100%; min-height: 120px; }
         .comment-item.is-root .comment-bubble { border: 1px solid var(--acc-32); }
-        #commentRepliesList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; margin-inline: -16px; }
+        #commentRepliesList { padding: 12px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; margin-inline: -16px; }
         .replies-sec-title { padding: 2px 16px 10px; font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); }
         .comment-more-row { margin: -8px 16px 14px; padding-inline-start: 96px; }
         .comment-more-btn { background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; }
@@ -662,7 +662,7 @@
         .comment-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .comment-you { font-size: 0.62rem; background: var(--acc-12); color: var(--accent); padding: 1px 7px; border-radius: 8px; font-weight: 800; }
         .pf-admin-ic { color: #4ade80; font-size: 0.85rem; margin-inline-start: 2px; }
-        .comments-empty { text-align: center; padding: 64px 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.9; }
+        .comments-empty { text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.9; min-height: 52vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .comments-empty i { font-size: 2.4rem; opacity: 0.45; display: block; margin-bottom: 10px; }
         .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; }
         .comment-time { font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; }
@@ -5321,6 +5321,16 @@
 
         async function fetchIndependentComments(manhwaId, chNum = null) {
             const container = document.getElementById('independentCommentsList'); if (!container) return;
+            // Context isolation: a different work/chapter starts from a
+            // clean slate — no previous context's comments, count or title.
+            const ctxKey = manhwaId + '|' + (chNum === null ? 'work' : chNum);
+            if (window._lastCommentsCtxKey !== ctxKey) {
+                window._lastCommentsCtxKey = ctxKey;
+                currentWorkComments = [];
+                container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التعليقات...</div>';
+                const chTx = document.getElementById('commentsHeadTitle');
+                if (chTx) chTx.textContent = 'التعليقات';
+            }
             if (!db) { container.innerHTML = '<p class="empty-state-text">لا توجد تعليقات.</p>'; return; }
             try {
                 // [FIX] Paged comment loading with explicit columns (was: one unbounded select('*')).
@@ -5333,6 +5343,8 @@
                 if (currentOpenManhwaId !== manhwaId || currentCommentTargetChapterNum !== chNum) return;
                 if (!data || data.length === 0) {
                     container.innerHTML = '<div class="comments-empty"><i class="fa-regular fa-comments"></i>لا توجد تعليقات بعد.<br>كن أول من يعلّق!</div>';
+                    const chTe = document.getElementById('commentsHeadTitle');
+                    if (chTe) chTe.textContent = 'التعليقات (0)';
                     currentWorkComments = []; return;
                 }
                 let userLikes = [];
@@ -5350,7 +5362,7 @@
         async function sortAndRenderIndependentComments() {
             let list = [...currentWorkComments];
             if (currentCommentsSortOrder === 'latest') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-            else if (currentCommentsSortOrder === 'oldest') list.sort((a, b) => new Date(a.created_at) - new Date(a.created_at));
+            else if (currentCommentsSortOrder === 'oldest') list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
             else list.sort((a, b) => { const d = (b.likes || 0) - (a.likes || 0); return d !== 0 ? d : new Date(b.created_at) - new Date(a.created_at); });
             // Live identity: show each commenter's CURRENT name/avatar, not the posting-time snapshot.
             try {
@@ -5366,9 +5378,9 @@
         function renderIndependentCommentsUI(commentsList) {
             const container = document.getElementById('independentCommentsList');
             if (!container) return;
-            const chT = document.getElementById('commentsHeadTitle');
-            if (chT) chT.textContent = 'التعليقات (' + commentsList.length + ')';
             if (commentsList.length === 0) {
+                const chT0 = document.getElementById('commentsHeadTitle');
+                if (chT0) chT0.textContent = 'التعليقات (0)';
                 container.innerHTML = '<div class="comments-empty"><i class="fa-regular fa-comments"></i>لا توجد تعليقات بعد.<br>كن أول من يعلّق!</div>';
                 return;
             }
@@ -5384,6 +5396,14 @@
             const tops = [], repliesOf = {};
             commentsList.forEach(c => { const r = rootOf(c); if (r === c) tops.push(c); else (repliesOf[r.id] = repliesOf[r.id] || []).push(c); });
             Object.values(repliesOf).forEach(rs => rs.sort((a, b) => new Date(a.created_at) - new Date(b.created_at)));
+            // The chosen sort is applied HERE, at render time, so every
+            // render path honors it — a stale or racing render cannot
+            // resurrect a different order.
+            if (currentCommentsSortOrder === 'latest') tops.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            else if (currentCommentsSortOrder === 'oldest') tops.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            else tops.sort((a, b) => { const d = (b.likes || 0) - (a.likes || 0); return d !== 0 ? d : new Date(b.created_at) - new Date(a.created_at); });
+            const chT = document.getElementById('commentsHeadTitle');
+            if (chT) chT.textContent = 'التعليقات (' + tops.length + ')';
             const ordered = [];
             tops.forEach(tp => ordered.push(tp));
 
