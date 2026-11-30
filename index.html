@@ -2047,7 +2047,7 @@
         }
 
         async function pfMetrics() {
-            const [fav, works, rated, commented, done, want, lib, reqs, lists, unlocked, allRead, hist] = await Promise.all([
+            const [fav, works, rated, commented, done, want, lib, reqs, lists, unlocked, allRead, hist, xpR] = await Promise.all([
                 db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'favorite'),
                 db.from('user_library').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('list_type', 'completed'),
                 db.from('ratings').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
@@ -2059,7 +2059,8 @@
                 db.from('user_custom_lists').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
                 db.from('user_achievements').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
                 db.from('reading_history').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id),
-                pfFetchHistory()
+                pfFetchHistory(),
+                db.rpc('get_user_xp', { p_user_id: currentUser.id })
             ]);
             const days = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean));
             const worksRead = new Set(hist.map(r => r.manhwa_id).filter(Boolean)).size;
@@ -2071,7 +2072,8 @@
                 comments: commented.count || 0, chapters_completed: done.count || 0, active_days: days.size,
                 chapters_read: allRead.count || 0, works_read: worksRead, want_to_read: want.count || 0,
                 library_total: lib.count || 0, requests: reqs.count || 0, custom_lists: lists.count || 0,
-                achievements_unlocked: unlocked.count || 0, account_age_days: ageDays, profile_setup: setup
+                achievements_unlocked: unlocked.count || 0, account_age_days: ageDays, profile_setup: setup,
+                level: (xpR && !xpR.error && xpR.data && xpR.data[0]) ? (xpR.data[0].lvl || 0) : 0
             };
         }
 
