@@ -6078,16 +6078,35 @@
 
         function renderContinueReadingWidget(manhwaItem) {
             const container = document.getElementById('continueReadingContainer'); if (!container) return;
-            const readData = getReadChapters()[manhwaItem.id] || [];
             const chaps = manhwaItem.chapters || [];
-            const lastReadMap = JSON.parse(localStorage.getItem('mg_last_read')) || {};
-            const lastReadNum = lastReadMap[manhwaItem.id];
-            let targetCh = null;
-            if (lastReadNum !== undefined) targetCh = chaps.find(c => Number(c.num) === Number(lastReadNum));
-            if (!targetCh && chaps.length > 0) targetCh = chaps.reduce((min, c) => (parseFloat(c.num) || 0) < (parseFloat(min.num) || 0) ? c : min, chaps[0]);
-            if (!targetCh || readData.length >= chaps.length) { container.style.display = 'none'; return; }
-            container.style.display = 'block';
-            container.innerHTML = `<div class="continue-reading-card" onclick="openChapterFromList('${manhwaItem.id}', ${targetCh.num})"><div class="continue-info"><h4>مواصلة القراءة</h4><p>الفصل ${formatChapterNum(targetCh.num)}</p></div><div class="continue-icon-wrap"><i class="fa-solid fa-play"></i></div></div>`;
+            const paint = (readData, lastReadNum) => {
+                let targetCh = null;
+                if (lastReadNum !== undefined && lastReadNum !== null) targetCh = chaps.find(c => Number(c.num) === Number(lastReadNum));
+                if (!targetCh && chaps.length > 0) targetCh = chaps.reduce((min, c) => (parseFloat(c.num) || 0) < (parseFloat(min.num) || 0) ? c : min, chaps[0]);
+                if (!targetCh || readData.length >= chaps.length || (readData.length === 0 && (lastReadNum === undefined || lastReadNum === null))) { container.style.display = 'none'; return; }
+                container.style.display = 'block';
+                container.innerHTML = `<div class="continue-reading-card" onclick="openChapterFromList('${manhwaItem.id}', ${targetCh.num})"><div class="continue-info"><h4>مواصلة القراءة</h4><p>الفصل ${formatChapterNum(targetCh.num)}</p></div><div class="continue-icon-wrap"><i class="fa-solid fa-play"></i></div></div>`;
+            };
+            const paintLocal = () => {
+                const readData = getReadChapters()[manhwaItem.id] || [];
+                const lastReadMap = JSON.parse(localStorage.getItem('mg_last_read')) || {};
+                paint(readData, lastReadMap[manhwaItem.id]);
+            };
+            if (currentUser && db) {
+                // Signed in: the continue point comes from the account's reading_history,
+                // so it follows the user across devices. Local data is only a fallback.
+                container.style.display = 'none';
+                container.dataset.continueFor = manhwaItem.id;
+                db.from('reading_history').select('chapter_num, last_read_at').eq('user_id', currentUser.id).eq('manhwa_id', manhwaItem.id).order('last_read_at', { ascending: false }).then(({ data, error }) => {
+                    if (container.dataset.continueFor !== manhwaItem.id) return;
+                    if (error || !data) { paintLocal(); return; }
+                    const readData = [...new Set(data.map(r => Number(r.chapter_num)))];
+                    const lastReadNum = data.length ? Number(data[0].chapter_num) : undefined;
+                    paint(readData, lastReadNum);
+                }).catch(() => { if (container.dataset.continueFor === manhwaItem.id) paintLocal(); });
+                return;
+            }
+            paintLocal();
         }
 
         async function fetchChapterPages(manhwaId, chNum) {
