@@ -2825,7 +2825,7 @@
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
             } else if (v.active) {
                 const d = new Date(v.expires_at).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
-                html += `<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> توثيقك نشط حتى ${d}.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً${vit ? ' · ' + storePriceHtml(vit) : ''}</button></div>`;
+                html += `<div class="pf-verif-block">توثيقك نشط حتى ${d}.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً${vit ? ' · ' + storePriceHtml(vit) : ''}</button></div>`;
             } else if (v.owned) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
             } else {
