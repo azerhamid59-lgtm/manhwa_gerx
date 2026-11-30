@@ -2820,6 +2820,7 @@
             let html = '';
             const v = mine.verification || {};
             html += '<div class="pf-items-sec" style="padding-top:22px;"><i class="fa-solid fa-circle-check" style="color:#ef4444; margin-inline-end:7px;"></i>توثيق الحساب</div>';
+            const vit = catalog.find(i => i.key === 'verification_badge');
             if (mine.is_admin) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
             } else if (v.active) {
@@ -2828,7 +2829,6 @@
             } else if (v.owned) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
             } else {
-                const vit = catalog.find(i => i.key === 'verification_badge');
                 html += `<div class="pf-verif-block" style="color:var(--text-secondary);">شارة التوثيق الحمراء تمنح حسابك علامة موثقة لـ30 يوماً من التفعيل.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfBuyItem('verification_badge')">شراء مقابل ${vit ? storePriceHtml(vit) : ''}</button></div>`;
             }
             ITEM_TYPES.forEach(([type, label]) => {
