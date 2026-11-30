@@ -5415,6 +5415,7 @@
                 div.className = `comment-item ${isReply ? 'is-reply' : ''}`;
                 div.id = `commBox_${comm.id}`;
                 div.innerHTML = `
+                    <div class="comment-avatar" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${avatarHtml}</div>
                     <div class="comment-body">
                         <div class="comment-bubble">
                             <div class="comment-name-line">
@@ -5439,6 +5440,10 @@
                             bub.style.border = '1px solid ' + bc;
                             bub.style.background = show.comment_box.bg || '';
                             bub.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
+                        }
+                        if (show.frame && show.frame.ring) {
+                            const av = div.querySelector('.comment-avatar');
+                            if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
                         }
                         const un = div.querySelector('.comment-username');
                         if (un && show.name_effect && show.name_effect.background) {
@@ -5538,10 +5543,13 @@
             const isMyComment = comm.user_id === userId;
             const likesCount = comm.likes || 0;
             const isLiked = comm.is_liked || false;
+            const avatarSrc = (comm._live && comm._live.avatar) || comm.user_avatar;
+            const avatarHtml = avatarSrc ? `<img src="${escapeHtml(avatarSrc)}" alt="">` : `<i class="fa-solid fa-user"></i>`;
             const div = document.createElement('div');
             div.className = `comment-item ${isReply ? 'is-reply' : ''} ${isRoot ? 'is-root' : ''}`;
             div.id = `commBox_${comm.id}`;
             div.innerHTML = `
+                    <div class="comment-avatar" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${avatarHtml}</div>
                     <div class="comment-body">
                         <div class="comment-bubble">
                             <div class="comment-name-line">
@@ -5565,6 +5573,10 @@
                         bub.style.border = '1px solid ' + bc;
                         bub.style.background = show.comment_box.bg || '';
                         bub.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
+                    }
+                    if (show.frame && show.frame.ring) {
+                        const av = div.querySelector('.comment-avatar');
+                        if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
                     }
                     const un = div.querySelector('.comment-username');
                     if (un && show.name_effect && show.name_effect.background) {
