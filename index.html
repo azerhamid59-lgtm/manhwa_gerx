@@ -341,6 +341,14 @@
         .wlt-sec-t { font-weight: 800; font-size: 0.95rem; }
         .wlt-clear-btn { background: rgba(248,113,113,0.08); border: none; color: #f87171; border-radius: 999px; padding: 6px 11px; font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .wlt-balances { display: flex; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 16px; margin: 14px 12px 0; padding: 16px 6px; }
+        .wlt-promo { margin: 12px 12px 0; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; }
+        .wlt-promo-t { font-weight: 800; font-size: 0.92rem; margin-bottom: 10px; }
+        .wlt-promo-t i { color: var(--accent); margin-inline-end: 7px; }
+        .wlt-promo-row { display: flex; gap: 8px; }
+        .wlt-promo-in { flex: 1; min-width: 0; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; color: var(--text-primary); padding: 10px 12px; font-size: 0.95rem; font-family: inherit; }
+        .wlt-promo-btn { background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .wlt-promo-btn:disabled { opacity: 0.6; }
+        .wlt-promo-msg { margin-top: 9px; font-size: 0.85rem; min-height: 1.1em; }
         .wlt-bal { flex: 1; text-align: center; }
         .wlt-bal + .wlt-bal { border-inline-start: 1px solid var(--border-color); }
         .wlt-bal .ic { width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; }
@@ -1358,6 +1366,14 @@
             <div id="walletAdminNote"></div>
             <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-store"></i></span><span class="wlt-entry-tx"><span class="t">المتجر</span><span class="s">إطارات وألقاب وتأثيرات وشارة التوثيق</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
             <button class="wlt-store-entry" onclick="navigateTo('tasks')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-gift"></i></span><span class="wlt-entry-tx"><span class="t">المهام والمكافآت</span><span class="s">مكافأة يومية ومهام بالعملات والجواهر</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="wlt-promo">
+                <div class="wlt-promo-t"><i class="fa-solid fa-ticket"></i>كود مكافأة</div>
+                <div class="wlt-promo-row">
+                    <input type="text" id="promoInput" class="wlt-promo-in" placeholder="أدخل الكود هنا" dir="ltr" autocomplete="off">
+                    <button class="wlt-promo-btn" id="promoBtn" onclick="pfRedeemPromo()">استبدال</button>
+                </div>
+                <div class="wlt-promo-msg" id="promoMsg"></div>
+            </div>
             <div class="wlt-sec-row"><span class="wlt-sec-t">سجل العمليات</span><button class="wlt-clear-btn" id="walletClearBtn" style="display:none;" onclick="pfClearPurchaseLog()"><i class="fa-solid fa-trash-can"></i> حذف السجل</button></div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletMoreWrap"></div>
@@ -2307,7 +2323,7 @@
         const WALLET_PAGE = 50;
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
-            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة', daily_task: 'مهمة يومية',
+            admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة', daily_task: 'مهمة يومية', promo_code: 'كود مكافأة',
             verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى'
         };
 
@@ -2405,6 +2421,33 @@
                 if (prof && prof.wallet_log_cleared_at) _walletClearedAt = prof.wallet_log_cleared_at;
             } catch (e) { /* column may not exist yet — no filtering */ }
             await walletLoadLedger(true);
+        }
+
+        async function pfRedeemPromo() {
+            const inp = document.getElementById('promoInput');
+            const msg = document.getElementById('promoMsg');
+            const btn = document.getElementById('promoBtn');
+            if (!inp || !msg || !btn) return;
+            const say = (txt, ok) => { msg.textContent = txt; msg.style.color = ok ? '#4ade80' : '#ff5b5b'; };
+            const code = (inp.value || '').trim();
+            if (!currentUser) { say('سجّل الدخول أولاً لاستبدال الكود.', false); return; }
+            if (!code) { say('أدخل الكود أولاً.', false); return; }
+            btn.disabled = true;
+            const { data, error } = await db.rpc('redeem_promo_code', { p_code: code });
+            btn.disabled = false;
+            if (error) { say('حدث خطأ، حاول مرة أخرى.', false); return; }
+            if (data && data.ok) {
+                const parts = [];
+                if (data.coins > 0) parts.push(`${Number(data.coins).toLocaleString('en-US')} عملة`);
+                if (data.gems > 0) parts.push(`${Number(data.gems).toLocaleString('en-US')} جوهرة`);
+                say(`مبروك! حصلت على ${parts.join(' و')}.`, true);
+                inp.value = '';
+                loadWalletView();
+                pfLoadWalletChips(true);
+            } else {
+                const errs = { not_found: 'هذا الكود غير صحيح.', expired: 'انتهت صلاحية هذا الكود (24 ساعة).', exhausted: 'وصل هذا الكود إلى حد الاستخدام.', already_redeemed: 'لقد استعملت هذا الكود من قبل.', admin: 'حساب الإدارة لا يحتاج إلى أكواد.', auth: 'سجّل الدخول أولاً.', empty: 'أدخل الكود أولاً.' };
+                say(errs[(data && data.error) || ''] || 'تعذر استبدال الكود.', false);
+            }
         }
 
         function walletTxRow(tx) {
