@@ -628,7 +628,7 @@
 
         #commentsPageView { min-height: 100vh; padding-bottom: 130px; }
         .comments-section-wrapper { padding: 0; max-width: 800px; margin: 0 auto; }
-        .comments-page-top-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-header); border-bottom: 1px solid var(--border); min-height: 50px; z-index: 1000; }
+        .comments-page-top-bar { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bg-header); border-bottom: 1px solid var(--border); min-height: 50px; z-index: 1000; margin: -16px -16px 12px; }
         .comments-head-title { font-size: 1rem; font-weight: 800; color: #fff; }
         .comments-page-top-bar .comments-header-actions { margin-inline-start: auto; position: relative; }
         .comments-page-title-main { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-width: 0; }
@@ -665,7 +665,7 @@
         .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; }
         .comment-time { font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; }
         .comment-text { font-size: 0.9rem; color: #e8e8ef; line-height: 1.55; margin-bottom: 0; word-break: break-word; }
-        .comment-text .mention { color: var(--accent); font-weight: 700; background: var(--acc-12); padding: 1px 6px; border-radius: 6px; }
+        .comment-text .mention { color: var(--accent); font-weight: 700; }
         .comment-footer-actions { display: flex; gap: 18px; align-items: center; margin-top: 5px; padding-inline-start: 12px; }
         .comment-footer-actions .comment-options-trigger { margin-inline-start: auto; }
         .comment-name-line .comment-time { margin-inline-start: auto; }
@@ -700,6 +700,8 @@
         .comments-send-icon-btn { background: var(--accent); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; flex-shrink: 0; }
 
         .comments-action-icon-btn.active-spoiler { color: #ff003c !important; background: rgba(255, 0, 60, 0.13); border: 1px solid rgba(255, 0, 60, 0.35); border-radius: 8px; }
+        #spoilerToggleBtn { border: 1px solid var(--border); background: var(--surface-2); border-radius: 8px; padding: 6px 10px; }
+        .comment-name-line .comment-action-btn { font-size: 0.8rem; padding: 0 3px; margin-inline-start: 4px; }
         .spoiler-text { filter: blur(5px); cursor: pointer; transition: filter 0.3s ease, background-color 0.3s ease; background-color: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 4px; display: inline-block; }
         .spoiler-text.revealed { filter: blur(0px); background-color: transparent; }
 
@@ -5381,10 +5383,7 @@
             ordered.forEach(comm => {
                 window._commentTexts[comm.id] = comm.text || comm.comment || '';
                 const rawText = comm.text || comm.comment || '';
-                const mentionMatch = rawText.match(/^@(\S+)\s+([\s\S]*)$/);
-                const safeText = mentionMatch
-                    ? `<span class="mention">@${escapeHtml(mentionMatch[1])}</span> ${escapeHtml(mentionMatch[2])}`
-                    : escapeHtml(rawText);
+                const safeText = pfCommentTextHtml(rawText);
                     
                 let displaySafeText = safeText;
                 if (comm.is_spoiler) {
@@ -5410,13 +5409,13 @@
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
                                 <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
                         <div class="comment-footer-actions">
                             <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
                             <button class="comment-action-btn comment-replies-open" data-replies-id="${comm.id}" data-replies-user="${userName}"><i class="fa-regular fa-comment"></i> الردود${replyCount > 0 ? ` (${replyCount})` : ''}</button>
-                            <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                         </div>
                     </div>`;
                 const show = comm._live && comm._live.show;
@@ -5503,11 +5502,27 @@
             } catch (e) { /* snapshots remain as fallback */ }
         }
 
+        // Renders comment text with a leading @mention as accent-colored
+        // TEXT only (no box). Multi-word display names are matched against
+        // the thread participants' names, longest first.
+        function pfCommentTextHtml(rawText) {
+            const names = new Set();
+            (currentWorkComments || []).forEach(c => { const n = (c._live && c._live.name) || c.username; if (n) names.add(n); if (c.username) names.add(c.username); });
+            const sorted = [...names].sort((a, b) => b.length - a.length);
+            for (const n of sorted) {
+                if (rawText === '@' + n) return `<span class="mention">@${escapeHtml(n)}</span>`;
+                if (rawText.startsWith('@' + n + ' ')) return `<span class="mention">@${escapeHtml(n)}</span> ${escapeHtml(rawText.slice(n.length + 2))}`;
+            }
+            const m = rawText.match(/^@(\S+)\s+([\s\S]*)$/);
+            if (m) return `<span class="mention">@${escapeHtml(m[1])}</span> ${escapeHtml(m[2])}`;
+            return escapeHtml(rawText);
+        }
+
         function pfBuildCommentItem(comm, isReply, isRoot) {
             window._commentTexts = window._commentTexts || {};
             window._commentTexts[comm.id] = comm.text || comm.comment || '';
             const rawText = comm.text || comm.comment || '';
-            const safeText = escapeHtml(rawText);
+            const safeText = pfCommentTextHtml(rawText);
             let displaySafeText = safeText;
             if (comm.is_spoiler) {
                 displaySafeText = `<span class="spoiler-text" onclick="this.classList.add('revealed')" title="اضغط لكشف الحرق">${safeText}</span>`;
@@ -5529,13 +5544,13 @@
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
                                 <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
                         <div class="comment-footer-actions">
                             <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
                             <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}">ردّ</button>
-                            <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                         </div>
                     </div>`;
             const show = comm._live && comm._live.show;
@@ -5604,12 +5619,21 @@
             const subEl = document.getElementById('repliesPageSubtitle');
             if (subEl) subEl.innerText = 'على تعليق ' + ((root._live && root._live.name) || root.username || 'قارئ');
             container.innerHTML = '';
-            container.appendChild(pfBuildCommentItem(root, false, true));
-            const sec = document.createElement('div');
-            sec.className = 'replies-sec-title';
-            sec.textContent = replies.length ? `الردود · ${replies.length}` : 'لا ردود بعد — كن أول من يردّ';
-            container.appendChild(sec);
+            if (!replies.length) {
+                const sec = document.createElement('div');
+                sec.className = 'replies-sec-title';
+                sec.textContent = 'كن أول من يردّ هنا';
+                container.appendChild(sec);
+            }
             replies.forEach(r => container.appendChild(pfBuildCommentItem(r, true, false)));
+            // Default reply target on this page = the root comment's author:
+            // sending prefixes @TheirName (rendered as colored text).
+            if (!currentReplyingToUsername) {
+                currentReplyingToCommentId = root.id;
+                currentReplyingToUsername = (root._live && root._live.name) || root.username || null;
+                const inp = document.getElementById('indepCommentInput');
+                if (inp && currentReplyingToUsername && !isUserBanned) inp.placeholder = 'الرد على @' + currentReplyingToUsername + '...';
+            }
             pfWireCommentItems(container);
         }
 
@@ -5632,12 +5656,16 @@
                 editingCommentId = null;
                 document.getElementById('indepSendCommentBtn').innerHTML = `<i class="fa-solid fa-paper-plane"></i>`;
             }
-            // One thread: any reply joins the root comment's thread — no
-            // @mention prefix, no highlight, no labels.
+            // One thread: the reply joins the root comment's thread and is
+            // addressed to the tapped person — sending prefixes @TheirName,
+            // rendered later as accent-colored text (no box, no highlight).
             currentReplyingToCommentId = currentRepliesRootId || commentId;
-            currentReplyingToUsername = null;
+            currentReplyingToUsername = username || null;
             const inp = document.getElementById('indepCommentInput');
-            if (inp) inp.focus();
+            if (inp) {
+                if (currentReplyingToUsername && !isUserBanned) inp.placeholder = 'الرد على @' + currentReplyingToUsername + '...';
+                inp.focus();
+            }
         }
 
         function cancelReplyingMode() {
