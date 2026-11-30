@@ -1828,7 +1828,8 @@
         appNotifications = appNotifications.filter(n => !deletedNotifIds.includes(n.id));
 
         let notifPreferences = { followed: true, fav: true, news: true }; try { notifPreferences = JSON.parse(localStorage.getItem('mg_notif_prefs')) || { followed: true, fav: true, news: true }; } catch(e) {}
-        let readerSettings = { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0 }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0 }; } catch(e) {}
+        let readerSettings = { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: true }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: true }; } catch(e) {}
+        if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = true;
         let pdfReaderState = { manhwaId: null, chapterNum: null, pages: [], hudsVisible: true };
 
         let ALL_CATEGORIES = [];
@@ -6142,6 +6143,7 @@
             
             applyReaderModeStyles();
             document.getElementById('readerView').classList.add('active');
+            pfAcquireWakeLock();
             document.getElementById('appHeaderElement').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'none';
         }
@@ -6402,6 +6404,7 @@
 
             applyReaderModeStyles();
             document.getElementById('readerView').classList.add('active');
+            pfAcquireWakeLock();
             document.getElementById('appHeaderElement').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'none';
 
@@ -6427,6 +6430,7 @@
         }
 
         async function closePdfReader() {
+            pfReleaseWakeLock();
             pfHideReaderSettings();
             const rco = document.getElementById('readerChaptersOverlay'); if (rco) rco.style.display = 'none';
             await flushReadingProgressSync();
@@ -6450,6 +6454,7 @@
         function saveReaderSettings() { try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
 
         function syncReaderSettingsUI() {
+            const ksToggle = document.getElementById('keepScreenOnToggle'); if (ksToggle) ksToggle.checked = readerSettings.keepScreenOn !== false;
             document.getElementById('dirVerticalBtn').classList.toggle('active', readerSettings.direction !== 'horizontal');
             document.getElementById('dirHorizontalBtn').classList.toggle('active', readerSettings.direction === 'horizontal');
             const tapToggle = document.getElementById('tapToNavigateToggle');
@@ -6561,7 +6566,21 @@
             if (fsToggle) fsToggle.checked = !!document.fullscreenElement;
             readerSettings.fullscreen = !!document.fullscreenElement;
         });
-        function toggleKeepScreenOn(cb) { if (cb.checked) { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(e => console.log(e)); } }
+        let _wakeLockSentinel = null;
+        async function pfAcquireWakeLock() {
+            if (readerSettings.keepScreenOn === false) return;
+            if (!navigator.wakeLock) return;
+            if (_wakeLockSentinel) return;
+            const rv = document.getElementById('readerView');
+            if (!rv || !rv.classList.contains('active')) return;
+            try {
+                _wakeLockSentinel = await navigator.wakeLock.request('screen');
+                if (_wakeLockSentinel && _wakeLockSentinel.addEventListener) _wakeLockSentinel.addEventListener('release', () => { _wakeLockSentinel = null; });
+            } catch (e) { _wakeLockSentinel = null; }
+        }
+        function pfReleaseWakeLock() { if (_wakeLockSentinel) { try { _wakeLockSentinel.release(); } catch (e) {} _wakeLockSentinel = null; } }
+        function toggleKeepScreenOn(cb) { readerSettings.keepScreenOn = !!cb.checked; saveReaderSettings(); if (cb.checked) pfAcquireWakeLock(); else pfReleaseWakeLock(); }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) pfAcquireWakeLock(); });
         function togglePageCounterView(cb) { document.getElementById('floatingPageCounter').style.display = cb.checked ? 'block' : 'none'; }
 
         function setupPdfScrollSpy() {
