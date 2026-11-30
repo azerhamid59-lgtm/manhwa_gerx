@@ -1840,8 +1840,8 @@
             });
         }
 
-        function showToast(message, type = 'info', duration = 3000) {
-            return; // Toasts disabled entirely by the owner's decision (2026-11-29) — remove this line to bring them back.
+        function showToast(message, type = 'info', duration = 3000, force = false) {
+            if (!force) return; // Toasts disabled entirely by the owner's decision (2026-11-29); force is reserved for the insufficient-balance notice only.
             
             let container = document.getElementById('toastContainer');
             if (!container) {
@@ -2415,7 +2415,11 @@
                 : '<i class="fa-solid fa-coins" style="color:#fbbf24;"></i>';
             const bg = isGem ? 'rgba(56,189,248,0.12)' : 'rgba(251,191,36,0.12)';
             const label = WALLET_SOURCES[tx.source] || 'حركة محفظة';
-            const note = (tx.note && tx.note !== label) ? ' · ' + pfEsc(tx.note) : '';
+            let noteTxt = tx.note || '';
+            if (noteTxt === label) noteTxt = '';
+            else if (noteTxt.startsWith(label + ':')) noteTxt = noteTxt.slice(label.length + 1).trim();
+            else if (noteTxt.startsWith(label + ' · ')) noteTxt = noteTxt.slice(label.length + 3).trim();
+            const note = noteTxt ? ' · ' + pfEsc(noteTxt) : '';
             return `<div class="wlt-row">
                 <span class="ic" style="background:${bg};">${cur}</span>
                 <div class="mid"><div class="tt">${pfEsc(label)}${note}</div><div class="ss">${pfRelTime(tx.created_at)}</div></div>
@@ -2806,16 +2810,29 @@
             root.innerHTML = html;
         }
 
+        function pfShowInsufficient(it) {
+            const w = _pfWalletCache || {};
+            let msg;
+            if (it.price_gems > 0) msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_gems.toLocaleString('en-US')} جوهرة ورصيدك ${(typeof w.gems === 'number') ? w.gems.toLocaleString('en-US') : '—'} جوهرة`;
+            else msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_coins.toLocaleString('en-US')} عملة ورصيدك ${(typeof w.coins === 'number') ? w.coins.toLocaleString('en-US') : '—'} عملة`;
+            showToast(msg, 'error', 3500, true);
+        }
+
         function pfBuyItem(key) {
             if (!_storeState) return;
             const it = _storeState.catalog.find(i => i.key === key);
             if (!it) return;
+            const w0 = _pfWalletCache;
+            if (w0 && !w0.is_admin) {
+                if (it.price_gems > 0 && typeof w0.gems === 'number' && w0.gems < it.price_gems) { pfShowInsufficient(it); return; }
+                if (it.price_gems <= 0 && typeof w0.coins === 'number' && w0.coins < it.price_coins) { pfShowInsufficient(it); return; }
+            }
             const priceTxt = it.price_gems > 0 ? it.price_gems.toLocaleString('en-US') + ' جوهرة' : it.price_coins.toLocaleString('en-US') + ' عملة';
             showConfirmationSheet('تأكيد الشراء', `شراء «${it.name_ar}» مقابل ${priceTxt}؟ سيُخصم المبلغ من محفظتك فوراً.`, 'شراء الآن', async () => {
                 try {
                     const { data, error } = await db.rpc('buy_item', { p_item_key: key });
                     if (error || !data || data.error) {
-                        if (data && data.error === 'insufficient') showToast('رصيدك لا يكفي لهذا العنصر', 'error');
+                        if (data && data.error === 'insufficient') pfShowInsufficient(it);
                         else if (data && data.error === 'already_owned') showToast('تملك هذا العنصر أصلاً', 'error');
                         else showToast('تعذر إتمام الشراء', 'error');
                         return;
