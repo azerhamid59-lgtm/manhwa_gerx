@@ -1681,11 +1681,13 @@
         let currentManhwaList = [];
         let filteredManhwaList = [];
         let previousSearchQueryLocation = 'home';
+        let _detailsOpenSeq = 0;
         let lastLegalSourceView = 'home';
         let currentOpenManhwaId = null;
         let currentSelectedRating = 0;
         let currentWorkComments = [];
         let currentCommentContextType = 'work';
+        let _commentsOpenSeq = 0;
         let currentCommentTargetChapterNum = null;
         let currentCommentsSortOrder = 'latest';
         let currentReplyingToCommentId = null;
@@ -3082,15 +3084,17 @@
             _pfReturnView = 'profile';
             navigateTo('public-profile');
             const root = document.getElementById('publicProfileRoot');
+            if (root) root.dataset.uid = currentUser.id;
             if (root) root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i></div>';
             try {
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: currentUser.id });
                 if (error) throw error;
+                if (root && root.dataset.uid !== currentUser.id) return;
                 if (root) root.innerHTML = '<div class="pf-preview-bar"><span><i class="fa-solid fa-eye"></i> وضع المعاينة — هكذا يرى الآخرون ملفك، وبريدك لا يظهر أبداً</span></div>' + pfPublicHtml(data);
                 if (data) pfApplyShowcase(root, data.id);
                 if (data && !data.is_private) { pfLoadPublicXp(data.id); pfLoadPublicStats(data.id); }
             } catch (e) {
-                if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل المعاينة. حاول مجدداً.</div>';
+                if (root && root.dataset.uid === currentUser.id) root.innerHTML = '<div class="pf-private-note">تعذر تحميل المعاينة. حاول مجدداً.</div>';
             }
         }
 
@@ -3104,15 +3108,17 @@
             if (active && map[active.id]) _pfReturnView = map[active.id];
             navigateTo('public-profile');
             const root = document.getElementById('publicProfileRoot');
+            if (root) root.dataset.uid = userId;
             if (root) root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i></div>';
             try {
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: userId });
                 if (error) throw error;
+                if (root && root.dataset.uid !== userId) return;
                 if (root) root.innerHTML = pfPublicHtml(data);
                 if (data) pfApplyShowcase(root, data.id);
                 if (data && !data.is_private) { pfLoadPublicXp(data.id); pfLoadPublicStats(data.id); }
             } catch (e) {
-                if (root) root.innerHTML = '<div class="pf-private-note">تعذر تحميل الملف الشخصي.</div>';
+                if (root && root.dataset.uid === userId) root.innerHTML = '<div class="pf-private-note">تعذر تحميل الملف الشخصي.</div>';
             }
         }
 
@@ -3841,17 +3847,18 @@
         async function pfRenderLeaderboard(force) {
             const root = document.getElementById('lbRoot');
             if (!root) return;
-            if (!force && _lbCache[_lbPeriod]) { pfDrawLb(_lbCache[_lbPeriod]); return; }
+            const period = _lbPeriod;
+            if (!force && _lbCache[period]) { pfDrawLb(_lbCache[period]); return; }
             root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             const meBox = document.getElementById('lbMe');
             if (meBox) meBox.innerHTML = '';
             try {
-                const { data, error } = await db.rpc('get_leaderboard', { p_period: _lbPeriod });
+                const { data, error } = await db.rpc('get_leaderboard', { p_period: period });
                 if (error || !data) throw error || new Error('empty');
-                _lbCache[_lbPeriod] = data;
-                pfDrawLb(data);
+                _lbCache[period] = data;
+                if (period === _lbPeriod) pfDrawLb(data);
             } catch (e) {
-                root.innerHTML = '<div class="wlt-empty">تعذر تحميل لوحة المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button></div>';
+                if (period === _lbPeriod) root.innerHTML = '<div class="wlt-empty">تعذر تحميل لوحة المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button></div>';
             }
         }
         function pfLbRowHtml(r, rank) {
@@ -4939,6 +4946,7 @@
             }
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
+            if (viewName !== 'home') window.scrollTo(0, 0);
             
             if (viewName !== 'home') {
                 document.getElementById('appHeaderElement').style.display = 'none';
@@ -5144,8 +5152,10 @@
         }
 
         async function openCommentsPageForWork(manhwaId) {
+            const seq = ++_commentsOpenSeq;
             currentCommentContextType = 'work'; currentCommentTargetChapterNum = null; currentOpenManhwaId = manhwaId;
             await fetchManhwaFromDB();
+            if (seq !== _commentsOpenSeq) return;
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('commentsPageView').classList.add('active');
             document.getElementById('appHeaderElement').style.display = 'none'; document.getElementById('bottomNav').style.display = 'none';
@@ -5157,8 +5167,10 @@
         }
 
         async function openCommentsPageForChapter(manhwaId, chNum) {
+            const seq = ++_commentsOpenSeq;
             currentCommentContextType = 'chapter'; currentCommentTargetChapterNum = chNum; currentOpenManhwaId = manhwaId;
             await fetchManhwaFromDB();
+            if (seq !== _commentsOpenSeq) return;
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('commentsPageView').classList.add('active');
             document.getElementById('appHeaderElement').style.display = 'none'; document.getElementById('bottomNav').style.display = 'none';
@@ -5180,6 +5192,7 @@
                     else q = q.is('chapter_num', null);
                     return q.order('created_at', { ascending: false }).range(from, to);
                 });
+                if (currentOpenManhwaId !== manhwaId || currentCommentTargetChapterNum !== chNum) return;
                 if (!data || data.length === 0) {
                     container.innerHTML = '<p class="empty-state-text">لا توجد تعليقات بعد. كن أول من يعلق!</p>';
                     currentWorkComments = []; return;
@@ -5192,7 +5205,7 @@
                 currentWorkComments = data.map(c => ({ ...c, is_liked: userLikes.includes(c.id) }));
                 sortAndRenderIndependentComments();
             } catch (err) {
-                container.innerHTML = '<p class="empty-state-text">تعذر تحميل التعليقات.</p>';
+                if (currentOpenManhwaId === manhwaId && currentCommentTargetChapterNum === chNum) container.innerHTML = '<p class="empty-state-text">تعذر تحميل التعليقات.</p>';
             }
         }
 
@@ -5491,7 +5504,9 @@
         }
 
         async function openDetails(id) {
+            const seq = ++_detailsOpenSeq;
             const item = await fetchSingleManhwa(id);
+            if (seq !== _detailsOpenSeq) return;
             if (!item) { showToast("تعذر تحميل بيانات العمل.", "error"); return; }
             
             // Remember the source view so the details back button returns to where the user was.
@@ -5503,8 +5518,10 @@
 
             currentOpenManhwaId = id; 
             await incrementViewCount(id);
+            if (seq !== _detailsOpenSeq) return;
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('detailsView').classList.add('active');
+            window.scrollTo(0, 0);
             document.getElementById('appHeaderElement').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'flex';
 
