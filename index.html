@@ -638,10 +638,8 @@
         
         #independentCommentsList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
 
-        .comment-item { background: transparent; border: none; border-bottom: 1px solid var(--border); padding: 14px 16px; margin-bottom: 0; display: flex; gap: 12px; position: relative; }
-        .comment-bubble { background: transparent; border-radius: 0; padding: 0; max-width: 100%; min-width: 0; box-sizing: border-box; }
-        .comment-name-line .comment-time { margin-inline-start: auto; }
-        .comment-item.is-root .comment-bubble { border: none; }
+        .comment-item { background: transparent; border: none; padding: 0 16px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
+        .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; }
         .comment-bubble.reply-target { outline: 2px solid var(--accent); outline-offset: 1px; }
         .comment-item.is-root .comment-bubble { border: 1px solid var(--acc-32); }
         #commentRepliesList { padding: 10px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
@@ -651,8 +649,8 @@
         .comment-more-btn::before { content: ''; width: 26px; height: 1px; background: var(--border); }
         .comments-my-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #2c2545; }
         .comment-item.is-reply { margin-inline-start: 46px; }
-        .comment-item.is-reply .comment-avatar { width: 32px; height: 32px; font-size: 0.8rem; }
-        .comment-avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #2c2545; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 0.95rem; border: 1px solid var(--border); }
+        .comment-item.is-reply .comment-avatar { width: 28px; height: 28px; font-size: 0.75rem; }
+        .comment-avatar { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: #2c2545; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 0.95rem; border: 1px solid var(--border); }
         .comment-avatar.pf-frame-on { padding: 2px; border: none; box-sizing: border-box; }
         .comment-avatar.pf-frame-on img { border-radius: 50%; }
         .comment-title-line { font-size: 0.68rem; color: var(--text-secondary); font-weight: 700; margin-top: 1px; }
@@ -667,11 +665,10 @@
         .comments-empty i { font-size: 2.4rem; opacity: 0.45; display: block; margin-bottom: 10px; }
         .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; }
         .comment-time { font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; }
-        .comment-text { font-size: 0.92rem; color: #e8e8ef; line-height: 1.6; margin-top: 3px; margin-bottom: 0; word-break: break-word; }
+        .comment-text { font-size: 0.9rem; color: #e8e8ef; line-height: 1.55; margin-bottom: 0; word-break: break-word; }
         .comment-text .mention { color: var(--accent); font-weight: 700; background: var(--acc-12); padding: 1px 6px; border-radius: 6px; }
-        .comment-footer-actions { display: flex; gap: 24px; align-items: center; margin-top: 9px; padding-inline-start: 0; }
-        .comment-footer-actions .comment-options-trigger { margin-inline-start: auto; }
-        .comment-action-btn i { font-size: 0.95rem; }
+        .comment-footer-actions { display: flex; gap: 18px; align-items: center; margin-top: 5px; padding-inline-start: 12px; }
+        .comment-name-line .comment-options-trigger { margin-inline-start: auto; }
         .comment-action-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; padding: 3px 0; }
         .comment-action-btn.active { color: var(--accent); }
         .comment-action-btn.danger:hover { color: #e74c3c; }
@@ -700,7 +697,7 @@
         .comments-inputs-row { display: flex; align-items: center; gap: 8px; width: 100%; }
         .comments-input-field { flex: 1; min-width: 0; background: var(--bg-main); border: 1px solid var(--border); border-radius: 20px; padding: 9px 14px; color: #fff; font-size: 0.88rem; resize: none; max-height: 100px; }
         .comments-action-icon-btn { background: none; border: none; color: var(--text-secondary); font-size: 1.15rem; cursor: pointer; padding: 4px; }
-        .comments-send-icon-btn { background: transparent; color: var(--accent); border: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.05rem; flex-shrink: 0; }
+        .comments-send-icon-btn { background: var(--accent); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.9rem; flex-shrink: 0; }
 
         .comments-action-icon-btn.active-spoiler { color: var(--accent) !important; background: var(--acc-10); border-radius: 6px; }
         .spoiler-text { filter: blur(5px); cursor: pointer; transition: filter 0.3s ease, background-color 0.3s ease; background-color: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 4px; display: inline-block; }
@@ -5423,14 +5420,15 @@
                         <div class="comment-bubble">
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
-                                <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
                         <div class="comment-footer-actions">
-                            <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
-                            <button class="comment-action-btn comment-replies-open" data-replies-id="${comm.id}" data-replies-user="${userName}"><i class="fa-regular fa-comment"></i> <span>${replyCount}</span></button>
-                            <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                            <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
+                            <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}">ردّ</button>
+                            ${replyCount > 0 ? `<button class="comment-action-btn comment-replies-open" data-replies-id="${comm.id}" data-replies-user="${userName}"><i class="fa-regular fa-comment"></i> الردود (${replyCount})</button>` : ''}
+                            <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
                         </div>
                     </div>`;
                 const show = comm._live && comm._live.show;
@@ -5471,8 +5469,11 @@
             container.querySelectorAll('.comment-options-trigger').forEach(btn => {
                 btn.addEventListener('click', () => openCommentOptionsModal(btn.getAttribute('data-comment-id'), btn.getAttribute('data-ismine') === 'true'));
             });
+            container.querySelectorAll('.comment-reply-trigger').forEach(btn => {
+                btn.addEventListener('click', () => openCommentReplies(btn.getAttribute('data-reply-id'), btn.getAttribute('data-reply-user'), true));
+            });
             container.querySelectorAll('.comment-replies-open').forEach(btn => {
-                btn.addEventListener('click', () => openCommentReplies(btn.getAttribute('data-replies-id'), btn.getAttribute('data-replies-user'), true));
+                btn.addEventListener('click', () => openCommentReplies(btn.getAttribute('data-replies-id'), btn.getAttribute('data-replies-user'), false));
             });
             container.querySelectorAll('[data-like-id]').forEach(btn => {
                 btn.addEventListener('click', () => toggleIndepCommentLike(btn.getAttribute('data-like-id')));
@@ -5553,14 +5554,14 @@
                         <div class="comment-bubble">
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
-                                <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
+                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
                         <div class="comment-footer-actions">
-                            <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="${isLiked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
+                            <button class="comment-action-btn ${isLiked ? 'active' : ''}" data-like-id="${comm.id}"><i class="fa-solid fa-heart"></i> <span id="indepLike_${comm.id}">${likesCount}</span></button>
                             <button class="comment-action-btn comment-reply-trigger" data-reply-id="${comm.id}" data-reply-user="${userName}">ردّ</button>
-                            <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                            <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
                         </div>
                     </div>`;
             const show = comm._live && comm._live.show;
