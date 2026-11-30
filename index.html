@@ -3786,7 +3786,7 @@
             const secs = Math.min(_rtPending, 60);
             _rtFlushing = true;
             try {
-                const { error } = await sb.rpc('log_reading_time', { p_seconds: secs });
+                const { error } = await db.rpc('log_reading_time', { p_seconds: secs });
                 if (!error) _rtPending -= secs;
             } catch (e) { /* keep pending, retry next tick */ }
             _rtFlushing = false;
@@ -3836,13 +3836,12 @@
             const meBox = document.getElementById('lbMe');
             if (meBox) meBox.innerHTML = '';
             try {
-                const { data, error } = await sb.rpc('get_leaderboard', { p_period: _lbPeriod });
+                const { data, error } = await db.rpc('get_leaderboard', { p_period: _lbPeriod });
                 if (error || !data) throw error || new Error('empty');
                 _lbCache[_lbPeriod] = data;
                 pfDrawLb(data);
             } catch (e) {
-                const detail = e ? [e.code, e.message].filter(Boolean).join(' · ') : '';
-                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button>' + (detail ? '<br><span style="font-size:.7rem;opacity:.7;direction:ltr;display:inline-block;margin-top:10px;">' + pfEsc(detail) + '</span>' : '') + '</div>';
+                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button></div>';
             }
         }
         function pfLbRowHtml(r, rank) {
