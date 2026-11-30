@@ -3841,7 +3841,8 @@
                 _lbCache[_lbPeriod] = data;
                 pfDrawLb(data);
             } catch (e) {
-                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button></div>';
+                const detail = e ? [e.code, e.message].filter(Boolean).join(' · ') : '';
+                root.innerHTML = '<div class="wlt-empty">تعذر تحميل المتصدرين.<br><button class="wlt-more" style="margin-top:14px;" onclick="pfRenderLeaderboard(true)">إعادة المحاولة</button>' + (detail ? '<br><span style="font-size:.7rem;opacity:.7;direction:ltr;display:inline-block;margin-top:10px;">' + pfEsc(detail) + '</span>' : '') + '</div>';
             }
         }
         function pfLbRowHtml(r, rank) {
