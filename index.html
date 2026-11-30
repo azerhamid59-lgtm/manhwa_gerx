@@ -156,9 +156,9 @@
         .drawer-item:active { background: var(--surface-2); }
         .dr-ic { width: 36px; height: 36px; flex: 0 0 auto; border-radius: 11px; background: var(--acc-12); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.98rem; }
         .dr-lb { flex: 1; min-width: 0; }
-        .drawer-foot { border-top: 1px solid var(--border); padding: 10px; background: var(--bg-main); }
+        .dr-auth-wrap { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 12px; }
         .dr-auth-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 7px 8px; background: none; border: none; border-radius: 12px; color: var(--accent); font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; text-align: start; }
-        .dr-version { text-align: center; padding: 8px 0 2px; color: var(--text-secondary); font-size: 0.68rem; }
+        .dr-version { text-align: center; padding: 10px 0 4px; color: var(--text-secondary); font-size: 0.68rem; direction: ltr; }
         .drawer-item-left { display: flex; align-items: center; gap: 12px; }
         .drawer-item > .fa-chevron-left { margin-inline-start: auto; }
 
@@ -1048,10 +1048,10 @@
             <div class="drawer-item" data-nav="terms"><span class="dr-ic"><i class="fa-solid fa-file-contract"></i></span><span class="dr-lb">شروط الاستخدام</span></div>
             <div class="drawer-item" data-nav="faq"><span class="dr-ic"><i class="fa-solid fa-circle-question"></i></span><span class="dr-lb">الأسئلة الشائعة</span></div>
             <div class="drawer-item" data-nav="about"><span class="dr-ic"><i class="fa-solid fa-circle-info"></i></span><span class="dr-lb">حول التطبيق</span></div>
-        </div>
-        <div class="drawer-foot">
-            <button class="dr-auth-btn" id="logoutDrawerBtn"><span class="dr-ic"><i class="fa-solid fa-right-from-bracket"></i></span><span class="dr-lb">تسجيل الخروج</span></button>
-            <div class="dr-version">الإصدار <span id="drawerVersionText">1.0.0</span></div>
+            <div class="dr-auth-wrap">
+                <button class="dr-auth-btn" id="logoutDrawerBtn"><span class="dr-ic"><i class="fa-solid fa-right-from-bracket"></i></span><span class="dr-lb">تسجيل الخروج</span></button>
+                <div class="dr-version">version <span id="drawerVersionText">1.0.0</span></div>
+            </div>
         </div>
     </div>
 
