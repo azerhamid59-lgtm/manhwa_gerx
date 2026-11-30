@@ -6355,6 +6355,7 @@
         }
 
         function openPdfReader(manhwaId, title, chapterNum, pagesArray, chapterId) {
+            const rsp2 = document.getElementById('readerSettingsPanel'); if (rsp2) rsp2.style.display = 'none';
             pdfReaderState.manhwaId = manhwaId; pdfReaderState.chapterNum = chapterNum; pdfReaderState.pages = pagesArray;
             currentReaderChapterId = chapterId;
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
@@ -6423,6 +6424,8 @@
         }
 
         async function closePdfReader() {
+            const rsp = document.getElementById('readerSettingsPanel'); if (rsp) rsp.style.display = 'none';
+            const rco = document.getElementById('readerChaptersOverlay'); if (rco) rco.style.display = 'none';
             await flushReadingProgressSync();
             readerOpenGeneration++;
             if (window._readerObserver) { window._readerObserver.disconnect(); window._readerObserver = null; }
@@ -6458,7 +6461,7 @@
             document.getElementById('gapValueText').innerText = `${readerSettings.pageGap} مم`;
         }
 
-        function openReaderSettingsPanel() { syncReaderSettingsUI(); document.getElementById('readerSettingsPanel').style.display = 'flex'; }
+        function openReaderSettingsPanel() { const p = document.getElementById('readerSettingsPanel'); if (p.style.display === 'flex') { p.style.display = 'none'; return; } syncReaderSettingsUI(); p.style.display = 'flex'; }
         function closeReaderSettingsPanel() { document.getElementById('readerSettingsPanel').style.display = 'none'; }
         function adjustReaderBrightness(val) { document.getElementById('screenDimmer').style.background = `rgba(0,0,0,${val / 100})`; document.getElementById('autoBrightnessBtn').classList.remove('active'); }
         function toggleAutoBrightness() {
