@@ -730,8 +730,10 @@
         .btn-circle { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .floating-page-counter { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15,15,20,0.85); border: 1px solid var(--border); padding: 4px 16px; border-radius: 16px; font-size: 0.75rem; font-weight: 800; color: #fff; z-index: 5600; backdrop-filter: blur(4px); }
         .screen-dimmer { position: fixed; inset: 0; pointer-events: none; z-index: 5200; background: rgba(0,0,0,0); }
-        .reader-settings-panel { position: fixed; bottom: 0; left: 0; width: 100vw; max-height: 85vh; overflow-y: auto; background: rgba(21,21,26,0.98); backdrop-filter: blur(16px); border-top: 1px solid var(--border); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px 16px 30px; z-index: 7000; display: none; flex-direction: column; gap: 14px; }
-        .settings-panel-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 4px; cursor: pointer; }
+        .reader-settings-panel { position: fixed; bottom: 0; left: 0; width: 100vw; max-height: 62vh; overflow-y: auto; background: rgba(21,21,26,0.98); backdrop-filter: blur(16px); border-top: 1px solid var(--border); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px 16px 30px; z-index: 7000; display: none; flex-direction: column; gap: 14px; }
+        .settings-panel-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: -8px auto 2px; cursor: pointer; box-sizing: content-box; padding: 12px 60px; background-clip: content-box; touch-action: none; }
+        #readerSettingsBackdrop { position: fixed; inset: 0; z-index: 6900; display: none; background: transparent; }
+        .pdf-reader-scroll-box.reader-scroll-locked { overflow: hidden !important; }
         .settings-group-title { font-size: 0.78rem; color: var(--text-secondary); font-weight: 700; margin-bottom: 6px; }
         .settings-options-row { display: flex; gap: 8px; }
         .settings-option-pill { flex: 1; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-primary); padding: 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; text-align: center; cursor: pointer; }
@@ -1682,8 +1684,9 @@
                 </div>
             </div>
             <div class="pdf-reader-scroll-box" id="pdfReaderScrollBox"><div id="pdfPagesContainer"></div></div>
+            <div id="readerSettingsBackdrop" onclick="closeReaderSettingsPanel()"></div>
             <div class="reader-settings-panel" id="readerSettingsPanel">
-                <div class="settings-panel-handle" onclick="closeReaderSettingsPanel()"></div>
+                <div class="settings-panel-handle"></div>
                 <div class="brightness-control-card"><div class="brightness-top-row"><span class="settings-group-title" style="margin-bottom:0;">السطوع</span><div class="auto-brightness-pill-pro" id="autoBrightnessBtn" onclick="toggleAutoBrightness()"><i class="fa-solid fa-wand-magic-sparkles"></i> تلقائي</div></div><div style="display: flex; align-items: center; gap: 10px;"><i class="fa-solid fa-sun" style="color:var(--text-secondary);"></i><input type="range" id="brightnessRangeInput" min="0" max="75" value="0" style="flex:1; accent-color:var(--accent);" oninput="adjustReaderBrightness(this.value)"><i class="fa-solid fa-moon" style="color:var(--text-secondary);"></i></div></div>
                 <div><div class="settings-group-title">اتجاه القراءة</div><div class="settings-options-row"><div class="settings-option-pill active" id="dirVerticalBtn" onclick="setReadDirection('vertical')">عمودي</div><div class="settings-option-pill" id="dirHorizontalBtn" onclick="setReadDirection('horizontal')">أفقي</div></div></div>
                 <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">الضغط للتنقل</div><label class="settings-switch"><input type="checkbox" id="tapToNavigateToggle" checked onchange="toggleTapToNavigate(this)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="tapOptionsRow"><div class="settings-option-pill" id="tapRightBtn" onclick="setTapMode('right')">يمين</div><div class="settings-option-pill" id="tapLeftBtn" onclick="setTapMode('left')">يسار</div><div class="settings-option-pill active" id="tapBothBtn" onclick="setTapMode('both')">كلاهما</div></div></div>
@@ -6355,7 +6358,7 @@
         }
 
         function openPdfReader(manhwaId, title, chapterNum, pagesArray, chapterId) {
-            const rsp2 = document.getElementById('readerSettingsPanel'); if (rsp2) rsp2.style.display = 'none';
+            pfHideReaderSettings();
             pdfReaderState.manhwaId = manhwaId; pdfReaderState.chapterNum = chapterNum; pdfReaderState.pages = pagesArray;
             currentReaderChapterId = chapterId;
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
@@ -6424,7 +6427,7 @@
         }
 
         async function closePdfReader() {
-            const rsp = document.getElementById('readerSettingsPanel'); if (rsp) rsp.style.display = 'none';
+            pfHideReaderSettings();
             const rco = document.getElementById('readerChaptersOverlay'); if (rco) rco.style.display = 'none';
             await flushReadingProgressSync();
             readerOpenGeneration++;
@@ -6461,8 +6464,29 @@
             document.getElementById('gapValueText').innerText = `${readerSettings.pageGap} مم`;
         }
 
-        function openReaderSettingsPanel() { const p = document.getElementById('readerSettingsPanel'); if (p.style.display === 'flex') { p.style.display = 'none'; return; } syncReaderSettingsUI(); p.style.display = 'flex'; }
-        function closeReaderSettingsPanel() { document.getElementById('readerSettingsPanel').style.display = 'none'; }
+        function pfShowReaderSettings() {
+            syncReaderSettingsUI();
+            const p = document.getElementById('readerSettingsPanel'); if (p) { p.style.transform = ''; p.style.display = 'flex'; }
+            const b = document.getElementById('readerSettingsBackdrop'); if (b) b.style.display = 'block';
+            const sb = document.getElementById('pdfReaderScrollBox'); if (sb) sb.classList.add('reader-scroll-locked');
+        }
+        function pfHideReaderSettings() {
+            const p = document.getElementById('readerSettingsPanel'); if (p) { p.style.display = 'none'; p.style.transform = ''; }
+            const b = document.getElementById('readerSettingsBackdrop'); if (b) b.style.display = 'none';
+            const sb = document.getElementById('pdfReaderScrollBox'); if (sb) sb.classList.remove('reader-scroll-locked');
+        }
+        function openReaderSettingsPanel() { const p = document.getElementById('readerSettingsPanel'); if (p && p.style.display === 'flex') { pfHideReaderSettings(); return; } pfShowReaderSettings(); }
+        function closeReaderSettingsPanel() { pfHideReaderSettings(); }
+        (function initReaderSettingsSwipe() {
+            const panel = document.getElementById('readerSettingsPanel'); if (!panel) return;
+            const handle = panel.querySelector('.settings-panel-handle'); if (!handle) return;
+            let startY = 0, dy = 0, dragging = false;
+            handle.addEventListener('pointerdown', (e) => { dragging = true; dy = 0; startY = e.clientY; panel.style.transition = 'none'; try { handle.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); });
+            handle.addEventListener('pointermove', (e) => { if (!dragging) return; dy = Math.max(0, e.clientY - startY); panel.style.transform = `translateY(${dy}px)`; });
+            const endDrag = () => { if (!dragging) return; dragging = false; if (dy > 80 || dy <= 6) { pfHideReaderSettings(); return; } panel.style.transition = 'transform 0.22s ease'; panel.style.transform = ''; setTimeout(() => { panel.style.transition = ''; }, 240); };
+            handle.addEventListener('pointerup', endDrag);
+            handle.addEventListener('pointercancel', endDrag);
+        })();
         function adjustReaderBrightness(val) { document.getElementById('screenDimmer').style.background = `rgba(0,0,0,${val / 100})`; document.getElementById('autoBrightnessBtn').classList.remove('active'); }
         function toggleAutoBrightness() {
             const btn = document.getElementById('autoBrightnessBtn'), range = document.getElementById('brightnessRangeInput');
@@ -6609,7 +6633,7 @@
                         if (readerSettings.scrollbarEnabled) progress.style.display = 'block';
                     } else {
                         topHud.classList.add('hidden'); counter.style.display = 'none';
-                        progress.style.display = 'none'; settings.style.display = 'none';
+                        progress.style.display = 'none'; pfHideReaderSettings();
                     }
                 }, 300);
             };
