@@ -146,17 +146,8 @@
         #lbRoot { padding: 12px 12px 4px; display: flex; flex-direction: column; gap: 9px; }
         #lbRoot:has(.wlt-empty) { min-height: 54vh; justify-content: center; }
         .lb-row { display: flex; align-items: center; gap: 11px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 12px; cursor: pointer; width: 100%; text-align: right; font-family: inherit; color: var(--text-primary); }
-        .lb-hero { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; background: linear-gradient(160deg, var(--acc-12), var(--surface-2) 60%); border: 1px solid var(--acc-35); border-radius: 18px; padding: 18px 14px 14px; cursor: pointer; font-family: inherit; color: var(--text-primary); text-align: center; }
-        .lb-hero-tag { position: absolute; top: 10px; inset-inline-start: 12px; background: var(--accent); color: #fff; font-weight: 800; font-size: 0.78rem; border-radius: 999px; padding: 3px 10px; direction: ltr; }
-        .lb-av.hero { width: 68px; height: 68px; }
-        .lb-av.hero .lb-av-in { font-size: 1.5rem; }
-        .lb-hero-name { font-size: 1.05rem; margin-top: 4px; }
-        .lb-hero-stats { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
-        .lb-hero-stats b { font-size: 1.25rem; font-weight: 800; direction: ltr; unicode-bidi: embed; }
-        .lb-hero-stats i { font-style: normal; color: var(--text-secondary); font-size: 0.74rem; }
-        .lb-hero-stats em { font-style: normal; color: var(--text-secondary); font-size: 0.78rem; }
         .lb-rank { font-weight: 800; font-size: 0.95rem; color: var(--text-secondary); min-width: 30px; text-align: center; direction: ltr; }
-        .lb-rank.r1 { color: #f5c518; }
+        .lb-rank.r1 { color: var(--accent); }
         .lb-rank.r2 { color: #cfd4dc; }
         .lb-rank.r3 { color: #e59a5f; }
         .lb-av { width: 46px; height: 46px; border-radius: 50%; flex: 0 0 auto; display: inline-flex; box-sizing: border-box; }
@@ -3865,19 +3856,6 @@
                 <span class="lb-side"><span class="lb-time">${pfLbTime(r.seconds)}</span><span class="lb-ch">${(r.chapters || 0).toLocaleString('en-US')} فصل</span></span>
             </button>`;
         }
-        function pfLbHeroHtml(r) {
-            const name = r.display_name || r.username || 'مستخدم';
-            const initial = pfEsc(String(name).trim().charAt(0) || '؟');
-            const av = r.avatar_url ? `<img src="${pfEsc(r.avatar_url)}" alt="">` : initial;
-            const lvl = r.role === 'admin' ? '∞ · إدارة' : ('المستوى ' + (r.level || 1));
-            return `<button class="lb-hero" onclick="openUserProfile('${r.user_id}')">
-                <span class="lb-hero-tag">#1</span>
-                <span class="lb-av hero" data-u="${r.user_id}"><span class="lb-av-in">${av}</span></span>
-                <span class="lb-hero-name lb-name" data-u="${r.user_id}">${pfEsc(name)}<span class="lb-badges" data-u="${r.user_id}"></span></span>
-                <span class="lb-lvl">${lvl}</span>
-                <span class="lb-hero-stats"><b>${pfLbTime(r.seconds)}</b><i>وقت القراءة</i><em>${(r.chapters || 0).toLocaleString('en-US')} فصل</em></span>
-            </button>`;
-        }
         function pfDrawLb(data) {
             const root = document.getElementById('lbRoot');
             if (!root) return;
@@ -3885,7 +3863,7 @@
             if (!rows.length) {
                 root.innerHTML = '<div class="wlt-empty">لا قرّاء في هذه الفترة بعد.<br>اقرأ فصلاً وكن أول المتصدرين!</div>';
             } else {
-                root.innerHTML = pfLbHeroHtml(rows[0]) + rows.slice(1).map((r, i) => pfLbRowHtml(r, i + 2)).join('');
+                root.innerHTML = rows.map((r, i) => pfLbRowHtml(r, i + 1)).join('');
                 pfLbApplyShowcases(rows);
             }
             const meBox = document.getElementById('lbMe');
