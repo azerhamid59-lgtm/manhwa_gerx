@@ -881,6 +881,30 @@
             .manhwa-card:active { transform: scale(0.98); }
             .action-card-btn-new:active { background: var(--acc-10); }
         }
+
+        /* ===== Responsive layer: tablets & computers (patch 91) =====
+           Below 700px nothing changes — the phone design stays as approved.
+           Above it the app is one centered column in two steps, and every
+           fixed bar aligns to that column. */
+        @media (min-width: 700px) {
+            .container { max-width: 880px; }
+            .app-header { padding-inline: max(16px, calc((100% - 880px) / 2 + 16px)); }
+            .bottom-nav { left: 50%; transform: translateX(-50%); max-width: 880px; border-inline: 1px solid var(--border); }
+            .manhwa-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+            .advanced-search-modal { padding-inline: max(16px, calc((100% - 880px) / 2 + 16px)); }
+            .comments-bottom-bar { left: 50%; transform: translateX(-50%); max-width: 832px; }
+            .pdf-page-img { width: 100%; max-width: 820px; margin-inline: auto; }
+            .pdf-reader-scroll-box.horizontal-mode .pdf-page-img { flex-basis: min(820px, 100vw); }
+            .pdf-hud-top { padding-inline: max(16px, calc((100% - 820px) / 2)); }
+            .reader-settings-panel { left: 50%; translate: -50% 0; width: 100%; max-width: 500px; border-inline: 1px solid var(--border); }
+        }
+        @media (min-width: 1100px) {
+            .container { max-width: 1120px; }
+            .app-header { padding-inline: max(16px, calc((100% - 1120px) / 2 + 16px)); }
+            .bottom-nav { max-width: 1120px; }
+            .manhwa-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+            .advanced-search-modal { padding-inline: max(16px, calc((100% - 1120px) / 2 + 16px)); }
+        }
     </style>
 </head>
 <body>
