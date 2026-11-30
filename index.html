@@ -636,12 +636,12 @@
         .comments-title-subtitle { display: block; font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
         .comment-sort-dropdown-btn { background: transparent; border: none; color: var(--text-secondary); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.85rem; }
         
-        #independentCommentsList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #independentCommentsList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; margin-inline: -16px; }
 
         .comment-item { background: transparent; border: none; padding: 0 12px; margin-bottom: 16px; display: flex; gap: 10px; position: relative; }
         .comment-bubble { background: var(--surface-2); border-radius: 18px; padding: 9px 13px 10px; max-width: 100%; min-width: 130px; box-sizing: border-box; }
         .comment-item.is-root .comment-bubble { border: 1px solid var(--acc-32); }
-        #commentRepliesList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; }
+        #commentRepliesList { padding: 6px 0 170px; position: relative; z-index: 1; min-height: 50vh; display: flex; flex-direction: column; margin-inline: -16px; }
         .replies-sec-title { padding: 2px 16px 10px; font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); }
         .comment-more-row { margin: -8px 16px 14px; padding-inline-start: 96px; }
         .comment-more-btn { background: none; border: none; color: var(--text-secondary); font-weight: 800; font-size: 0.76rem; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 2px 0; }
@@ -5071,6 +5071,7 @@
             if (viewName === 'privacy') { window.open('https://azerhamid59-lgtm.github.io/manhwa_gerx/privacy.html', '_blank', 'noopener'); return; }
             if (viewName === 'terms') { window.open('https://azerhamid59-lgtm.github.io/manhwa_gerx/terms.html', '_blank', 'noopener'); return; }
             if (viewName === 'faq') { window.open('https://azerhamid59-lgtm.github.io/manhwa_gerx/faq.html', '_blank', 'noopener'); return; }
+            const cbbNav = document.getElementById('commentsBottomBar'); if (cbbNav) cbbNav.style.display = 'none';
             if (document.getElementById('searchPageView').classList.contains('active') && viewName !== 'search') {
                 resetAdvancedSearchModal();
                 document.getElementById('liveSearchInput').value = '';
