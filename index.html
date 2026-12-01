@@ -1851,7 +1851,7 @@
                 const r = sb.getBoundingClientRect();
                 const px = cx - r.left, py = cy - r.top, ratio = readerZoom / old;
                 sb.scrollTop = (sb.scrollTop + py) * ratio - py;
-                sb.scrollLeft = (sb.scrollLeft + px) * ratio - px;
+                sb.scrollLeft = px - (px - sb.scrollLeft) * ratio;
             }
         }
         function resetReaderZoom() { applyReaderZoom(1); }
@@ -6650,7 +6650,7 @@
                 scrollBox._pinchBound = true;
                 let pinchState = null;
                 scrollBox.addEventListener('touchstart', (e) => {
-                    if (e.touches.length === 2) { const dx = e.touches[0].clientX - e.touches[1].clientX; const dy = e.touches[0].clientY - e.touches[1].clientY; pinchState = { d: Math.hypot(dx, dy), z: readerZoom }; }
+                    if (e.touches.length === 2) { scrollBox.style.touchAction = 'none'; const dx = e.touches[0].clientX - e.touches[1].clientX; const dy = e.touches[0].clientY - e.touches[1].clientY; pinchState = { d: Math.hypot(dx, dy), z: readerZoom }; }
                 }, { passive: true });
                 scrollBox.addEventListener('touchmove', (e) => {
                     if (pinchState && e.touches.length === 2) {
@@ -6660,7 +6660,7 @@
                         applyReaderZoom(pinchState.z * Math.hypot(dx, dy) / pinchState.d, cx, cy);
                     }
                 }, { passive: false });
-                const endPinch = (e) => { if (pinchState && e.touches.length < 2) { pinchState = null; lastPinchEnd = Date.now(); } };
+                const endPinch = (e) => { if (pinchState && e.touches.length < 2) { pinchState = null; lastPinchEnd = Date.now(); scrollBox.style.touchAction = ''; } };
                 scrollBox.addEventListener('touchend', endPinch);
                 scrollBox.addEventListener('touchcancel', endPinch);
                 scrollBox.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); applyReaderZoom(readerZoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY); } }, { passive: false });
@@ -6669,7 +6669,7 @@
                 if (Date.now() - lastPinchEnd < 350) return;
                 if (e.target.tagName !== 'IMG') return;
                 const now = Date.now();
-                if (now - lastTap < 300) { if (tapTimer) clearTimeout(tapTimer); tapTimer = null; lastTap = 0; return; }
+                if (now - lastTap < 300) { if (tapTimer) clearTimeout(tapTimer); tapTimer = null; lastTap = 0; if (readerZoom > 1.001) { applyReaderZoom(1); } else { applyReaderZoom(2.2, e.clientX, e.clientY); } return; }
                 lastTap = now;
                 tapTimer = setTimeout(() => {
                     tapTimer = null;
