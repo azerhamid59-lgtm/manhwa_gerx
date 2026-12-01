@@ -721,15 +721,6 @@
         .pdf-page-img { width: 100vw; max-width: 100vw; height: auto; display: block; background: #000; flex-shrink: 0; -webkit-touch-callout: none; user-select: none; opacity: 0; transition: opacity 0.3s ease-in-out; }
         .pdf-page-img.loaded { opacity: 1; }
         #pdfPagesContainer { position: relative; }
-        .tr-layer { position: absolute; display: none; pointer-events: none; z-index: 5; }
-        #pdfPagesContainer.tr-on .tr-layer { display: block; }
-        .tr-bubble { position: absolute; background: #ffffff; color: #16161c; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Cairo', sans-serif; font-weight: 700; line-height: 1.3; padding: 2px 5px; overflow: hidden; direction: rtl; z-index: 0; }
-        .tr-bubble.shape-cloud { border-radius: 47% 53% 60% 40% / 55% 46% 54% 45%; }
-        .tr-bubble.shape-box { border-radius: 3px; }
-        .tr-bubble.shape-burst { background: #ffffff; }
-        .tr-bubble.shape-burst { border-radius: 32% 68% 55% 45% / 45% 38% 62% 55%; }
-        .tr-bubble.dark { background: #141414; color: #ffffff; }
-        .tr-bubble.shape-burst.dark { background: #141414; }
         .pdf-reader-scroll-box.horizontal-mode .pdf-page-img { flex: 0 0 100vw; height: 100vh; object-fit: contain; scroll-snap-align: center; }
         .pdf-hud-top { position: fixed; top: 0; left: 0; width: 100vw; background: rgba(18,18,22,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; z-index: 5500; transition: transform 0.25s ease; }
         .pdf-hud-top.hidden { transform: translateY(-100%); }
@@ -1708,7 +1699,7 @@
                 <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">الضغط للتنقل</div><label class="settings-switch"><input type="checkbox" id="tapToNavigateToggle" checked onchange="toggleTapToNavigate(this)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="tapOptionsRow"><div class="settings-option-pill" id="tapRightBtn" onclick="setTapMode('right')">يمين</div><div class="settings-option-pill" id="tapLeftBtn" onclick="setTapMode('left')">يسار</div><div class="settings-option-pill active" id="tapBothBtn" onclick="setTapMode('both')">كلاهما</div></div></div>
                 <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">شريط التمرير</div><label class="settings-switch"><input type="checkbox" id="scrollbarToggle" checked onchange="toggleScrollbarFeature(this)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="scrollbarPosRow"><div class="settings-option-pill active" id="posBottomBtn" onclick="setScrollbarPosition('bottom')">الأسفل</div><div class="settings-option-pill" id="posTopBtn" onclick="setScrollbarPosition('top')">الأعلى</div></div></div>
                 <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span class="settings-group-title" style="margin-bottom:0;">المسافة بين الصفحات</span><span id="gapValueText" style="font-size:0.75rem; color:var(--accent); font-weight:700;">0 مم</span></div><div style="display: flex; align-items: center; background:var(--bg-main); border:1px solid var(--border); padding:10px 14px; border-radius:12px;"><input type="range" id="pageGapRangeInput" min="0" max="15" value="0" style="width:100%; accent-color:var(--accent);" oninput="adjustPageGap(this.value)"></div></div>
-                <div style="display:flex; flex-direction:column; gap:8px;"><div class="settings-toggle-row"><span>ملء الشاشة</span><label class="settings-switch"><input type="checkbox" id="fullscreenToggle" onchange="toggleFullscreenFeature(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>إبقاء الشاشة مضاءة</span><label class="settings-switch"><input type="checkbox" id="keepScreenOnToggle" checked onchange="toggleKeepScreenOn(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>رقم الصفحة</span><label class="settings-switch"><input type="checkbox" id="showPageNumToggle" checked onchange="togglePageCounterView(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>ترجمة الفقاعات</span><label class="settings-switch"><input type="checkbox" id="translateToggle" onchange="toggleReaderTranslation(this)"><span class="settings-slider"></span></label></div></div>
+                <div style="display:flex; flex-direction:column; gap:8px;"><div class="settings-toggle-row"><span>ملء الشاشة</span><label class="settings-switch"><input type="checkbox" id="fullscreenToggle" onchange="toggleFullscreenFeature(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>إبقاء الشاشة مضاءة</span><label class="settings-switch"><input type="checkbox" id="keepScreenOnToggle" checked onchange="toggleKeepScreenOn(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>رقم الصفحة</span><label class="settings-switch"><input type="checkbox" id="showPageNumToggle" checked onchange="togglePageCounterView(this)"><span class="settings-slider"></span></label></div></div>
             </div>
             <div class="chapters-popup-overlay" id="readerChaptersOverlay" onclick="if (event.target === this) this.style.display='none'">
                 <div class="chapters-popup-drawer">
@@ -1844,7 +1835,7 @@
         appNotifications = appNotifications.filter(n => !deletedNotifIds.includes(n.id));
 
         let notifPreferences = { followed: true, fav: true, news: true }; try { notifPreferences = JSON.parse(localStorage.getItem('mg_notif_prefs')) || { followed: true, fav: true, news: true }; } catch(e) {}
-        let readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, translateBubbles: false }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, translateBubbles: false }; } catch(e) {}
+        let readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; } catch(e) {}
         if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = false;
         if (!readerSettings._defaultsV2) { readerSettings.tapNavigate = false; readerSettings.scrollbarEnabled = false; readerSettings.keepScreenOn = false; readerSettings._defaultsV2 = true; try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
         let pdfReaderState = { manhwaId: null, chapterNum: null, pages: [], hudsVisible: true };
@@ -6473,7 +6464,6 @@
                 scrollBox.dispatchEvent(new Event('scroll'));
             }, 120);
             setupPdfScrollSpy();
-            loadChapterTranslations(chapterId, openGen);
         }
 
         function saveReadingPosition(idx) {
@@ -6510,7 +6500,6 @@
 
         function syncReaderSettingsUI() {
             const ksToggle = document.getElementById('keepScreenOnToggle'); if (ksToggle) ksToggle.checked = readerSettings.keepScreenOn !== false;
-            const trToggle = document.getElementById('translateToggle'); if (trToggle) trToggle.checked = readerSettings.translateBubbles === true;
             document.getElementById('dirVerticalBtn').classList.toggle('active', readerSettings.direction !== 'horizontal');
             document.getElementById('dirHorizontalBtn').classList.toggle('active', readerSettings.direction === 'horizontal');
             const tapToggle = document.getElementById('tapToNavigateToggle');
@@ -6638,74 +6627,6 @@
         function pfReleaseWakeLock() { if (_wakeLockSentinel) { try { _wakeLockSentinel.release(); } catch (e) {} _wakeLockSentinel = null; } }
         function toggleKeepScreenOn(cb) { readerSettings.keepScreenOn = !!cb.checked; saveReaderSettings(); if (cb.checked) pfAcquireWakeLock(); else pfReleaseWakeLock(); }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pfAcquireWakeLock(); });
-        let _trData = null, _trObserver = null;
-        function toggleReaderTranslation(cb) { readerSettings.translateBubbles = !!cb.checked; saveReaderSettings(); applyTranslationVisibility(); }
-        function applyTranslationVisibility() {
-            const c = document.getElementById('pdfPagesContainer'); if (!c) return;
-            c.classList.toggle('tr-on', readerSettings.translateBubbles === true && !!_trData);
-            if (readerSettings.translateBubbles === true && _trData) requestAnimationFrame(syncAllTrLayers);
-        }
-        function syncAllTrLayers() { document.querySelectorAll('#pdfPagesContainer .pdf-page-img').forEach(img => { if (img._trLayer) syncTrLayer(img, img._trLayer); }); }
-        async function loadChapterTranslations(chapterId, gen) {
-            if (_trObserver) { _trObserver.disconnect(); _trObserver = null; }
-            _trData = null; applyTranslationVisibility();
-            if (!chapterId || !db) return;
-            try {
-                const { data, error } = await db.from('chapter_translations').select('pages').eq('chapter_id', chapterId).maybeSingle();
-                if (error || !data || !data.pages) return;
-                if (gen !== undefined && readerOpenGeneration !== gen) return;
-                _trData = { chapterId, pages: data.pages };
-                buildTrLayers();
-                applyTranslationVisibility();
-            } catch (e) {}
-        }
-        function buildTrLayers() {
-            const container = document.getElementById('pdfPagesContainer'); if (!container || !_trData) return;
-            container.querySelectorAll('.tr-layer').forEach(l => l.remove());
-            if (_trObserver) { _trObserver.disconnect(); }
-            _trObserver = new ResizeObserver(entries => { entries.forEach(en => { if (en.target._trLayer) syncTrLayer(en.target, en.target._trLayer); }); });
-            container.querySelectorAll('.pdf-page-img').forEach(img => {
-                const bubbles = _trData.pages[img.getAttribute('data-page-index')] || [];
-                if (!bubbles.length) return;
-                const layer = document.createElement('div'); layer.className = 'tr-layer';
-                bubbles.forEach(b => {
-                    const d = document.createElement('div');
-                    d.className = 'tr-bubble' + (['oval', 'cloud', 'burst', 'box'].includes(b.shape) ? ' shape-' + b.shape : '') + (b.dark ? ' dark' : '');
-                    const gw = Math.min(1000, b.w * 1.18), gh = Math.min(1000, b.h * 1.18);
-                    const gx = Math.min(Math.max(0, b.x + b.w / 2 - gw / 2), 1000 - gw);
-                    const gy = Math.min(Math.max(0, b.y + b.h / 2 - gh / 2), 1000 - gh);
-                    d.style.left = (gx / 10) + '%'; d.style.top = (gy / 10) + '%';
-                    d.style.width = (gw / 10) + '%'; d.style.height = (gh / 10) + '%';
-                    d.textContent = b.text || '';
-                    layer.appendChild(d);
-                });
-                container.appendChild(layer);
-                img._trLayer = layer;
-                _trObserver.observe(img);
-                img.addEventListener('load', () => syncTrLayer(img, layer));
-                syncTrLayer(img, layer);
-            });
-        }
-        function syncTrLayer(img, layer) {
-            const nw = img.naturalWidth, nh = img.naturalHeight;
-            if (!nw || !nh || !img.offsetWidth) { layer.style.visibility = 'hidden'; return; }
-            let bx = img.offsetLeft, by = img.offsetTop, bw = img.offsetWidth, bh = img.offsetHeight;
-            const scrollBox = document.getElementById('pdfReaderScrollBox');
-            if (scrollBox && scrollBox.classList.contains('horizontal-mode')) {
-                const s = Math.min(bw / nw, bh / nh); const dw = nw * s, dh = nh * s;
-                bx += (bw - dw) / 2; by += (bh - dh) / 2; bw = dw; bh = dh;
-            }
-            layer.style.left = bx + 'px'; layer.style.top = by + 'px'; layer.style.width = bw + 'px'; layer.style.height = bh + 'px';
-            layer.style.visibility = 'visible';
-            layer.querySelectorAll('.tr-bubble').forEach(fitTrBubble);
-        }
-        function fitTrBubble(d) {
-            if (!d.clientHeight) return;
-            let size = Math.min(20, Math.max(9, d.clientHeight * (d.classList.contains('shape-box') ? 0.42 : 0.34)));
-            d.style.fontSize = size + 'px';
-            let guard = 0;
-            while ((d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1) && size > 7 && guard++ < 14) { size -= 1; d.style.fontSize = size + 'px'; }
-        }
         function togglePageCounterView(cb) { document.getElementById('floatingPageCounter').style.display = cb.checked ? 'block' : 'none'; }
 
         function setupPdfScrollSpy() {
