@@ -3617,6 +3617,8 @@
             if (err && err.textContent) wrap.classList.add('invalid');
         }
 
+        function setAuthAlert(msg, type) { showAuthAlert(type || 'error', msg); }
+
         function showAuthAlert(type, html) {
             const el = document.getElementById('authAlert');
             if (!el) return;
