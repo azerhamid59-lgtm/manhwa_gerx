@@ -714,7 +714,7 @@
 
         #readerView { position: fixed; inset: 0; background: #000; z-index: 5000; display: none; flex-direction: column; }
         #readerView.active { display: flex; }
-        .pdf-reader-scroll-box { position: relative; width: 100vw; height: 100vh; overflow-y: auto; overflow-x: auto; background: #000; touch-action: pan-x pan-y pinch-zoom; }
+        .pdf-reader-scroll-box { position: relative; width: 100vw; height: 100vh; overflow-y: auto; overflow-x: auto; background: #000; touch-action: pan-x pan-y; }
         .pdf-reader-scroll-box.horizontal-mode { overflow-x: auto !important; overflow-y: auto !important; scroll-snap-type: x mandatory; direction: ltr !important; }
         #pdfPagesContainer { display: flex; flex-direction: column; background: #000; width: 100%; }
         .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer { flex-direction: row !important; width: max-content !important; direction: ltr !important; }
@@ -908,6 +908,11 @@
             .manhwa-grid { grid-template-columns: repeat(5, 1fr); gap: 14px; }
             .advanced-search-modal { padding-inline: max(16px, calc((100% - 1120px) / 2 + 16px)); }
         }
+        /* Reader pinch zoom */
+        .pdf-reader-scroll-box:not(.horizontal-mode) #pdfPagesContainer.zoomed .pdf-page-img { width: calc(100vw * var(--rz, 1)); max-width: none; margin-inline: 0; }
+        @media (min-width: 700px) { .pdf-reader-scroll-box:not(.horizontal-mode) #pdfPagesContainer.zoomed .pdf-page-img { width: calc(min(820px, 100vw) * var(--rz, 1)); } }
+        .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(100vw * var(--rz, 1)); height: calc(100vh * var(--rz, 1)); scroll-snap-align: none; }
+        @media (min-width: 700px) { .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(min(820px, 100vw) * var(--rz, 1)); } }
     </style>
 </head>
 <body>
@@ -1831,6 +1836,25 @@
         let readerSettings = { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: true }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: true }; } catch(e) {}
         if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = true;
         let pdfReaderState = { manhwaId: null, chapterNum: null, pages: [], hudsVisible: true };
+        let readerZoom = 1;
+        let lastPinchEnd = 0;
+        function applyReaderZoom(z, cx, cy) {
+            const container = document.getElementById('pdfPagesContainer');
+            const sb = document.getElementById('pdfReaderScrollBox');
+            if (!container || !sb) return;
+            const old = readerZoom;
+            readerZoom = Math.min(3, Math.max(1, z));
+            container.style.setProperty('--rz', readerZoom);
+            container.classList.toggle('zoomed', readerZoom > 1.001);
+            sb.style.scrollSnapType = readerZoom > 1.001 ? 'none' : '';
+            if (cx !== undefined && readerZoom !== old) {
+                const r = sb.getBoundingClientRect();
+                const px = cx - r.left, py = cy - r.top, ratio = readerZoom / old;
+                sb.scrollTop = (sb.scrollTop + py) * ratio - py;
+                sb.scrollLeft = (sb.scrollLeft + px) * ratio - px;
+            }
+        }
+        function resetReaderZoom() { applyReaderZoom(1); }
 
         let ALL_CATEGORIES = [];
         
@@ -6360,6 +6384,7 @@
         }
 
         function openPdfReader(manhwaId, title, chapterNum, pagesArray, chapterId) {
+            resetReaderZoom();
             pfHideReaderSettings();
             pdfReaderState.manhwaId = manhwaId; pdfReaderState.chapterNum = chapterNum; pdfReaderState.pages = pagesArray;
             currentReaderChapterId = chapterId;
@@ -6500,7 +6525,7 @@
             else { range.value = 0; adjustReaderBrightness(0); }
         }
 
-        function setReadDirection(dir) {
+        function setReadDirection(dir) { resetReaderZoom();
             readerSettings.direction = dir;
             document.getElementById('dirVerticalBtn').classList.toggle('active', dir === 'vertical');
             document.getElementById('dirHorizontalBtn').classList.toggle('active', dir === 'horizontal');
@@ -6621,7 +6646,27 @@
             };
 
             let lastTap = 0, tapTimer = null;
+            if (!scrollBox._pinchBound) {
+                scrollBox._pinchBound = true;
+                let pinchState = null;
+                scrollBox.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 2) { const dx = e.touches[0].clientX - e.touches[1].clientX; const dy = e.touches[0].clientY - e.touches[1].clientY; pinchState = { d: Math.hypot(dx, dy), z: readerZoom }; }
+                }, { passive: true });
+                scrollBox.addEventListener('touchmove', (e) => {
+                    if (pinchState && e.touches.length === 2) {
+                        e.preventDefault();
+                        const dx = e.touches[0].clientX - e.touches[1].clientX; const dy = e.touches[0].clientY - e.touches[1].clientY;
+                        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2; const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+                        applyReaderZoom(pinchState.z * Math.hypot(dx, dy) / pinchState.d, cx, cy);
+                    }
+                }, { passive: false });
+                const endPinch = (e) => { if (pinchState && e.touches.length < 2) { pinchState = null; lastPinchEnd = Date.now(); } };
+                scrollBox.addEventListener('touchend', endPinch);
+                scrollBox.addEventListener('touchcancel', endPinch);
+                scrollBox.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); applyReaderZoom(readerZoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX, e.clientY); } }, { passive: false });
+            }
             scrollBox.onclick = (e) => {
+                if (Date.now() - lastPinchEnd < 350) return;
                 if (e.target.tagName !== 'IMG') return;
                 const now = Date.now();
                 if (now - lastTap < 300) { if (tapTimer) clearTimeout(tapTimer); tapTimer = null; lastTap = 0; return; }
