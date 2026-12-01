@@ -6398,6 +6398,7 @@
             document.getElementById('pdfHudManhwaTitle').innerText = title;
             document.getElementById('pdfHudChapterTitle').innerText = `الفصل ${formatChapterNum(chapterNum)}`;
             document.getElementById('totalPdfPageNum').innerText = pagesArray.length;
+            document.getElementById('currentPdfPageNum').innerText = '1';
 
             const container = document.getElementById('pdfPagesContainer');
             container.innerHTML = '';
@@ -6617,7 +6618,7 @@
             const pages = scrollBox.querySelectorAll('.pdf-page-img');
             const currDisplay = document.getElementById('currentPdfPageNum');
             const thumb = document.getElementById('readerProgressThumb');
-            let activeIdx = 0;
+            let activeIdx = -1;
 
             if (window._readerObserver) window._readerObserver.disconnect();
             const isHorizontal = readerSettings.direction === 'horizontal';
