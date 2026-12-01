@@ -23,8 +23,11 @@
             --acc-55: rgba(227,38,54,0.55); --acc-62: rgba(227,38,54,0.62);
         }
         
-        * { 
-            margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; 
+        * { scrollbar-width: none !important; }
+        *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+        body.kb-open .bottom-nav { display: none !important; }
+        * {
+            margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif;
             -webkit-tap-highlight-color: transparent; 
             -webkit-touch-callout: none !important;
             -webkit-user-select: none !important;
@@ -3948,7 +3951,8 @@
         async function handleLogout() {
             showConfirmationSheet('تسجيل الخروج', 'هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟', 'خروج', async () => {
                 if (db) await db.auth.signOut();
-                currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); 
+                currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
+                try { pfApplyTheme(null); } catch (e) {}
                 updateProfileUI(); navigateTo('home');
             });
         }
@@ -6851,21 +6855,28 @@
             let startX = 0, startY = 0, pulling = false, refreshing = false;
             const indicator = document.getElementById('ptrIndicator');
             const spinner = document.getElementById('ptrIcon');
-            const TRIGGER = 80;
+            const TRIGGER = 70;
+            const ptrAllowed = () => {
+                const rv = document.getElementById('readerView');
+                if (rv && rv.classList.contains('active')) return false;
+                if (document.querySelector('.auth-overlay.open, .modal-overlay[style*="flex"], .sheet-overlay.open')) return false;
+                const hv = document.getElementById('homeView');
+                return !!(hv && hv.classList.contains('active'));
+            };
 
             window.addEventListener('touchstart', (e) => {
-                if (window.scrollY === 0 && !refreshing) { 
-                    startY = e.touches[0].clientY; 
+                if (window.scrollY === 0 && !refreshing && ptrAllowed()) {
+                    startY = e.touches[0].clientY;
                     startX = e.touches[0].clientX;
-                    pulling = false; 
-                }
+                    pulling = false;
+                } else { startY = 0; }
             }, { passive: true });
 
             window.addEventListener('touchmove', (e) => {
                 if (refreshing || window.scrollY > 0 || startY === 0) return;
                 const distY = e.touches[0].clientY - startY;
                 const distX = Math.abs(e.touches[0].clientX - startX);
-                
+
                 if (distY > 5 && distY > distX * 1.5) {
                     pulling = true;
                     const y = Math.min(distY * 0.5, 60);
@@ -6889,7 +6900,8 @@
                         await fetchManhwaFromDB(true);
                         await fetchAnnouncements();
                         await fetchUserDBNotifications();
-                        if (document.getElementById('homeView').classList.contains('active')) renderActiveMainGrid();
+                        if (currentUser) { try { await loadCurrentProfile(); } catch (e) {} }
+                        renderActiveMainGrid();
                     } catch (e) {}
                     setTimeout(() => {
                         refreshing = false;
@@ -6934,25 +6946,54 @@
             }
         }
 
-        async function checkNetworkStatus() {
+        let _netFailCount = 0;
+        let _netGraceUntil = 0;
+        async function _netProbe() {
             try {
-                await fetch('https://www.google.com/generate_204', { mode: 'no-cors', cache: 'no-store' });
-                if (isAppOffline) {
-                    isAppOffline = false;
-                    showNetworkBanner(true);
-                }
-            } catch (error) {
-                if (!isAppOffline) {
-                    isAppOffline = true;
-                    showNetworkBanner(false);
-                }
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 4000);
+                await fetch('https://www.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+                clearTimeout(t);
+                return true;
+            } catch (error) { return false; }
+        }
+        async function checkNetworkStatus() {
+            if (document.hidden) return;
+            if (Date.now() < _netGraceUntil) return;
+            const ok = await _netProbe();
+            if (ok) {
+                _netFailCount = 0;
+                if (isAppOffline) { isAppOffline = false; showNetworkBanner(true); }
+            } else {
+                _netFailCount++;
+                if (_netFailCount >= 2 && !isAppOffline) { isAppOffline = true; showNetworkBanner(false); }
             }
         }
 
         setInterval(checkNetworkStatus, 5000);
-        window.addEventListener('online', checkNetworkStatus);
-        window.addEventListener('offline', () => { isAppOffline = true; showNetworkBanner(false); });
+        window.addEventListener('online', () => { _netFailCount = 0; checkNetworkStatus(); });
+        window.addEventListener('offline', async () => { if (!(await _netProbe()) && !isAppOffline) { isAppOffline = true; showNetworkBanner(false); } });
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) { _netGraceUntil = Date.now() + 2500; _netFailCount = 0; setTimeout(checkNetworkStatus, 2600); }
+        });
         checkNetworkStatus();
+
+        // إخفاء الشريط السفلي أثناء فتح لوحة المفاتيح حتى لا يرتفع فوقها
+        (function initKeyboardNavFix() {
+            let inputFocused = false, vvShrunk = false;
+            const apply = () => document.body.classList.toggle('kb-open', inputFocused || vvShrunk);
+            document.addEventListener('focusin', (e) => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) { inputFocused = true; apply(); } });
+            document.addEventListener('focusout', () => { setTimeout(() => { const a = document.activeElement; inputFocused = !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')); apply(); }, 60); });
+            if (window.visualViewport) {
+                let baseH = window.visualViewport.height;
+                window.visualViewport.addEventListener('resize', () => {
+                    const h = window.visualViewport.height;
+                    if (h > baseH) baseH = h;
+                    vvShrunk = h < baseH * 0.75;
+                    apply();
+                });
+            }
+        })();
 
         setInterval(async () => {
             if (currentUser) {
