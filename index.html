@@ -4950,8 +4950,8 @@
         async function maybeAskPushPermission() {
             if (!pushSupported()) return;
             if (Notification.permission !== 'default') { ensurePushSubscription(); return; }
-            if (localStorage.getItem('mg_push_asked') === '1') return;
-            localStorage.setItem('mg_push_asked', '1');
+            if (localStorage.getItem('mg_push_asked_v2') === '1') return;
+            localStorage.setItem('mg_push_asked_v2', '1');
             try { await Notification.requestPermission(); } catch (e) {}
             ensurePushSubscription();
         }
@@ -7213,7 +7213,7 @@
     <script>
   window.addEventListener('load', function() {
     try { if (new URLSearchParams(location.search).get('open') === 'notifications') { history.replaceState(null, '', location.pathname); setTimeout(function() { if (typeof navigateTo === 'function') navigateTo('notifications'); }, 600); } } catch (e) {}
-    setTimeout(function() { if (typeof maybeAskPushPermission === 'function') maybeAskPushPermission(); }, 1500);
+    window.addEventListener('pointerdown', function() { if (typeof maybeAskPushPermission === 'function') maybeAskPushPermission(); }, { once: true });
   });
     </script>
     <script>
