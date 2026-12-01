@@ -749,8 +749,9 @@
         .brightness-top-row { display: flex; justify-content: space-between; align-items: center; }
         .auto-brightness-pill-pro { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); padding: 5px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
         .auto-brightness-pill-pro.active { background: var(--acc-15); border-color: var(--accent); color: var(--accent); }
-        .chapters-popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 6000; display: none; justify-content: flex-end; }
-        .chapters-popup-drawer { background: var(--bg-card); border-left: 1px solid var(--border); width: 320px; max-width: 85vw; height: 100%; display: flex; flex-direction: column; }
+        .chapters-popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 6000; display: none; justify-content: flex-end; padding: 12px; box-sizing: border-box; }
+        .chapters-popup-drawer { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; width: 300px; max-width: 82vw; height: 100%; display: flex; flex-direction: column; }
+        .chapters-head-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
         .chapters-popup-header { padding: 16px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
         .chapters-popup-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 
@@ -1699,13 +1700,13 @@
                 <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span class="settings-group-title" style="margin-bottom:0;">المسافة بين الصفحات</span><span id="gapValueText" style="font-size:0.75rem; color:var(--accent); font-weight:700;">0 مم</span></div><div style="display: flex; align-items: center; background:var(--bg-main); border:1px solid var(--border); padding:10px 14px; border-radius:12px;"><input type="range" id="pageGapRangeInput" min="0" max="15" value="0" style="width:100%; accent-color:var(--accent);" oninput="adjustPageGap(this.value)"></div></div>
                 <div style="display:flex; flex-direction:column; gap:8px;"><div class="settings-toggle-row"><span>ملء الشاشة</span><label class="settings-switch"><input type="checkbox" id="fullscreenToggle" onchange="toggleFullscreenFeature(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>إبقاء الشاشة مضاءة</span><label class="settings-switch"><input type="checkbox" id="keepScreenOnToggle" checked onchange="toggleKeepScreenOn(this)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>رقم الصفحة</span><label class="settings-switch"><input type="checkbox" id="showPageNumToggle" checked onchange="togglePageCounterView(this)"><span class="settings-slider"></span></label></div></div>
             </div>
-            <div class="chapters-popup-overlay" id="readerChaptersOverlay">
+            <div class="chapters-popup-overlay" id="readerChaptersOverlay" onclick="if (event.target === this) this.style.display='none'">
                 <div class="chapters-popup-drawer">
                     <div class="chapters-popup-header">
                         <span>قائمة الفصول</span>
-                        <div style="display:flex; gap:16px;">
-                            <button class="header-action-icon" onclick="toggleReaderSort()" title="ترتيب"><i class="fa-solid fa-sort"></i></button>
-                            <button class="header-action-icon" onclick="document.getElementById('readerChaptersOverlay').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+                        <div style="display:flex; gap:20px;">
+                            <button class="chapters-head-btn" onclick="toggleReaderSort()" title="ترتيب"><i class="fa-solid fa-sort"></i></button>
+                            <button class="chapters-head-btn" onclick="document.getElementById('readerChaptersOverlay').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
                         </div>
                     </div>
                     <div class="chapters-popup-body" id="readerChaptersPopupList"></div>
