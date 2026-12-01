@@ -1769,6 +1769,7 @@
 
         window.onerror = async function(message, source, lineno, colno, error) {
             if (typeof db === 'undefined' || !db) return;
+            if (String(message).includes('ServiceWorker')) return;
             try {
                 const userId = currentUser?.id || localStorage.getItem('mg_user_identifier');
                 await db.from('error_logs').insert([{
@@ -1782,6 +1783,7 @@
 
         window.addEventListener('unhandledrejection', async function(event) {
             if (typeof db === 'undefined' || !db) return;
+            if (String(event.reason?.message || event.reason || '').includes('ServiceWorker')) return;
             try {
                 const userId = currentUser?.id || localStorage.getItem('mg_user_identifier');
                 await db.from('error_logs').insert([{
@@ -7170,8 +7172,8 @@
         });
     </script>
     <script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/manhwa_gerx/sw.js');
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    navigator.serviceWorker.register('/manhwa_gerx/sw.js').catch(function() {});
   }
     </script>
 </body>
