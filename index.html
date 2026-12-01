@@ -1265,13 +1265,6 @@
                 </div>
                 <div class="notifications-actions-row"><button class="notif-action-btn" id="markAllReadBtn"><i class="fa-solid fa-check-double"></i> قراءة الكل</button><button class="notif-icon-only-btn" id="clearOldNotifsBtn"><i class="fa-solid fa-trash-can"></i></button></div>
             </div>
-            <div id="pushNotifRow" style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 4px; border-bottom:1px solid var(--border); margin-bottom:10px;">
-                <div>
-                    <div style="font-weight:800; font-size:0.9rem;"><i class="fa-solid fa-mobile-screen-button" style="color:var(--accent);"></i> إشعارات الجهاز</div>
-                    <div id="pushNotifStatus" style="font-size:0.76rem; color:var(--text-secondary); margin-top:2px;">تصلك التنبيهات حتى والتطبيق مغلق تماماً.</div>
-                </div>
-                <button id="pushNotifBtn" class="btn-sm" onclick="toggleDevicePush()" style="flex-shrink:0;">تفعيل</button>
-            </div>
             <div id="notificationsListContainer"></div>
         </div>
         
@@ -2146,6 +2139,7 @@
                     role: 'user', created_at: currentUser.created_at || null, email: currentUser.email || null
                 };
             }
+            ensurePushSubscription();
             applyIdentityToChrome();
             pfApplyMyTheme();
             pfApplyDrawerShowcase(true);
@@ -4940,36 +4934,27 @@
             const { error } = await db.from('push_subscriptions').upsert([{ user_id: currentUser.id, endpoint: sub.endpoint, p256dh: (j.keys && j.keys.p256dh) || '', auth: (j.keys && j.keys.auth) || '', user_agent: navigator.userAgent }], { onConflict: 'endpoint' });
             if (error) console.warn('push subscription save failed:', error.message);
         }
-        async function refreshPushUi() {
-            const btn = document.getElementById('pushNotifBtn'), st = document.getElementById('pushNotifStatus');
-            if (!btn || !st) return;
-            if (!pushSupported()) { btn.style.display = 'none'; st.textContent = 'هذا المتصفح لا يدعم إشعارات الجهاز.'; return; }
-            if (Notification.permission === 'denied') { btn.style.display = 'none'; st.textContent = 'الإشعارات محظورة من إعدادات المتصفح — فعّلها من هناك أولاً.'; return; }
-            const reg = await getPushRegistration();
-            const sub = reg ? await reg.pushManager.getSubscription() : null;
-            if (sub) { btn.style.display = ''; btn.textContent = 'إيقاف'; st.textContent = 'مفعّلة على هذا الجهاز — تصلك التنبيهات حتى والتطبيق مغلق.'; savePushSubscription(sub); }
-            else { btn.style.display = ''; btn.textContent = 'تفعيل'; st.textContent = 'تصلك التنبيهات حتى والتطبيق مغلق تماماً.'; }
-        }
-        window.toggleDevicePush = async function() {
-            const st = document.getElementById('pushNotifStatus');
-            if (!currentUser) { if (st) st.textContent = 'سجّل الدخول أولاً لتفعيل إشعارات الجهاز.'; return; }
-            const reg = await getPushRegistration();
-            if (!reg) { if (st) st.textContent = 'تعذّر الوصول إلى خدمة الإشعارات في هذا المتصفح.'; return; }
-            const existing = await reg.pushManager.getSubscription();
-            if (existing) {
-                const ep = existing.endpoint;
-                try { await existing.unsubscribe(); } catch (e) {}
-                if (db) { const { error } = await db.from('push_subscriptions').delete().eq('endpoint', ep); if (error) console.warn('push delete failed:', error.message); }
-                refreshPushUi(); return;
-            }
-            const perm = await Notification.requestPermission();
-            if (perm !== 'granted') { refreshPushUi(); return; }
+        // Silent: if permission is already granted, make sure this device is subscribed.
+        async function ensurePushSubscription() {
+            if (!pushSupported() || !currentUser) return;
+            if (Notification.permission !== 'granted') return;
             try {
-                const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
+                const reg = await getPushRegistration(); if (!reg) return;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
                 await savePushSubscription(sub);
-            } catch (e) { console.warn('push subscribe failed:', e); }
-            refreshPushUi();
-        };
+            } catch (e) { console.warn('push ensure failed:', e); }
+        }
+        // One-time automatic permission ask on first app open — never shown again,
+        // whatever the user answers (the flag is set before asking).
+        async function maybeAskPushPermission() {
+            if (!pushSupported()) return;
+            if (Notification.permission !== 'default') { ensurePushSubscription(); return; }
+            if (localStorage.getItem('mg_push_asked') === '1') return;
+            localStorage.setItem('mg_push_asked', '1');
+            try { await Notification.requestPermission(); } catch (e) {}
+            ensurePushSubscription();
+        }
 
         async function fetchUserDBNotifications() {
             if (!db || !currentUser) return;
@@ -5300,7 +5285,6 @@
                 document.getElementById('downloadsView').classList.add('active'); renderDownloadsList();
             } else if (viewName === 'notifications') {
                 document.getElementById('notificationsView').classList.add('active'); 
-                refreshPushUi();
                 await fetchUserDBNotifications(); 
                 renderNotificationsList();
             } else if (viewName === 'profile') {
@@ -7229,6 +7213,7 @@
     <script>
   window.addEventListener('load', function() {
     try { if (new URLSearchParams(location.search).get('open') === 'notifications') { history.replaceState(null, '', location.pathname); setTimeout(function() { if (typeof navigateTo === 'function') navigateTo('notifications'); }, 600); } } catch (e) {}
+    setTimeout(function() { if (typeof maybeAskPushPermission === 'function') maybeAskPushPermission(); }, 1500);
   });
     </script>
     <script>
