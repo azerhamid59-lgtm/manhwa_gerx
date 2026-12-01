@@ -2124,13 +2124,18 @@
             if (!res.error && res.data) {
                 currentProfile = res.data;
                 if (!currentProfile.email && currentUser.email) currentProfile.email = currentUser.email;
+                const _gAvatar = (currentUser.user_metadata && (currentUser.user_metadata.avatar_url || currentUser.user_metadata.picture)) || null;
+                if (!currentProfile.avatar_url && _gAvatar) {
+                    currentProfile.avatar_url = _gAvatar;
+                    db.from('profiles').update({ avatar_url: _gAvatar }).eq('id', currentUser.id).then(({ error }) => { if (error) console.warn('avatar sync failed:', error.message); });
+                }
                 if (currentProfile.username) localStorage.setItem('mg_username', currentProfile.username);
             } else {
                 currentProfile = {
                     id: currentUser.id,
                     username: currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم'),
                     display_name: currentUser.user_metadata?.display_name || null,
-                    bio: null, avatar_url: null, cover_url: null,
+                    bio: null, avatar_url: (currentUser.user_metadata && (currentUser.user_metadata.avatar_url || currentUser.user_metadata.picture)) || null, cover_url: null,
                     role: 'user', created_at: currentUser.created_at || null, email: currentUser.email || null
                 };
             }
