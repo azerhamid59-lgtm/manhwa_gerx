@@ -13,7 +13,7 @@ self.addEventListener('push', (event) => {
   const options = {
     body: data.body || '',
     icon: '/manhwa_gerx/icon.png',
-    badge: '/manhwa_gerx/icon.png',
+    badge: '/manhwa_gerx/badge.png',
     dir: 'rtl',
     lang: 'ar',
     tag: data.tag || undefined,
