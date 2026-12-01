@@ -4924,7 +4924,7 @@
         }
 
         // ===== إشعارات الجهاز (Web Push) =====
-        const VAPID_PUBLIC_KEY = 'BGfBFH34DRXnd-_7l2K-bor0WG5J99AKQzFe60eRIgGePdqNE8PV9CfQMHilmfIL2v2zNeKOwPF1zDMWHTUi9kQ';
+        const VAPID_PUBLIC_KEY = 'BIO8h7ErjrkMCXLboQMi6G_wQ5mGpV6opKw9cgCvRv2eDEzmlKHNnI2JPBh7WJ5GkQq8NprFvKh1_VM1lCg_8dM';
         function pushSupported() { return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
         function urlBase64ToUint8Array(base64String) { const padding = '='.repeat((4 - base64String.length % 4) % 4); const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/'); const raw = atob(base64); const arr = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i); return arr; }
         async function getPushRegistration() { try { return await navigator.serviceWorker.getRegistration('/manhwa_gerx/'); } catch (e) { return null; } }
@@ -4941,6 +4941,15 @@
             try {
                 const reg = await getPushRegistration(); if (!reg) return;
                 let sub = await reg.pushManager.getSubscription();
+                if (sub) {
+                    try {
+                        const cur = (sub.options && sub.options.applicationServerKey) ? new Uint8Array(sub.options.applicationServerKey) : null;
+                        const want = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+                        let same = !!cur && cur.length === want.length;
+                        if (same) { for (let i = 0; i < want.length; i++) { if (cur[i] !== want[i]) { same = false; break; } } }
+                        if (!same) { await sub.unsubscribe(); sub = null; }
+                    } catch (e) {}
+                }
                 if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY) });
                 await savePushSubscription(sub);
             } catch (e) { console.warn('push ensure failed:', e); }
