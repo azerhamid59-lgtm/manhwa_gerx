@@ -730,7 +730,7 @@
         .btn-circle { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .floating-page-counter { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: rgba(15,15,20,0.85); border: 1px solid var(--border); padding: 4px 16px; border-radius: 16px; font-size: 0.75rem; font-weight: 800; color: #fff; z-index: 5600; backdrop-filter: blur(4px); }
         .screen-dimmer { position: fixed; inset: 0; pointer-events: none; z-index: 5200; background: rgba(0,0,0,0); }
-        .reader-settings-panel { position: fixed; bottom: 0; left: 0; width: 100vw; max-height: 62vh; overflow-y: auto; background: rgba(21,21,26,0.98); backdrop-filter: blur(16px); border-top: 1px solid var(--border); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px 16px 30px; z-index: 7000; display: none; flex-direction: column; gap: 14px; }
+        .reader-settings-panel { position: fixed; bottom: 0; left: 0; width: 100vw; max-height: 65vh; overflow-y: auto; background: rgba(21,21,26,0.98); backdrop-filter: blur(16px); border-top: 1px solid var(--border); border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px 16px 30px; z-index: 7000; display: none; flex-direction: column; gap: 14px; }
         .settings-panel-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: -8px auto 2px; cursor: pointer; box-sizing: content-box; padding: 12px 60px; background-clip: content-box; touch-action: none; }
         #readerSettingsBackdrop { position: fixed; inset: 0; z-index: 6900; display: none; background: transparent; }
         .pdf-reader-scroll-box.reader-scroll-locked { overflow: hidden !important; }
@@ -1833,8 +1833,9 @@
         appNotifications = appNotifications.filter(n => !deletedNotifIds.includes(n.id));
 
         let notifPreferences = { followed: true, fav: true, news: true }; try { notifPreferences = JSON.parse(localStorage.getItem('mg_notif_prefs')) || { followed: true, fav: true, news: true }; } catch(e) {}
-        let readerSettings = { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: true }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: true, tapMode: 'both', scrollbarEnabled: true, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: true }; } catch(e) {}
-        if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = true;
+        let readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; } catch(e) {}
+        if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = false;
+        if (!readerSettings._defaultsV2) { readerSettings.tapNavigate = false; readerSettings.scrollbarEnabled = false; readerSettings.keepScreenOn = false; readerSettings._defaultsV2 = true; try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
         let pdfReaderState = { manhwaId: null, chapterNum: null, pages: [], hudsVisible: true };
         let readerZoom = 1;
         let lastPinchEnd = 0;
@@ -6521,9 +6522,10 @@
         function adjustReaderBrightness(val) { document.getElementById('screenDimmer').style.background = `rgba(0,0,0,${val / 100})`; document.getElementById('autoBrightnessBtn').classList.remove('active'); }
         function toggleAutoBrightness() {
             const btn = document.getElementById('autoBrightnessBtn'), range = document.getElementById('brightnessRangeInput');
-            btn.classList.toggle('active');
-            if (btn.classList.contains('active')) { range.value = 15; adjustReaderBrightness(15); }
-            else { range.value = 0; adjustReaderBrightness(0); }
+            const on = btn.classList.toggle('active');
+            const val = on ? 15 : 0;
+            range.value = val;
+            document.getElementById('screenDimmer').style.background = `rgba(0,0,0,${val / 100})`;
         }
 
         function setReadDirection(dir) { resetReaderZoom();
