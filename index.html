@@ -4971,29 +4971,40 @@
         function isNativeApp() { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } }
         let _nativePushStarted = false;
         let _fcmToken = null;
-        async function saveDeviceToken() {
-            if (!_fcmToken || !currentUser || !db) return;
+        async function npDiag(step, detail) {
             try {
-                const { error } = await db.from('device_tokens').upsert([{ user_id: currentUser.id, token: _fcmToken, platform: 'android', updated_at: new Date().toISOString() }], { onConflict: 'user_id,token' });
-                if (error) console.warn('device token save failed:', error.message);
+                if (!db) return;
+                await db.from('error_logs').insert([{ error_message: '[NP] ' + step, error_stack: String(detail || '').slice(0, 900), user_agent: navigator.userAgent, user_id: (currentUser && currentUser.id) || localStorage.getItem('mg_user_identifier') || null }]);
             } catch (e) {}
         }
+        async function saveDeviceToken() {
+            if (!_fcmToken || !currentUser || !db) { npDiag('save-skip', 'token=' + !!_fcmToken + ' user=' + !!currentUser + ' db=' + !!db); return; }
+            try {
+                const { error } = await db.from('device_tokens').upsert([{ user_id: currentUser.id, token: _fcmToken, platform: 'android', updated_at: new Date().toISOString() }], { onConflict: 'user_id,token' });
+                if (error) { console.warn('device token save failed:', error.message); npDiag('save-error', error.message); }
+                else npDiag('save-ok', 'len=' + _fcmToken.length);
+            } catch (e) { npDiag('save-throw', String(e && e.message || e)); }
+        }
         async function initNativePush() {
-            if (!isNativeApp() || _nativePushStarted) return;
+            if (_nativePushStarted) return;
             _nativePushStarted = true;
+            npDiag('start', 'cap=' + !!window.Capacitor + ' native=' + isNativeApp() + ' ua=' + navigator.userAgent.slice(0, 120));
+            if (!isNativeApp()) return;
             try { _fcmToken = localStorage.getItem('mg_fcm_token') || null; } catch (e) {}
             try {
                 const PN = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+                npDiag('plugin', PN ? 'found' : 'MISSING plugins=' + (window.Capacitor.Plugins ? Object.keys(window.Capacitor.Plugins).join(',') : 'none'));
                 if (!PN) return;
-                PN.addListener('registration', (t) => { _fcmToken = t.value; try { localStorage.setItem('mg_fcm_token', t.value); } catch (e) {} saveDeviceToken(); });
-                PN.addListener('registrationError', (e) => { console.warn('native push registration error', e); });
+                PN.addListener('registration', (t) => { _fcmToken = t.value; try { localStorage.setItem('mg_fcm_token', t.value); } catch (e) {} npDiag('token', 'len=' + (t.value || '').length); saveDeviceToken(); });
+                PN.addListener('registrationError', (e) => { console.warn('native push registration error', e); npDiag('regerror', JSON.stringify(e).slice(0, 500)); });
                 PN.addListener('pushNotificationActionPerformed', (a) => {
                     try { const u = a && a.notification && a.notification.data && a.notification.data.url; if (u) window.location.href = u; } catch (e) {}
                 });
                 let perm = await PN.checkPermissions();
-                if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') { perm = await PN.requestPermissions(); }
-                if (perm.receive === 'granted') { await PN.register(); }
-            } catch (e) { console.warn('native push init failed:', e); }
+                npDiag('perm-check', perm && perm.receive);
+                if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') { perm = await PN.requestPermissions(); npDiag('perm-after', perm && perm.receive); }
+                if (perm.receive === 'granted') { await PN.register(); npDiag('register', 'called'); }
+            } catch (e) { console.warn('native push init failed:', e); npDiag('init-throw', String(e && e.message || e)); }
         }
 
         async function fetchUserDBNotifications() {
@@ -7254,7 +7265,7 @@
   window.addEventListener('load', function() {
     try { if (new URLSearchParams(location.search).get('open') === 'notifications') { history.replaceState(null, '', location.pathname); setTimeout(function() { if (typeof navigateTo === 'function') navigateTo('notifications'); }, 600); } } catch (e) {}
     window.addEventListener('pointerdown', function() { if (typeof maybeAskPushPermission === 'function') maybeAskPushPermission(); }, { once: true });
-    window.addEventListener('DOMContentLoaded', function() { if (typeof initNativePush === 'function') initNativePush(); });
+    if (document.readyState === 'loading') { window.addEventListener('DOMContentLoaded', function() { if (typeof initNativePush === 'function') initNativePush(); }); } else if (typeof initNativePush === 'function') { initNativePush(); }
   });
     </script>
     <script>
