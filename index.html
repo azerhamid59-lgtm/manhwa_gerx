@@ -749,8 +749,8 @@
         .brightness-top-row { display: flex; justify-content: space-between; align-items: center; }
         .auto-brightness-pill-pro { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); padding: 5px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
         .auto-brightness-pill-pro.active { background: var(--acc-15); border-color: var(--accent); color: var(--accent); }
-        .chapters-popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 6000; display: none; justify-content: flex-end; padding: 12px; box-sizing: border-box; }
-        .chapters-popup-drawer { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; width: 300px; max-width: 82vw; height: 100%; display: flex; flex-direction: column; }
+        .chapters-popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 6000; display: none; justify-content: flex-end; }
+        .chapters-popup-drawer { background: var(--bg-card); border-left: 1px solid var(--border); width: 290px; max-width: 80vw; height: 100%; display: flex; flex-direction: column; }
         .chapters-head-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.95rem; flex-shrink: 0; }
         .chapters-popup-header { padding: 16px; background: var(--bg-header); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
         .chapters-popup-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -1704,7 +1704,7 @@
                 <div class="chapters-popup-drawer">
                     <div class="chapters-popup-header">
                         <span>قائمة الفصول</span>
-                        <div style="display:flex; gap:20px;">
+                        <div style="display:flex; gap:10px;">
                             <button class="chapters-head-btn" onclick="toggleReaderSort()" title="ترتيب"><i class="fa-solid fa-sort"></i></button>
                             <button class="chapters-head-btn" onclick="document.getElementById('readerChaptersOverlay').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
                         </div>
