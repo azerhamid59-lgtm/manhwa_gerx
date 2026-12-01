@@ -911,7 +911,7 @@
         /* Reader pinch zoom */
         .pdf-reader-scroll-box:not(.horizontal-mode) #pdfPagesContainer.zoomed .pdf-page-img { width: calc(100vw * var(--rz, 1)); max-width: none; margin-inline: 0; }
         @media (min-width: 700px) { .pdf-reader-scroll-box:not(.horizontal-mode) #pdfPagesContainer.zoomed .pdf-page-img { width: calc(min(820px, 100vw) * var(--rz, 1)); } }
-        .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(100vw * var(--rz, 1)); height: calc(100vh * var(--rz, 1)); scroll-snap-align: none; }
+        .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(100vw * var(--rz, 1)); max-width: none; height: calc(100vh * var(--rz, 1)); scroll-snap-align: none; }
         @media (min-width: 700px) { .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(min(820px, 100vw) * var(--rz, 1)); } }
     </style>
 </head>
@@ -1851,7 +1851,8 @@
                 const r = sb.getBoundingClientRect();
                 const px = cx - r.left, py = cy - r.top, ratio = readerZoom / old;
                 sb.scrollTop = (sb.scrollTop + py) * ratio - py;
-                sb.scrollLeft = px - (px - sb.scrollLeft) * ratio;
+                if (sb.classList.contains('horizontal-mode')) { sb.scrollLeft = (sb.scrollLeft + px) * ratio - px; }
+                else { sb.scrollLeft = px - (px - sb.scrollLeft) * ratio; }
             }
         }
         function resetReaderZoom() { applyReaderZoom(1); }
