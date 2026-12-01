@@ -2141,6 +2141,7 @@
             }
             ensurePushSubscription();
             initNativePush();
+            saveDeviceToken();
             applyIdentityToChrome();
             pfApplyMyTheme();
             pfApplyDrawerShowcase(true);
@@ -4969,18 +4970,22 @@
         // ===== إشعارات التطبيق الأصلي (Capacitor + FCM) =====
         function isNativeApp() { try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch (e) { return false; } }
         let _nativePushStarted = false;
+        let _fcmToken = null;
+        async function saveDeviceToken() {
+            if (!_fcmToken || !currentUser || !db) return;
+            try {
+                const { error } = await db.from('device_tokens').upsert([{ user_id: currentUser.id, token: _fcmToken, platform: 'android', updated_at: new Date().toISOString() }], { onConflict: 'user_id,token' });
+                if (error) console.warn('device token save failed:', error.message);
+            } catch (e) {}
+        }
         async function initNativePush() {
-            if (!isNativeApp() || _nativePushStarted || !currentUser || !db) return;
+            if (!isNativeApp() || _nativePushStarted) return;
             _nativePushStarted = true;
+            try { _fcmToken = localStorage.getItem('mg_fcm_token') || null; } catch (e) {}
             try {
                 const PN = window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
                 if (!PN) return;
-                PN.addListener('registration', async (t) => {
-                    try {
-                        const { error } = await db.from('device_tokens').upsert([{ user_id: currentUser.id, token: t.value, platform: 'android', updated_at: new Date().toISOString() }], { onConflict: 'user_id,token' });
-                        if (error) console.warn('device token save failed:', error.message);
-                    } catch (e) {}
-                });
+                PN.addListener('registration', (t) => { _fcmToken = t.value; try { localStorage.setItem('mg_fcm_token', t.value); } catch (e) {} saveDeviceToken(); });
                 PN.addListener('registrationError', (e) => { console.warn('native push registration error', e); });
                 PN.addListener('pushNotificationActionPerformed', (a) => {
                     try { const u = a && a.notification && a.notification.data && a.notification.data.url; if (u) window.location.href = u; } catch (e) {}
@@ -7249,6 +7254,7 @@
   window.addEventListener('load', function() {
     try { if (new URLSearchParams(location.search).get('open') === 'notifications') { history.replaceState(null, '', location.pathname); setTimeout(function() { if (typeof navigateTo === 'function') navigateTo('notifications'); }, 600); } } catch (e) {}
     window.addEventListener('pointerdown', function() { if (typeof maybeAskPushPermission === 'function') maybeAskPushPermission(); }, { once: true });
+    window.addEventListener('DOMContentLoaded', function() { if (typeof initNativePush === 'function') initNativePush(); });
   });
     </script>
     <script>
