@@ -6272,9 +6272,14 @@ await loadRecommendationsView();
         async function deleteMyComment(commentId) {
             closeOptionsModal();
             showConfirmationSheet('حذف التعليق', 'هل أنت متأكد من رغبتك في حذف هذا التعليق؟', 'حذف', async () => {
+                if (db && currentUser) {
+                    try {
+                        const { data, error } = await db.from('comments').update({ is_deleted: true }).eq('id', commentId).select('id');
+                        if (error || !data || data.length === 0) { console.error('comment delete failed', error); return; }
+                    } catch (e) { console.error(e); return; }
+                }
                 currentWorkComments = currentWorkComments.filter(c => c.id != commentId);
                 pfRefreshCommentsViews();
-                if (db && currentUser) { try { await db.from('comments').update({ is_deleted: true }).eq('id', commentId).eq('user_id', currentUser.id); } catch (e) { console.error(e); } }
             });
         }
 
@@ -6310,13 +6315,16 @@ await loadRecommendationsView();
 
             if (editingCommentId) {
                 const editId = editingCommentId;
+                let comm = currentWorkComments.find(c => c.id == editId);
+                if (comm && db && currentUser) {
+                    try {
+                        const { data, error } = await db.from('comments').update({ text: text }).eq('id', editId).select('id');
+                        if (error || !data || data.length === 0) { console.error('comment edit failed', error); return; }
+                    } catch (e) { console.error(e); return; }
+                }
                 editingCommentId = null;
                 document.getElementById('indepSendCommentBtn').innerHTML = `<i class="fa-solid fa-paper-plane"></i>`;
-                let comm = currentWorkComments.find(c => c.id == editId);
-                if (comm) {
-                    comm.text = text;
-                    if (db && currentUser) { try { await db.from('comments').update({ text: text }).eq('id', editId).eq('user_id', currentUser.id); } catch (e) { console.error(e); } }
-                }
+                if (comm) comm.text = text;
                 input.value = '';
                 pfRefreshCommentsViews();
                 return;
