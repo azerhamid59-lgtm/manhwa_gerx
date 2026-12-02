@@ -5404,6 +5404,31 @@
             }
         }
 
+
+        async function loadRecommendationsView() {
+                const recContainer = document.getElementById('recommendationsView');
+            recContainer.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التوصيات...</div>';
+            try {
+                const { data: recData, error } = await db.from('recommendations').select('manhwa_id');
+                if (!error && recData) {
+                    await fetchManhwaFromDB();
+                    const recIds = recData.map(r => r.manhwa_id);
+                    const recommendedItems = currentManhwaList.filter(m => recIds.includes(m.id));
+                    
+                    if (recommendedItems.length === 0) {
+                        recContainer.innerHTML = '<p class="empty-state-text">لا توجد توصيات حالياً.</p>';
+                    } else {
+                        recContainer.innerHTML = '<h3 class="section-title" style="margin-bottom: 16px;"><i class="fa-solid fa-wand-magic-sparkles"></i> مقترحة لك</h3><div id="recGridContainer"></div>';
+                        renderGridIntoContainer(recommendedItems, document.getElementById('recGridContainer'), true); 
+                    }
+                } else {
+                    recContainer.innerHTML = '<p class="empty-state-text">تعذر تحميل التوصيات.</p>';
+                }
+            } catch (err) {
+                recContainer.innerHTML = '<p class="empty-state-text">حدث خطأ.</p>';
+            }
+        }
+
         async function navigateTo(viewName) {
             // [FIX] الصفحات القانونية أصبحت صفحات خارجية على GitHub Pages
             if (viewName === 'privacy') { window.open('https://azerhamid59-lgtm.github.io/manhwa_gerx/privacy.html', '_blank', 'noopener'); return; }
@@ -5445,27 +5470,7 @@
                 document.getElementById('recommendationsView').classList.add('active');
                 document.getElementById('navRecs').classList.add('active');
                 
-                const recContainer = document.getElementById('recommendationsView');
-                recContainer.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التوصيات...</div>';
-                try {
-                    const { data: recData, error } = await db.from('recommendations').select('manhwa_id');
-                    if (!error && recData) {
-                        await fetchManhwaFromDB();
-                        const recIds = recData.map(r => r.manhwa_id);
-                        const recommendedItems = currentManhwaList.filter(m => recIds.includes(m.id));
-                        
-                        if (recommendedItems.length === 0) {
-                            recContainer.innerHTML = '<p class="empty-state-text">لا توجد توصيات حالياً.</p>';
-                        } else {
-                            recContainer.innerHTML = '<h3 class="section-title" style="margin-bottom: 16px;"><i class="fa-solid fa-wand-magic-sparkles"></i> مقترحة لك</h3><div id="recGridContainer"></div>';
-                            renderGridIntoContainer(recommendedItems, document.getElementById('recGridContainer'), true); 
-                        }
-                    } else {
-                        recContainer.innerHTML = '<p class="empty-state-text">تعذر تحميل التوصيات.</p>';
-                    }
-                } catch (err) {
-                    recContainer.innerHTML = '<p class="empty-state-text">حدث خطأ.</p>';
-                }
+await loadRecommendationsView();
             } else if (viewName === 'fav') {
                 previousSearchQueryLocation = 'fav';
                 document.getElementById('favView').classList.add('active');
@@ -7040,12 +7045,32 @@
             const indicator = document.getElementById('ptrIndicator');
             const spinner = document.getElementById('ptrIcon');
             const TRIGGER = 70;
+            const PTR_REFRESHERS = {
+                homeView: async () => { await fetchManhwaFromDB(true); await fetchAnnouncements(); await fetchUserDBNotifications(); if (currentUser) { try { await loadCurrentProfile(); } catch (e) {} } renderActiveMainGrid(); },
+                recommendationsView: async () => { await loadRecommendationsView(); },
+                favView: async () => { await fetchUserLibrary(); },
+                readingHistoryView: async () => { loadReadingHistoryView(); },
+                myRequestsView: async () => { fetchUserRequests(); },
+                historyView: async () => { renderHistoryList(); },
+                downloadsView: async () => { renderDownloadsList(); },
+                notificationsView: async () => { await fetchUserDBNotifications(); renderNotificationsList(); },
+                profileView: async () => { if (currentUser) { try { await loadCurrentProfile(); } catch (e) {} } updateProfileUI(); renderProfilePage(); },
+                achievementsView: async () => { loadAchievementsPanel(); },
+                storeView: async () => { loadStorePage(); },
+                tasksView: async () => { loadTasksPage(); },
+                leaderboardView: async () => { loadLeaderboardPage(); },
+                walletView: async () => { loadWalletView(); },
+                detailsView: async () => { if (!currentOpenManhwaId) return; const wasChapters = document.getElementById('tabChaptersBtn').classList.contains('active'); await openDetails(currentOpenManhwaId); if (wasChapters) { const b = document.getElementById('tabChaptersBtn'); if (b) b.click(); } },
+                commentsPageView: async () => { await fetchIndependentComments(currentOpenManhwaId, currentCommentTargetChapterNum); },
+                commentRepliesView: async () => { await fetchIndependentComments(currentOpenManhwaId, currentCommentTargetChapterNum); renderCommentReplies(); },
+                publicProfileView: async () => { const r = document.getElementById('publicProfileRoot'); if (r && r.dataset.uid) await openUserProfile(r.dataset.uid); },
+            };
             const ptrAllowed = () => {
                 const rv = document.getElementById('readerView');
                 if (rv && rv.classList.contains('active')) return false;
                 if (document.querySelector('.auth-overlay.open, .modal-overlay[style*="flex"], .sheet-overlay.open')) return false;
-                const hv = document.getElementById('homeView');
-                return !!(hv && hv.classList.contains('active'));
+                const av = document.querySelector('.view.active');
+                return !!(av && PTR_REFRESHERS[av.id]);
             };
 
             window.addEventListener('touchstart', (e) => {
@@ -7081,11 +7106,8 @@
                     spinner.classList.add('spinning');
                     indicator.style.transform = `translate(-50%, 40px)`;
                     try {
-                        await fetchManhwaFromDB(true);
-                        await fetchAnnouncements();
-                        await fetchUserDBNotifications();
-                        if (currentUser) { try { await loadCurrentProfile(); } catch (e) {} }
-                        renderActiveMainGrid();
+                        const av = document.querySelector('.view.active');
+                        if (av && PTR_REFRESHERS[av.id]) await PTR_REFRESHERS[av.id]();
                     } catch (e) {}
                     setTimeout(() => {
                         refreshing = false;
