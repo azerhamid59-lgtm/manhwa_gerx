@@ -57,7 +57,7 @@
             width: 44px; height: 44px; border-radius: 50%;
             background: var(--bg-card); border: 1px solid var(--border);
             display: flex; align-items: center; justify-content: center;
-            z-index: 2000; opacity: 0; pointer-events: none;
+            z-index: 2000; opacity: 0; pointer-events: none; will-change: transform;
             transition: opacity 0.2s, transform 0.15s ease-out;
             box-shadow: 0 4px 15px rgba(0,0,0,0.5);
         }
@@ -2440,6 +2440,7 @@
             input.disabled = false;
         }
 
+        let _pfXpCache = null;
         let _pfXpLoaded = false;
         let _pfXpInFlight = null;
 
@@ -2457,7 +2458,7 @@
             <div class="pf-xp-main">
                 <div class="pf-xp-top"><span class="pf-xp-rank">المستوى ${x.level} · ${pfEsc(x.rank_ar || '')}</span><span class="pf-xp-total">${(x.total_xp || 0).toLocaleString('en-US')} XP</span></div>
                 <div class="pf-ach-bar"><i style="width:${pct}%"></i></div>
-                <div class="pf-xp-sub">${x.level >= 200 ? 'بلغت الحد الأقصى للمستويات' : (x.xp_into_level || 0).toLocaleString('en-US') + ' / ' + (x.xp_span || 0).toLocaleString('en-US') + ' XP نحو المستوى ' + (x.level + 1)}</div>
+                <div class="pf-xp-sub">${x.level >= 200 ? 'بلغت الحد الأقصى للمستويات' : '<span dir="ltr">' + (x.xp_into_level || 0).toLocaleString('en-US') + ' / ' + (x.xp_span || 0).toLocaleString('en-US') + ' XP</span> نحو المستوى ' + (x.level + 1)}</div>
             </div>`;
         }
 
@@ -3336,10 +3337,12 @@
             } catch (e) { /* stats stay as placeholders if a count fails */ }
         }
 
+        let _lastProfileSig = '';
         function renderProfilePage() {
             const root = document.getElementById('profileRoot');
             if (!root) return;
             if (!currentUser) {
+                _lastProfileSig = '';
                 root.innerHTML = `
                 <div class="pf-guest">
                     <img class="app-ic" src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="Manhwa Gerx">
@@ -3350,11 +3353,22 @@
                 return;
             }
             if (!currentProfile) {
+                _lastProfileSig = '';
                 root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.6rem;"></i><p style="margin-top:12px;">جاري تحميل ملفك الشخصي...</p></div>';
                 loadCurrentProfile();
                 return;
             }
             const p = currentProfile;
+            const _pfSig = [p.id, p.display_name, p.username, p.bio, p.avatar_url, p.cover_url, p.role, p.is_private, p.hide_favorites, p.hide_history, p.hide_stats, p.hide_username,
+                JSON.stringify(_pfStatsCache), _pfXpCache ? _pfXpCache.level + '/' + _pfXpCache.total_xp + '/' + _pfXpCache.is_admin : '',
+                _pfWalletCache ? _pfWalletCache.coins + '/' + _pfWalletCache.gems + '/' + _pfWalletCache.is_admin : '',
+                JSON.stringify(_pfIdentityCache.get(p.id) || null)].join('|');
+            if (_pfSig === _lastProfileSig && root.querySelector('.pf-wrap')) {
+                loadProfileStats();
+                pfEvaluateAchievements().finally(() => pfEvaluateXp()); pfLoadWalletChips();
+                return;
+            }
+            _lastProfileSig = _pfSig;
             const join = pfJoinLabel(p.created_at);
             root.innerHTML = `
             <div class="pf-wrap">
@@ -5334,13 +5348,27 @@
         }
 
         let _lastGridSig = '';
+        let _lastGridSetSig = '';
         function renderActiveMainGrid() {
             const container = document.getElementById('mainContainerView'); if (!container) return;
-            if (filteredManhwaList.length === 0) { _lastGridSig = ''; container.innerHTML = '<p class="empty-state-text">لا توجد أعمال.</p>'; return; }
-            const sig = currentViewMode + '|' + JSON.stringify(activeFilters) + '|' + filteredManhwaList.map(i => i.id + ':' + (i.rating_average || 0) + ':' + ((i.chapters || []).length)).join('|');
+            if (filteredManhwaList.length === 0) { _lastGridSig = ''; _lastGridSetSig = ''; container.innerHTML = '<p class="empty-state-text">لا توجد أعمال.</p>'; return; }
+            const parts = filteredManhwaList.map(i => i.id + ':' + (i.rating_average || 0) + ':' + ((i.chapters || []).length));
+            const sig = currentViewMode + '|' + JSON.stringify(activeFilters) + '|' + parts.join('|');
             mgBootReady('grid');
             if (sig === _lastGridSig && container.children.length > 0) return;
-            _lastGridSig = sig;
+            const setSig = currentViewMode + '|' + JSON.stringify(activeFilters) + '|' + parts.slice().sort().join('|');
+            if (setSig === _lastGridSetSig) {
+                const wrap = container.querySelector('.manhwa-grid, .manhwa-list-horizontal');
+                if (wrap && wrap.children.length === filteredManhwaList.length) {
+                    const byId = {};
+                    wrap.querySelectorAll('[data-mid]').forEach(n => { byId[n.getAttribute('data-mid')] = n; });
+                    const frag = document.createDocumentFragment();
+                    let ok = true;
+                    for (const it of filteredManhwaList) { const n = byId[it.id]; if (!n) { ok = false; break; } frag.appendChild(n); }
+                    if (ok) { wrap.appendChild(frag); _lastGridSig = sig; return; }
+                }
+            }
+            _lastGridSig = sig; _lastGridSetSig = setSig;
             renderGridIntoContainer(filteredManhwaList, container);
         }
 
@@ -5362,7 +5390,7 @@
                     const ratingDisplay = item.rating_count > 0 ? item.rating_average.toFixed(1) : '0.0';
                     const safeTitle = escapeHtml(item.title);
                     
-                    html += `<div class="manhwa-card" onclick="openDetails('${item.id}')">
+                    html += `<div class="manhwa-card" data-mid="${item.id}" onclick="openDetails('${item.id}')">
                         <div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><div class="badges-container"><span class="card-badge">${escapeHtml(item.status || 'مستمرة')}</span>${item.isNew ? '<span class="badge-new">جديد</span>' : ''}</div></div>
                         <div class="manhwa-info"><div class="manhwa-title" title="${safeTitle}">${safeTitle}</div><div class="manhwa-sub-info"><span class="manhwa-chap">${lastChap}</span><span><i class="fa-solid fa-star" style="color:#f1c40f; font-size:0.5rem;"></i> ${ratingDisplay}</span></div></div>
                     </div>`;
@@ -5378,7 +5406,7 @@
                     const ratingDisplay = item.rating_count > 0 ? item.rating_average.toFixed(1) : '0.0';
                     const safeTitle = escapeHtml(item.title);
                     
-                    html += `<div class="manhwa-horizontal-card" onclick="openDetails('${item.id}')">
+                    html += `<div class="manhwa-horizontal-card" data-mid="${item.id}" onclick="openDetails('${item.id}')">
                         <div class="horiz-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><div class="badges-container"><span class="card-badge">${escapeHtml(item.status || 'مستمرة')}</span>${item.isNew ? '<span class="badge-new">جديد</span>' : ''}</div></div>
                         <div class="horiz-details"><div><div class="horiz-title">${safeTitle}</div><div class="horiz-categories">${cats}</div></div><div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${lastChap}</span><span>${escapeHtml(item.type || 'مانهوا كورية')}</span><span><i class="fa-solid fa-star" style="color:#f1c40f;"></i> ${ratingDisplay}</span></div></div>
                     </div>`;
@@ -5654,7 +5682,7 @@ await loadRecommendationsView();
                 const chaps = item.chapters || [];
                 const rawLastNum = chaps.length ? Math.max(...chaps.map(c => parseFloat(c.num) || 0)) : 0;
                 const lastChap = rawLastNum > 0 ? `الفصل ${formatChapterNum(rawLastNum)}` : 'قريباً';
-                grid.innerHTML += `<div class="manhwa-card" onclick="openDetails('${item.id}')"><div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><span class="card-badge" style="position:absolute; top:3px; right:3px;">${escapeHtml(item.status || 'مستمرة')}</span></div><div class="manhwa-info"><div class="manhwa-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div><div class="manhwa-sub-info"><span class="manhwa-chap">${lastChap}</span><span><i class="fa-solid fa-star" style="color:#f1c40f; font-size:0.5rem;"></i> ${ratingDisplay}</span></div></div></div>`; 
+                grid.innerHTML += `<div class="manhwa-card" data-mid="${item.id}" onclick="openDetails('${item.id}')"><div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><span class="card-badge" style="position:absolute; top:3px; right:3px;">${escapeHtml(item.status || 'مستمرة')}</span></div><div class="manhwa-info"><div class="manhwa-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div><div class="manhwa-sub-info"><span class="manhwa-chap">${lastChap}</span><span><i class="fa-solid fa-star" style="color:#f1c40f; font-size:0.5rem;"></i> ${ratingDisplay}</span></div></div></div>`; 
             });
         }
 
