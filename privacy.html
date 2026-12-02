@@ -282,9 +282,17 @@ a:hover {
 /* NO TEXT SELECTION */
 
 * {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+* { -webkit-tap-highlight-color: transparent !important; }
+*:focus { outline: none !important; }
+input, textarea {
+  -webkit-user-select: text !important;
+  user-select: text !important;
 }
 
 /* BACK TO APP BUTTON */
@@ -506,9 +514,8 @@ a, button {
         <strong>رموز الإشعارات:</strong>
         عند تفعيل الإشعارات يُحفظ رمز جهاز
         (عبر خدمة Firebase Cloud Messaging)
-        و/أو اشتراك إشعارات المتصفح، لغرض وحيد
-        هو إيصال التنبيهات إلى جهازك، ويُحذف
-        عند تعطيل الإشعارات أو تسجيل الخروج.
+        لغرض وحيد هو إيصال التنبيهات إلى جهازك،
+        ويُحذف عند تعطيل الإشعارات أو تسجيل الخروج.
       </li>
 
       <li>
@@ -656,13 +663,13 @@ a, button {
 
   <section class="section" id="cookies">
 
-    <h2>6. ملفات تعريف الارتباط والتقنيات المشابهة</h2>
+    <h2>6. التخزين المحلي والتقنيات المشابهة</h2>
 
     <p>
-      قد تستخدم بعض الخدمات أو التقنيات المرتبطة
-      بالتطبيق وسائل تقنية لحفظ التفضيلات أو تذكر
-      حالة تسجيل الدخول أو تحسين تجربة الاستخدام.
-      ويختلف ذلك حسب الخدمة والميزة المستخدمة.
+      يحفظ التطبيق محليًا على جهازك بعض التفضيلات
+      وحالة تسجيل الدخول وبيانات الاستخدام اللازمة
+      لعمله، ويمكنك مسحها في أي وقت من إعدادات
+      التطبيق أو بحذف بياناته من إعدادات هاتفك.
     </p>
 
   </section>

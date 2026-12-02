@@ -28,10 +28,14 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  scrollbar-width: none !important;
 }
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+* { -webkit-tap-highlight-color: transparent !important; }
+*:focus { outline: none !important; }
 
 a, button {
   -webkit-user-select: none !important;
@@ -668,7 +672,7 @@ a:hover {
 
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>هل يوجد تطبيق أندرويد لـ Manhwa Gerx؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
-      <div class="faq-a"><div class="faq-a-inner">نعم، يتوفر Manhwa Gerx كتطبيق أندرويد أصلي يعمل بنفس حسابك وبياناتك، وتصلك فيه الإشعارات أصلية حتى والتطبيق مغلق. ويمكنك أيضًا الاستمرار من المتصفح بنفس الحساب دون أي فرق في المحتوى.</div></div>
+      <div class="faq-a"><div class="faq-a-inner">نعم، يتوفر Manhwa Gerx كتطبيق أندرويد أصلي يعمل بنفس حسابك وبياناتك، وتصلك فيه الإشعارات أصلية حتى والتطبيق مغلق. </div></div>
     </div>
   </section>
 
@@ -810,7 +814,7 @@ a:hover {
 
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>التطبيق لا يحمّل أو تظهر صفحة فارغة، ما الحل؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
-      <div class="faq-a"><div class="faq-a-inner">حدّث الصفحة أولًا، وتأكد من اتصالك بالإنترنت، وإن استمرت المشكلة امسح ذاكرة التخزين المؤقت للمتصفح ثم أعد المحاولة.</div></div>
+      <div class="faq-a"><div class="faq-a-inner">أعد تشغيل التطبيق أولًا، وتأكد من اتصالك بالإنترنت، وإن استمرت المشكلة امسح بيانات التطبيق من إعدادات هاتفك ثم أعد المحاولة.</div></div>
     </div>
 
     <div class="faq-item">
@@ -825,7 +829,7 @@ a:hover {
 
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>هل يعمل التطبيق على الهاتف والحاسوب؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
-      <div class="faq-a"><div class="faq-a-inner">نعم، التطبيق مصمم ليعمل على الهواتف والأجهزة اللوحية والحواسيب عبر المتصفح، وتوجد أيضًا نسخة هاتف للأندرويد.</div></div>
+      <div class="faq-a"><div class="faq-a-inner">نعم، التطبيق مصمم ليعمل على الهواتف والأجهزة اللوحية التي تعمل بنظام أندرويد.</div></div>
     </div>
   </section>
 

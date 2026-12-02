@@ -298,9 +298,17 @@ a:hover {
   }
 }
 * {
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  scrollbar-width: none !important;
+}
+*::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+* { -webkit-tap-highlight-color: transparent !important; }
+*:focus { outline: none !important; }
+input, textarea {
+  -webkit-user-select: text !important;
+  user-select: text !important;
 }
 
 .back-btn {
@@ -549,7 +557,7 @@ a, button {
 
       <li>استقبال الإشعارات المتعلقة بالتطبيق: رسائل الترحيب وإعلانات الإدارة وفصول الأعمال المفضلة فقط.</li>
 
-      <li>استخدام التطبيق كتطبيق أندرويد أصلي أو عبر المتصفح بنفس الحساب.</li>
+      <li>استخدام التطبيق بنفس حسابك على أجهزتك.</li>
 
       <li>نظام النقاط والمستويات والإنجازات والمهام اليومية والأسبوعية.</li>
 
