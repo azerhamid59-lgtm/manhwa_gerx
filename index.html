@@ -3130,7 +3130,7 @@
             ACC_ALPHAS.forEach(a => rootEl.style.removeProperty(accVarName(a)));
             if (!css) {
                 try { localStorage.removeItem('mg_theme_cache'); } catch (e) {}
-                try { window.Capacitor?.Plugins?.StatusBar?.setBackgroundColor({ color: '#131318' }); } catch (e) {}
+                try { const sb0 = window.Capacitor?.Plugins?.StatusBar; sb0?.setBackgroundColor({ color: '#131318' }); sb0?.setStyle({ style: 'DARK' }); } catch (e) {}
                 return;
             }
             const rgb = pfAccentRgb(css.accent);
@@ -3139,7 +3139,7 @@
             if (css.card) rootEl.style.setProperty('--surface-2', css.card);
             if (css.border) rootEl.style.setProperty('--border-color', css.border);
             try { localStorage.setItem('mg_theme_cache', JSON.stringify(css)); } catch (e) {}
-            try { window.Capacitor?.Plugins?.StatusBar?.setBackgroundColor({ color: css.header || '#131318' }); } catch (e) {}
+            try { const sb1 = window.Capacitor?.Plugins?.StatusBar; sb1?.setBackgroundColor({ color: css.header || '#131318' }); sb1?.setStyle({ style: 'DARK' }); } catch (e) {}
         }
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
