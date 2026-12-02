@@ -4020,7 +4020,7 @@
         (function initNativeStatusBar() {
             if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar)) return;
             const sb = Capacitor.Plugins.StatusBar;
-            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'LIGHT' }); sb.setBackgroundColor({ color: '#131318' }); } catch (e) {} };
+            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'DARK' }); sb.setBackgroundColor({ color: '#131318' }); } catch (e) {} };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
             else apply();
         })();
