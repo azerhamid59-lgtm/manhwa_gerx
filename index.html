@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ManhwaGerx</title>
+    <title>Manhwa Gerx</title>
     <link rel="icon" type="image/png" sizes="512x512" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
     <link rel="apple-touch-icon" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
     <link rel="manifest" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/manifest.webmanifest">
@@ -25,6 +25,7 @@
         
         * { scrollbar-width: none !important; }
         *::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+        html, body { overscroll-behavior: none; overscroll-behavior-y: none; }
         body.kb-open .bottom-nav { display: none !important; }
         input[type="search"], #liveSearchInput, #chapterSearchInputFlex { -webkit-user-select: text !important; user-select: text !important; }
         * { -webkit-tap-highlight-color: transparent !important; }
@@ -88,7 +89,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 50vh;
+            min-height: 68vh;
             width: 100%;
             color: var(--text-secondary);
             font-size: 0.95rem;
@@ -372,7 +373,7 @@
         .wlt-row .amt.in { color: #4ade80; }
         .wlt-row .amt.out { color: #f87171; }
         .wlt-row .bal { color: var(--text-secondary); font-size: 0.72rem; text-align: end; margin-top: 2px; }
-        .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; }
+        .wlt-empty { text-align: center; color: var(--text-secondary); padding: 34px 30px; font-size: 0.9rem; line-height: 1.9; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 38vh; }
         .wlt-more { display: block; margin: 14px auto 26px; background: none; border: 1px solid var(--border-color); color: var(--text-primary); border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 0.85rem; cursor: pointer; }
         .pf-cover-chips { position: absolute; top: 10px; left: 10px; display: flex; gap: 8px; z-index: 5; direction: ltr; }
         .wlt-store-entry { display: flex; align-items: center; justify-content: space-between; width: calc(100% - 24px); margin: 10px 12px 0; padding: 13px 14px; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 14px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem; font-weight: 800; cursor: pointer; }
@@ -546,9 +547,9 @@
         .notif-action-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 0.75rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; height: 36px; white-space: nowrap; }
         .notif-icon-only-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .notif-tabs { display: flex; gap: 8px; padding: 2px 12px 10px; }
-        .notif-tab { position: relative; flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px 7px; color: var(--text-primary); font-family: inherit; font-weight: 700; font-size: 0.78rem; cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px; }
+        .notif-tab { position: relative; flex: 1; background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 999px; padding: 8px 4px; color: var(--text-secondary); font-family: inherit; font-weight: 700; font-size: 0.8rem; cursor: pointer; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px; }
         .notif-tab i { font-size: 0.85rem; }
-        .notif-tab.active { border-color: var(--accent); background: var(--acc-10); color: var(--accent); }
+        .notif-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
         .notif-tab-badge { position: absolute; top: -9px; inset-inline-start: 10px; min-width: 23px; height: 23px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid var(--bg-main); }
         .notification-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; position: relative; }
         .notification-item.unread { border-color: var(--accent); }
@@ -673,7 +674,7 @@
         .comment-name-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .comment-you { font-size: 0.62rem; background: var(--acc-12); color: var(--accent); padding: 1px 7px; border-radius: 8px; font-weight: 800; }
         .pf-admin-ic { color: #4ade80; font-size: 0.85rem; margin-inline-start: 2px; }
-        .comments-empty { text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.9; min-height: 52vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .comments-empty { text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.9; min-height: 68vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .comments-empty i { font-size: 2.4rem; opacity: 0.45; display: block; margin-bottom: 10px; }
         .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; }
         .comment-time { font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; }
@@ -1127,7 +1128,7 @@
     <header class="app-header" id="appHeaderElement">
         <div class="header-right">
             <button class="header-action-icon" id="openDrawerBtn"><i class="fa-solid fa-bars"></i></button>
-            <div class="logo-image-style" data-nav="home"><span class="part-white">Manhwa</span><span class="part-pink">Gerx</span></div>
+            <div class="logo-image-style" data-nav="home"><span class="part-white">Manhwa</span> <span class="part-pink">Gerx</span></div>
         </div>
         <div class="header-left-tools">
             <button class="header-action-icon" id="headerSearchBtn"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -1584,7 +1585,7 @@
             </div>
             <div class="legal-wrapper">
                 <div class="legal-header">
-                    <div class="logo-image-style" style="font-size:2rem; margin-bottom: 10px;"><span class="part-white">Manhwa</span><span class="part-pink">Gerx</span></div>
+                    <div class="logo-image-style" style="font-size:2rem; margin-bottom: 10px;"><span class="part-white">Manhwa</span> <span class="part-pink">Gerx</span></div>
                     <h1 id="aboutTitleText" style="display:none;">حول التطبيق</h1>
                     <p id="aboutDateText" style="display:none;">جاري التحميل...</p>
                 </div>
@@ -1929,6 +1930,7 @@
         let backButtonPressed = false;
         history.pushState(null, null, location.href);
         window.onpopstate = function () {
+            if (window._mgNativeBack) return;
             // Re-arm the trap WITHOUT traversing: history.go(1) triggers a second popstate,
             // which would run this handler twice per back press and break the exit logic.
             history.pushState(null, null, location.href);
@@ -1961,6 +1963,30 @@
                 }
             }
         };
+
+        // Native hardware back (Capacitor App plugin): deterministic handling inside the app.
+        // Reader -> close it; sub-view -> home; home -> exit toast, second press exits for real.
+        (function initNativeBackButton() {
+            const App = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
+            if (!App || !App.addListener) return;
+            window._mgNativeBack = true;
+            App.addListener('backButton', () => {
+                const auth = document.getElementById('authOverlay');
+                if (auth && getComputedStyle(auth).display !== 'none') { closeAuthOverlay(); return; }
+                if (document.getElementById('readerView').classList.contains('active')) { closePdfReader(); return; }
+                const activeView = document.querySelector('.view.active');
+                if (activeView && activeView.id !== 'homeView') { navigateTo('home'); return; }
+                if (activeView && activeView.id === 'homeView') {
+                    if (backButtonPressed) { App.exitApp(); }
+                    else {
+                        backButtonPressed = true;
+                        const toast = document.getElementById('exitToast');
+                        toast.classList.add('show');
+                        setTimeout(() => { backButtonPressed = false; toast.classList.remove('show'); }, 2000);
+                    }
+                }
+            });
+        })();
 
         function showConfirmationSheet(title, desc, btnText, action) {
             document.getElementById('confirmSheetTitle').innerText = title;
@@ -2166,7 +2192,13 @@
             try { return new Date(iso).toLocaleDateString('ar', { month: 'long', year: 'numeric' }); } catch (e) { return ''; }
         }
 
-        async function loadCurrentProfile() {
+        let _pfLoadPromise = null;
+        function loadCurrentProfile() {
+            if (_pfLoadPromise) return _pfLoadPromise;
+            _pfLoadPromise = loadCurrentProfileImpl().finally(() => { _pfLoadPromise = null; });
+            return _pfLoadPromise;
+        }
+        async function loadCurrentProfileImpl() {
             if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); switchNotifIdentity(null); return; }
             _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
@@ -3263,7 +3295,7 @@
             if (!currentUser) {
                 root.innerHTML = `
                 <div class="pf-guest">
-                    <img class="app-ic" src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="ManhwaGerx">
+                    <img class="app-ic" src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="Manhwa Gerx">
                     <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:8px;">أنت تتصفح كزائر</h2>
                     <p style="color:var(--text-secondary); font-size:0.9rem; line-height:1.9; margin-bottom:22px;">سجّل الدخول لتصل إلى ملفك الشخصي ومكتبتك وسجل قراءتك وطلباتك.</p>
                     <button class="auth-btn btn-ax-primary" onclick="renderAuthModalState('main')">تسجيل الدخول / إنشاء حساب</button>
@@ -3593,7 +3625,11 @@
                     await checkUserBanStatus(); loadCurrentProfile(); 
                 } else { currentUser = null; }
                 
+                let _lastAuthUid = null;
                 db.auth.onAuthStateChange(async (event, session) => {
+                    const _sessUid = (session && session.user) ? session.user.id : null;
+                    if (_sessUid && _sessUid === _lastAuthUid && event !== 'SIGNED_IN') { currentUser = session.user; return; }
+                    _lastAuthUid = _sessUid;
                     if (event === 'PASSWORD_RECOVERY') { renderAuthModalState('new-password'); }
                     if (event === 'SIGNED_IN') { try { closeAuthOverlay(); } catch (e) {} }
                     if (session && session.user) {
@@ -3735,7 +3771,7 @@
 
         function authColumn(o) {
             return `<div class="ax-wrap">
-                <div class="ax-logo-badge"><img src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="ManhwaGerx"></div>
+                <div class="ax-logo-badge"><img src="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png" alt="Manhwa Gerx"></div>
                 <h2 class="ax-title">${o.title}</h2>
                 <p class="ax-subtitle">${o.subtitle}</p>
                 <div class="auth-alert" id="authAlert"></div>
@@ -3775,7 +3811,7 @@
             } else if (state === 'register') {
                 box.innerHTML = authColumn({
                     title: 'إنشاء حساب',
-                    subtitle: 'انضم إلى مجتمع قرّاء ManhwaGerx',
+                    subtitle: 'انضم إلى مجتمع قرّاء Manhwa Gerx',
                     formHTML: `
                         ${authGoogleBlock()}
                         ${axField({ id: 'regUsernameInput', type: 'text', label: 'اسم المستخدم', placeholder: 'اسم المستخدم', autocomplete: 'username', oninput: 'validateRegisterFormInputs()' })}
@@ -3938,7 +3974,7 @@
                 }
                 if (data.session) {
                     closeAuthOverlay();
-                    showToast('تم إنشاء حسابك بنجاح. أهلاً بك في ManhwaGerx!', 'success');
+                    showToast('تم إنشاء حسابك بنجاح. أهلاً بك في Manhwa Gerx!', 'success');
                     updateProfileUI();
                 } else {
                     _authSentContext = 'confirm';
