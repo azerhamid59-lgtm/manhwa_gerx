@@ -5086,6 +5086,12 @@
             } catch (e) { console.warn('native push init failed:', e); }
         }
 
+        function parseReplyMarker(msg) {
+            const m = /\[\[m=([0-9a-f-]{36});c=([0-9.]*);r=([0-9a-f-]{36})\]\]/i.exec(msg || '');
+            if (!m) return null;
+            return { manhwaId: m[1], chNum: m[2] === '' ? null : parseFloat(m[2]), rootId: m[3], clean: (msg || '').replace(m[0], '').trim() };
+        }
+
         async function fetchUserDBNotifications() {
             if (!db || !currentUser) return;
             try {
@@ -5107,14 +5113,19 @@
                         // Deduplication check
                         const exists = appNotifications.some(n => n.desc === cleanMsg && n.title === cleanTitle);
                         if (!exists) {
+                            const isReply = cleanTitle.includes('رد جديد');
+                            const pm = isReply ? parseReplyMarker(cleanMsg) : null;
                             appNotifications.unshift({
                                 id: notif.id,
                                 title: cleanTitle,
-                                desc: cleanMsg,
+                                desc: pm ? pm.clean : cleanMsg,
                                 time: new Date(notif.created_at).toLocaleDateString('en-GB'),
                                 rawTime: new Date(notif.created_at).getTime(),
                                 unread: true,
-                                type: cleanTitle.includes('رد جديد') ? 'reply' : 'system'
+                                type: isReply ? 'reply' : 'system',
+                                manhwaId: pm ? pm.manhwaId : undefined,
+                                chNum: pm ? pm.chNum : undefined,
+                                rootId: pm ? pm.rootId : undefined
                             });
                             addedAny = true;
                         }
@@ -5182,14 +5193,19 @@
                     
                     const exists = appNotifications.some(n => n.desc === cleanMsg && n.title === cleanTitle);
                     if (!exists) {
+                        const isReply = cleanTitle.includes('رد جديد');
+                        const pm = isReply ? parseReplyMarker(cleanMsg) : null;
                         appNotifications.unshift({
                             id: payload.new.id,
                             title: cleanTitle,
-                            desc: cleanMsg,
+                            desc: pm ? pm.clean : cleanMsg,
                             time: new Date().toLocaleDateString('en-GB'),
                             rawTime: Date.now(),
                             unread: true,
-                            type: cleanTitle.includes('رد جديد') ? 'reply' : 'system'
+                            type: isReply ? 'reply' : 'system',
+                            manhwaId: pm ? pm.manhwaId : undefined,
+                            chNum: pm ? pm.chNum : undefined,
+                            rootId: pm ? pm.rootId : undefined
                         });
                         persistNotifs();
                         renderNotificationsList();
@@ -5586,6 +5602,13 @@
         async function handleNotificationClick(notifId, manhwaId, chNum) {
             const notif = appNotifications.find(n => n.id == notifId);
             if (notif) { notif.unread = false; persistNotifs(); renderNotificationsList(); }
+            if (notif && notif.type === 'reply' && notif.manhwaId) {
+                if (notif.chNum !== null && notif.chNum !== undefined) await openCommentsPageForChapter(notif.manhwaId, notif.chNum);
+                else await openCommentsPageForWork(notif.manhwaId);
+                const root = (typeof currentWorkComments !== 'undefined' ? currentWorkComments : []).find(c => c.id === notif.rootId);
+                if (root && typeof openCommentReplies === 'function') openCommentReplies(root.id, root.username, false);
+                return;
+            }
             if (!manhwaId || manhwaId === 'undefined' || manhwaId === 'null') return;
             await fetchManhwaFromDB();
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
