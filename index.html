@@ -51,6 +51,7 @@
         button:focus, button:focus-visible, a:focus, input:focus { outline: none !important; box-shadow: none !important; }
         body { background-color: var(--bg-main); color: var(--text-primary); padding-bottom: 75px; direction: rtl; overflow-x: hidden; scroll-behavior: smooth; }
 
+        #bootVeil { position: fixed; inset: 0; background: var(--bg-main); z-index: 99999; }
         .pull-to-refresh-indicator {
             position: fixed; top: 0; left: 50%; transform: translate(-50%, -60px);
             width: 44px; height: 44px; border-radius: 50%;
@@ -933,6 +934,7 @@
     </style>
 </head>
 <body>
+    <div id="bootVeil"></div>
 
     <div id="maintenanceOverlay" style="display: none; position: fixed; inset: 0; background: var(--bg-main); z-index: 99999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
         <i class="fa-solid fa-screwdriver-wrench" style="font-size: 4rem; color: var(--accent); margin-bottom: 20px;"></i>
@@ -2215,10 +2217,29 @@
             } catch (e) {}
         }
 
+        const _mgBoot = { grid: false, prof: false, t0: Date.now() };
+        function mgBootReady(k) {
+            _mgBoot[k] = true;
+            if (!(_mgBoot.grid && _mgBoot.prof)) return;
+            const wait = 1600 - (Date.now() - _mgBoot.t0);
+            if (wait > 0) setTimeout(mgBootReveal, wait); else mgBootReveal();
+        }
+        function mgBootReveal() {
+            const v = document.getElementById('bootVeil');
+            if (v) v.remove();
+        }
+        setTimeout(mgBootReveal, 3500);
+        let _mgBarColor = null;
+        function mgSetBarColor(hex) {
+            if (!hex || hex === _mgBarColor) return;
+            _mgBarColor = hex;
+            try { window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: hex }); } catch (e) {}
+        }
+
         let _pfLoadPromise = null;
         function loadCurrentProfile() {
             if (_pfLoadPromise) return _pfLoadPromise;
-            _pfLoadPromise = loadCurrentProfileImpl().finally(() => { _pfLoadPromise = null; });
+            _pfLoadPromise = loadCurrentProfileImpl().finally(() => { _pfLoadPromise = null; mgBootReady('prof'); });
             return _pfLoadPromise;
         }
         async function loadCurrentProfileImpl() {
@@ -3186,7 +3207,7 @@
             ACC_ALPHAS.forEach(a => rootEl.style.removeProperty(accVarName(a)));
             if (!css) {
                 try { localStorage.removeItem('mg_theme_cache'); } catch (e) {}
-                try { const sb0 = window.Capacitor?.Plugins?.StatusBar; sb0?.setStyle({ style: 'DARK' }); window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: '#131318' }); } catch (e) {}
+                try { const sb0 = window.Capacitor?.Plugins?.StatusBar; sb0?.setStyle({ style: 'DARK' }); mgSetBarColor('#131318'); } catch (e) {}
                 return;
             }
             const rgb = pfAccentRgb(css.accent);
@@ -3195,7 +3216,7 @@
             if (css.card) rootEl.style.setProperty('--surface-2', css.card);
             if (css.border) rootEl.style.setProperty('--border-color', css.border);
             try { localStorage.setItem('mg_theme_cache', JSON.stringify(css)); } catch (e) {}
-            try { const sb1 = window.Capacitor?.Plugins?.StatusBar; sb1?.setStyle({ style: 'DARK' }); window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: css.header || '#131318' }); } catch (e) {}
+            try { const sb1 = window.Capacitor?.Plugins?.StatusBar; sb1?.setStyle({ style: 'DARK' }); mgSetBarColor(css.header || '#131318'); } catch (e) {}
         }
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
@@ -4082,7 +4103,7 @@
         (function initNativeStatusBar() {
             if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar)) return;
             const sb = Capacitor.Plugins.StatusBar;
-            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'DARK' }); window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: (JSON.parse(localStorage.getItem('mg_theme_cache') || 'null') || {}).header || '#131318' }); } catch (e) {} };
+            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'DARK' }); mgSetBarColor((JSON.parse(localStorage.getItem('mg_theme_cache') || 'null') || {}).header || '#131318'); } catch (e) {} };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
             else apply();
         })();
@@ -5317,6 +5338,7 @@
             const container = document.getElementById('mainContainerView'); if (!container) return;
             if (filteredManhwaList.length === 0) { _lastGridSig = ''; container.innerHTML = '<p class="empty-state-text">لا توجد أعمال.</p>'; return; }
             const sig = currentViewMode + '|' + JSON.stringify(activeFilters) + '|' + filteredManhwaList.map(i => i.id + ':' + (i.rating_average || 0) + ':' + ((i.chapters || []).length)).join('|');
+            mgBootReady('grid');
             if (sig === _lastGridSig && container.children.length > 0) return;
             _lastGridSig = sig;
             renderGridIntoContainer(filteredManhwaList, container);
