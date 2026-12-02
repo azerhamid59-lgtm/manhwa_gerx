@@ -2195,6 +2195,26 @@
             try { return new Date(iso).toLocaleDateString('ar', { month: 'long', year: 'numeric' }); } catch (e) { return ''; }
         }
 
+        let _pfCacheUid = null;
+        let _pfXpCacheAt = 0;
+        let _pfWalletCacheAt = 0;
+        function pfPersistCaches() {
+            try {
+                if (!_pfCacheUid) return;
+                localStorage.setItem('mg_pf_cache::' + _pfCacheUid, JSON.stringify({ xp: _pfXpCache, wallet: _pfWalletCache, stats: _pfStatsCache }));
+            } catch (e) {}
+        }
+        function pfHydrateCaches(uid) {
+            try {
+                const raw = localStorage.getItem('mg_pf_cache::' + uid);
+                if (!raw) return;
+                const c = JSON.parse(raw);
+                if (c.xp) { _pfXpCache = c.xp; _pfXpCacheAt = 0; }
+                if (c.wallet) { _pfWalletCache = c.wallet; _pfWalletChipsLoaded = true; _pfWalletCacheAt = 0; }
+                if (c.stats) _pfStatsCache = c.stats;
+            } catch (e) {}
+        }
+
         let _pfLoadPromise = null;
         function loadCurrentProfile() {
             if (_pfLoadPromise) return _pfLoadPromise;
@@ -2202,8 +2222,9 @@
             return _pfLoadPromise;
         }
         async function loadCurrentProfileImpl() {
-            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); switchNotifIdentity(null); return; }
-            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
+            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); switchNotifIdentity(null); if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
+            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
+            if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -2425,14 +2446,14 @@
                 if (band0) band0.innerHTML = pfXpBandHtml(_pfXpCache);
                 const chip0 = document.getElementById('pfChipLevel');
                 if (chip0) chip0.textContent = _pfXpCache.is_admin ? '∞' : String(_pfXpCache.level).padStart(2, '0');
-                return;
+                if (Date.now() - _pfXpCacheAt < 60000 || _pfXpInFlight) return;
             }
             if (_pfXpInFlight || !currentUser || !db) return;
             _pfXpInFlight = (async () => {
                 try {
                     const { data, error } = await db.rpc('evaluate_xp');
                     if (error || !data || !data.level) throw new Error('xp');
-                    _pfXpCache = data;
+                    _pfXpCache = data; _pfXpCacheAt = Date.now(); pfPersistCaches();
                     const band = document.getElementById('pfXpBand');
                     if (band) band.innerHTML = pfXpBandHtml(data);
                     const chipLv = document.getElementById('pfChipLevel'); if (chipLv) chipLv.textContent = data.is_admin ? '∞' : String(data.level).padStart(2, '0');
@@ -2752,13 +2773,13 @@
 
         async function pfLoadWalletChips() {
             const el = document.getElementById('pfChipCoins');
-            if (_pfWalletCache) { if (el) el.textContent = _pfWalletCache.is_admin ? '∞' : (_pfWalletCache.coins || 0).toLocaleString('en-US'); return; }
-            if (_pfWalletChipsLoaded || !currentUser || !db) return;
+            if (_pfWalletCache) { if (el) el.textContent = _pfWalletCache.is_admin ? '∞' : (_pfWalletCache.coins || 0).toLocaleString('en-US'); if (Date.now() - _pfWalletCacheAt < 60000) return; }
+            else if (_pfWalletChipsLoaded || !currentUser || !db) return;
             if (!el) return;
             try {
                 const { data, error } = await db.rpc('get_my_wallet');
                 if (error) throw error;
-                if (data) { _pfWalletCache = data; _pfWalletChipsLoaded = true; el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US'); }
+                if (data) { _pfWalletCache = data; _pfWalletChipsLoaded = true; _pfWalletCacheAt = Date.now(); pfPersistCaches(); el.textContent = data.is_admin ? '∞' : (data.coins || 0).toLocaleString('en-US'); }
             } catch (e) { /* placeholder stays — retried on the next profile render */ }
         }
 
@@ -3280,6 +3301,7 @@
                 const favN = pick(fav, 'fav'), doneN = pick(done, 'done'), ratedN = pick(rated, 'rated'), comN = pick(commented, 'commented');
                 set('pfStatFav', favN); set('pfStatDone', doneN); set('pfStatRated', ratedN); set('pfStatComments', comN);
                 _pfStatsCache = { fav: favN, done: doneN, rated: ratedN, commented: comN, works: prev.works != null ? prev.works : null, days: prev.days != null ? prev.days : null };
+                pfPersistCaches();
                 const hist = await pfFetchHistory();
                 if (_pfHistoryOk) {
                     const worksN = new Set(hist.map(r => r.manhwa_id)).size;
@@ -3288,6 +3310,7 @@
                     const daysN = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean)).size;
                     set('pfInfoActiveDays', daysN);
                     _pfStatsCache.days = daysN;
+                    pfPersistCaches();
                 }
             } catch (e) { /* stats stay as placeholders if a count fails */ }
         }
