@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ManhwaGerx</title>
     <link rel="icon" type="image/png" sizes="512x512" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
     <link rel="apple-touch-icon" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
@@ -29,14 +29,6 @@
         input[type="search"], #liveSearchInput, #chapterSearchInputFlex { -webkit-user-select: text !important; user-select: text !important; }
         * { -webkit-tap-highlight-color: transparent !important; }
         *:focus { outline: none !important; }
-        body { padding-top: env(safe-area-inset-top, 0px); }
-        #satStrip { position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--bg-header); z-index: 1500; pointer-events: none; }
-        .app-header { top: env(safe-area-inset-top, 0px); }
-        .bottom-nav { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-        .pdf-hud-top { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
-        .side-drawer { padding-top: env(safe-area-inset-top, 0px); }
-        .auth-overlay { padding-top: env(safe-area-inset-top, 0px); }
-        .advanced-search-modal { padding-top: calc(16px + env(safe-area-inset-top, 0px)); }
         * {
             margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif;
             -webkit-tap-highlight-color: transparent; 
@@ -954,8 +946,7 @@
         </div>
     </div>
 
-    <div id="satStrip"></div>
-    <div id="networkStatusBanner" style="display: none; position: fixed; top: 0; left: 0; width: 100%; padding: 12px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); text-align: center; font-weight: 700; z-index: 100000; transition: transform 0.3s ease; transform: translateY(-100%);">
+    <div id="networkStatusBanner" style="display: none; position: fixed; top: 0; left: 0; width: 100%; padding: 12px; text-align: center; font-weight: 700; z-index: 100000; transition: transform 0.3s ease; transform: translateY(-100%);">
         <i id="networkIcon" class="fa-solid fa-wifi" style="margin-left: 8px;"></i> <span id="networkText"></span>
     </div>
 
@@ -3139,7 +3130,7 @@
             ACC_ALPHAS.forEach(a => rootEl.style.removeProperty(accVarName(a)));
             if (!css) {
                 try { localStorage.removeItem('mg_theme_cache'); } catch (e) {}
-                try { const sb0 = window.Capacitor?.Plugins?.StatusBar; sb0?.setBackgroundColor({ color: '#131318' }); sb0?.setStyle({ style: 'DARK' }); } catch (e) {}
+                try { const sb0 = window.Capacitor?.Plugins?.StatusBar; sb0?.setStyle({ style: 'DARK' }); window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: '#131318' }); } catch (e) {}
                 return;
             }
             const rgb = pfAccentRgb(css.accent);
@@ -3148,7 +3139,7 @@
             if (css.card) rootEl.style.setProperty('--surface-2', css.card);
             if (css.border) rootEl.style.setProperty('--border-color', css.border);
             try { localStorage.setItem('mg_theme_cache', JSON.stringify(css)); } catch (e) {}
-            try { const sb1 = window.Capacitor?.Plugins?.StatusBar; sb1?.setBackgroundColor({ color: css.header || '#131318' }); sb1?.setStyle({ style: 'DARK' }); } catch (e) {}
+            try { const sb1 = window.Capacitor?.Plugins?.StatusBar; sb1?.setStyle({ style: 'DARK' }); window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: css.header || '#131318' }); } catch (e) {}
         }
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
@@ -4029,7 +4020,7 @@
         (function initNativeStatusBar() {
             if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar)) return;
             const sb = Capacitor.Plugins.StatusBar;
-            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'DARK' }); sb.setBackgroundColor({ color: '#131318' }); } catch (e) {} };
+            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'DARK' }); window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: (JSON.parse(localStorage.getItem('mg_theme_cache') || 'null') || {}).header || '#131318' }); } catch (e) {} };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
             else apply();
         })();
