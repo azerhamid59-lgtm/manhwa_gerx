@@ -7111,6 +7111,8 @@ await loadRecommendationsView();
             const ptrAllowed = () => {
                 const rv = document.getElementById('readerView');
                 if (rv && rv.classList.contains('active')) return false;
+                const dr = document.getElementById('sideDrawer');
+                if (dr && dr.classList.contains('open')) return false;
                 if (document.querySelector('.auth-overlay.open, .modal-overlay[style*="flex"], .sheet-overlay.open')) return false;
                 const av = document.querySelector('.view.active');
                 return !!(av && PTR_REFRESHERS[av.id]);
