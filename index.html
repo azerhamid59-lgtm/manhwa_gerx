@@ -2236,6 +2236,19 @@
             try { window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: hex }); } catch (e) {}
         }
 
+        let _mgImmersive = null;
+        function mgSetImmersive(on) {
+            on = !!on;
+            try {
+                const TB = window.Capacitor?.Plugins?.ThemeBar;
+                if (!TB || typeof TB.setImmersive !== 'function') return false;
+                if (_mgImmersive === on) return true;
+                _mgImmersive = on;
+                TB.setImmersive({ on }).catch(() => { _mgImmersive = null; });
+                return true;
+            } catch (e) { return false; }
+        }
+
         let _pfLoadPromise = null;
         function loadCurrentProfile() {
             if (_pfLoadPromise) return _pfLoadPromise;
@@ -6788,6 +6801,7 @@ await loadRecommendationsView();
             pfHideReaderSettings();
             pdfReaderState.manhwaId = manhwaId; pdfReaderState.chapterNum = chapterNum; pdfReaderState.pages = pagesArray;
             currentReaderChapterId = chapterId;
+            if (readerSettings.fullscreen) mgSetImmersive(true);
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
             addToHistory(manhwaId, title, manhwa ? manhwa.cover : '', chapterNum);
             markChapterAsRead(manhwaId, chapterNum);
@@ -6868,6 +6882,7 @@ await loadRecommendationsView();
         }
 
         async function closePdfReader() {
+            mgSetImmersive(false);
             pfReleaseWakeLock();
             pfHideReaderSettings();
             const rco = document.getElementById('readerChaptersOverlay'); if (rco) rco.style.display = 'none';
@@ -6995,6 +7010,7 @@ await loadRecommendationsView();
         }
         function toggleFullscreenFeature(cb) {
             readerSettings.fullscreen = cb.checked;
+            if (mgSetImmersive(cb.checked)) { saveReaderSettings(); return; }
             const rv = document.getElementById('readerView');
             if (cb.checked) { if (rv.requestFullscreen) rv.requestFullscreen().catch(e => {}); else if (rv.webkitRequestFullscreen) rv.webkitRequestFullscreen(); }
             else { if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen().catch(e => {}); }
