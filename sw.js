@@ -1,11 +1,11 @@
-// ManhwaGerx service worker — network-only (no caching) so the app always
+// Manhwa Gerx service worker — network-only (no caching) so the app always
 // serves the latest published version. Enables PWA installability + Web Push.
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (event) => { event.respondWith(fetch(event.request)); });
 
 self.addEventListener('push', (event) => {
-  let data = { title: 'ManhwaGerx', body: '', url: '/manhwa_gerx/?open=notifications' };
+  let data = { title: 'Manhwa Gerx', body: '', url: '/manhwa_gerx/?open=notifications' };
   if (event.data) {
     try { data = Object.assign(data, event.data.json()); }
     catch (e) { try { data.body = event.data.text(); } catch (e2) {} }
@@ -19,7 +19,7 @@ self.addEventListener('push', (event) => {
     tag: data.tag || undefined,
     data: { url: data.url || '/manhwa_gerx/?open=notifications' }
   };
-  event.waitUntil(self.registration.showNotification(data.title || 'ManhwaGerx', options));
+  event.waitUntil(self.registration.showNotification(data.title || 'Manhwa Gerx', options));
 });
 
 self.addEventListener('notificationclick', (event) => {
