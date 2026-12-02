@@ -542,6 +542,11 @@
         .notifications-actions-row { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .notif-action-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-primary); font-size: 0.75rem; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; height: 36px; white-space: nowrap; }
         .notif-icon-only-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-secondary); width: 36px; height: 36px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .notif-tabs { display: flex; gap: 10px; padding: 4px 12px 12px; }
+        .notif-tab { position: relative; flex: 1; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 6px 11px; color: var(--text-primary); font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .notif-tab i { font-size: 1.05rem; }
+        .notif-tab.active { border-color: var(--accent); background: var(--acc-10); color: var(--accent); }
+        .notif-tab-badge { position: absolute; top: -9px; inset-inline-start: 10px; min-width: 23px; height: 23px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid var(--bg-main); }
         .notification-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 8px; display: flex; gap: 12px; align-items: flex-start; position: relative; }
         .notification-item.unread { border-color: var(--accent); }
         .notification-icon { width: 32px; height: 32px; border-radius: 50%; background: var(--acc-10); color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -1268,6 +1273,11 @@
                 </div>
                 <div class="notifications-actions-row"><button class="notif-action-btn" id="markAllReadBtn"><i class="fa-solid fa-check-double"></i> قراءة الكل</button><button class="notif-icon-only-btn" id="clearOldNotifsBtn"><i class="fa-solid fa-trash-can"></i></button></div>
             </div>
+            <div class="notif-tabs" id="notifTabs">
+                <button class="notif-tab active" data-tab="general" onclick="setNotifTab('general')"><i class="fa-solid fa-layer-group"></i><span>عامة</span><span class="notif-tab-badge" id="notifBadgeGeneral" style="display:none">0</span></button>
+                <button class="notif-tab" data-tab="replies" onclick="setNotifTab('replies')"><i class="fa-solid fa-reply"></i><span>الردود</span><span class="notif-tab-badge" id="notifBadgeReplies" style="display:none">0</span></button>
+                <button class="notif-tab" data-tab="announce" onclick="setNotifTab('announce')"><i class="fa-solid fa-bullhorn"></i><span>إعلانات هامة</span><span class="notif-tab-badge" id="notifBadgeAnnounce" style="display:none">0</span></button>
+            </div>
             <div id="notificationsListContainer"></div>
         </div>
         
@@ -1833,11 +1843,49 @@
         let currentHistoryTab = 'recent';
         let currentReaderChapterId = null; 
 
-        let deletedNotifIds = []; try { deletedNotifIds = JSON.parse(localStorage.getItem('mg_deleted_notif_ids')) || []; } catch(e) {}
-        if (deletedNotifIds.length > 500) { deletedNotifIds = deletedNotifIds.slice(-200); localStorage.setItem('mg_deleted_notif_ids', JSON.stringify(deletedNotifIds)); }
-        
-        let appNotifications = []; try { appNotifications = JSON.parse(localStorage.getItem('mg_notifications')) || []; } catch(e) {}
-        appNotifications = appNotifications.filter(n => !deletedNotifIds.includes(n.id));
+        // إشعارات معزولة لكل هوية (حساب/زائر) حتى لا تختلط قوائم مستخدمين على نفس الجهاز
+        let _notifIdentity = 'guest';
+        const notifStoreKey = () => 'mg_notifications::' + _notifIdentity;
+        const deletedStoreKey = () => 'mg_deleted_notif_ids::' + _notifIdentity;
+        function persistNotifs() { try { localStorage.setItem(notifStoreKey(), JSON.stringify(appNotifications)); } catch (e) {} }
+        function persistDeletedNotifs() { try { localStorage.setItem(deletedStoreKey(), JSON.stringify(deletedNotifIds)); } catch (e) {} }
+        function loadNotifStore() {
+            let d = [], n = [];
+            try { d = JSON.parse(localStorage.getItem(deletedStoreKey())) || []; } catch (e) {}
+            try { n = JSON.parse(localStorage.getItem(notifStoreKey())) || []; } catch (e) {}
+            if (!localStorage.getItem(notifStoreKey()) && localStorage.getItem('mg_notifications')) {
+                try { n = JSON.parse(localStorage.getItem('mg_notifications')) || []; d = JSON.parse(localStorage.getItem('mg_deleted_notif_ids')) || []; localStorage.removeItem('mg_notifications'); localStorage.removeItem('mg_deleted_notif_ids'); } catch (e) {}
+            }
+            deletedNotifIds = d.length > 500 ? d.slice(-200) : d;
+            appNotifications = n.filter(x => !deletedNotifIds.includes(x.id));
+        }
+        function notifSinceTs() {
+            if (currentUser) {
+                const c = (currentProfile && currentProfile.created_at) || currentUser.created_at;
+                if (c) return new Date(c).getTime();
+                const k = 'mg_user_since_' + currentUser.id;
+                let v = parseInt(localStorage.getItem(k) || '0', 10);
+                if (!v) { v = Date.now(); try { localStorage.setItem(k, String(v)); } catch (e) {} }
+                return v;
+            }
+            let v = parseInt(localStorage.getItem('mg_guest_since') || '0', 10);
+            if (!v) { v = Date.now(); try { localStorage.setItem('mg_guest_since', String(v)); } catch (e) {} }
+            return v;
+        }
+        function switchNotifIdentity(uid) {
+            const next = uid || 'guest';
+            if (next === _notifIdentity) return;
+            persistNotifs(); persistDeletedNotifs();
+            _notifIdentity = next;
+            loadNotifStore();
+            const since = notifSinceTs();
+            appNotifications = appNotifications.filter(n => n.type !== 'announcement' || (n.rawTime || 0) >= since);
+            persistNotifs();
+            if (typeof renderNotificationsList === 'function') renderNotificationsList();
+        }
+        let deletedNotifIds = [];
+        let appNotifications = [];
+        loadNotifStore();
 
         let notifPreferences = { followed: true, fav: true, news: true }; try { notifPreferences = JSON.parse(localStorage.getItem('mg_notif_prefs')) || { followed: true, fav: true, news: true }; } catch(e) {}
         let readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; } catch(e) {}
@@ -2116,7 +2164,7 @@
         }
 
         async function loadCurrentProfile() {
-            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); return; }
+            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); switchNotifIdentity(null); return; }
             _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
@@ -2145,6 +2193,8 @@
             ensurePushSubscription();
             initNativePush();
             saveDeviceToken();
+            switchNotifIdentity(currentUser.id);
+            genFavoriteChapterNotifs();
             applyIdentityToChrome();
             pfApplyMyTheme();
             pfApplyDrawerShowcase(true);
@@ -3075,13 +3125,18 @@
             Object.values(THEME_VARS).forEach(v => rootEl.style.removeProperty(v));
             rootEl.style.removeProperty('--surface-2'); rootEl.style.removeProperty('--border-color');
             ACC_ALPHAS.forEach(a => rootEl.style.removeProperty(accVarName(a)));
-            if (!css) { try { localStorage.removeItem('mg_theme_cache'); } catch (e) {} return; }
+            if (!css) {
+                try { localStorage.removeItem('mg_theme_cache'); } catch (e) {}
+                try { window.Capacitor?.Plugins?.StatusBar?.setBackgroundColor({ color: '#131318' }); } catch (e) {}
+                return;
+            }
             const rgb = pfAccentRgb(css.accent);
             if (rgb) ACC_ALPHAS.forEach(a => rootEl.style.setProperty(accVarName(a), `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`));
             Object.entries(THEME_VARS).forEach(([k, v]) => { if (css[k]) rootEl.style.setProperty(v, css[k]); });
             if (css.card) rootEl.style.setProperty('--surface-2', css.card);
             if (css.border) rootEl.style.setProperty('--border-color', css.border);
             try { localStorage.setItem('mg_theme_cache', JSON.stringify(css)); } catch (e) {}
+            try { window.Capacitor?.Plugins?.StatusBar?.setBackgroundColor({ color: css.header || '#131318' }); } catch (e) {}
         }
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
@@ -3938,21 +3993,49 @@
 
         async function handleGoogleOAuth() {
     if (!db) return;
-    try { 
-        const { error } = await db.auth.signInWithOAuth({ 
-            provider: 'google', 
-            options: { redirectTo: 'https://azerhamid59-lgtm.github.io/manhwa_gerx/' } 
-        }); 
-        if (error) throw error; 
+    try {
+        if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Browser) {
+            const { data, error } = await db.auth.signInWithOAuth({
+                provider: 'google',
+                options: { redirectTo: 'com.manhwagerx.app://login-callback', skipBrowserRedirect: true }
+            });
+            if (error) throw error;
+            if (data && data.url) await Capacitor.Plugins.Browser.open({ url: data.url });
+            return;
+        }
+        const { error } = await db.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: 'https://azerhamid59-lgtm.github.io/manhwa_gerx/' }
+        });
+        if (error) throw error;
     }
     catch (err) { showToast("تعذر تسجيل الدخول بـ Google.", "error"); }
 }
+
+        // عودة تسجيل دخول Google إلى داخل التطبيق الأصلي عبر مخطط الرابط العميق
+        (function initOAuthDeepLink() {
+            if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App)) return;
+            Capacitor.Plugins.App.addListener('appUrlOpen', async ({ url }) => {
+                if (!url || !url.startsWith('com.manhwagerx.app://login-callback')) return;
+                try { await Capacitor.Plugins.Browser.close(); } catch (e) {}
+                try {
+                    const query = url.includes('?') ? url.split('?')[1].split('#')[0] : '';
+                    const code = new URLSearchParams(query).get('code');
+                    if (code && db) { await db.auth.exchangeCodeForSession(code); return; }
+                    const frag = url.includes('#') ? url.split('#')[1] : '';
+                    const p = new URLSearchParams(frag);
+                    const at = p.get('access_token'), rt = p.get('refresh_token');
+                    if (at && rt && db) await db.auth.setSession({ access_token: at, refresh_token: rt });
+                } catch (e) { console.warn('oauth callback:', e); }
+            });
+        })();
 
         async function handleLogout() {
             showConfirmationSheet('تسجيل الخروج', 'هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟', 'خروج', async () => {
                 if (db) await db.auth.signOut();
                 currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
                 try { pfApplyTheme(null); } catch (e) {}
+                try { switchNotifIdentity(null); } catch (e) {}
                 updateProfileUI(); navigateTo('home');
             });
         }
@@ -4793,7 +4876,7 @@
                     }
                     
                     if (data.welcome_message) {
-                        const lastWelcome = localStorage.getItem('mg_last_welcome_msg');
+                        const lastWelcome = localStorage.getItem('mg_last_welcome_msg::' + _notifIdentity);
                         if (lastWelcome !== data.welcome_message) {
                             const notifId = 'welcome_' + Date.now();
                             appNotifications.unshift({
@@ -4805,8 +4888,8 @@
                                 unread: true,
                                 type: "welcome"
                             });
-                            localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
-                            localStorage.setItem('mg_last_welcome_msg', data.welcome_message);
+                            persistNotifs();
+                            localStorage.setItem('mg_last_welcome_msg::' + _notifIdentity, data.welcome_message);
                             renderNotificationsList();
                         }
                     }
@@ -4923,9 +5006,9 @@
                         rawTime: new Date(item.created_at).getTime(), unread: true, type: "announcement"
                     }));
                     let existingIds = appNotifications.map(n => n.id);
-                    newNotifs.forEach(n => { if (!existingIds.includes(n.id) && !deletedNotifIds.includes(n.id) && notifPreferences.news) appNotifications.unshift(n); });
+                    newNotifs.forEach(n => { if (!existingIds.includes(n.id) && !deletedNotifIds.includes(n.id) && notifPreferences.news && n.rawTime >= notifSinceTs()) appNotifications.unshift(n); });
                     appNotifications.sort((a, b) => b.rawTime - a.rawTime);
-                    localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
+                    persistNotifs();
                     renderNotificationsList();
                 }
             } catch (err) { console.error(err); }
@@ -5031,14 +5114,14 @@
                                 time: new Date(notif.created_at).toLocaleDateString('en-GB'),
                                 rawTime: new Date(notif.created_at).getTime(),
                                 unread: true,
-                                type: "system"
+                                type: cleanTitle.includes('رد جديد') ? 'reply' : 'system'
                             });
                             addedAny = true;
                         }
                     });
                     
                     if (addedAny) {
-                        localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
+                        persistNotifs();
                         renderNotificationsList();
                     }
 
@@ -5048,6 +5131,41 @@
             } catch (err) {
                 console.error("خطأ في جلب إشعارات المراقب:", err);
             }
+        }
+
+        async function genFavoriteChapterNotifs() {
+            if (!currentUser || !db || !notifPreferences.fav) return;
+            try {
+                if (!currentManhwaList.length) { try { await fetchManhwaFromDB(); } catch (e) {} }
+                const { data: favs, error } = await db.from('user_library').select('manhwa_id').eq('user_id', currentUser.id).eq('list_type', 'favorite');
+                if (error || !favs || !favs.length) return;
+                const favIds = new Set(favs.map(f => f.manhwa_id));
+                const seenKey = 'mg_seen_chapters::' + currentUser.id;
+                let seen = null;
+                try { seen = JSON.parse(localStorage.getItem(seenKey) || 'null'); } catch (e) {}
+                const firstRun = !seen;
+                if (!seen) seen = {};
+                const since = notifSinceTs();
+                let added = false;
+                currentManhwaList.forEach(w => {
+                    if (!favIds.has(w.id)) return;
+                    const known = new Set(seen[w.id] || []);
+                    (w.chapters || []).forEach(ch => {
+                        if (!ch.id || known.has(ch.id)) return;
+                        known.add(ch.id);
+                        if (firstRun) return;
+                        const ts = new Date(ch.created_at || 0).getTime();
+                        if (ts < since) return;
+                        const nid = 'ch_' + ch.id;
+                        if (appNotifications.some(n => n.id === nid) || deletedNotifIds.includes(nid)) return;
+                        appNotifications.unshift({ id: nid, title: w.title, desc: 'نُشر فصل جديد: ' + formatChapterNum(ch.num), time: new Date(ch.created_at).toLocaleDateString('en-GB'), rawTime: ts, unread: true, type: 'chapter', manhwaId: w.id, chNum: ch.num });
+                        added = true;
+                    });
+                    seen[w.id] = [...known];
+                });
+                try { localStorage.setItem(seenKey, JSON.stringify(seen)); } catch (e) {}
+                if (added) { appNotifications.sort((a, b) => b.rawTime - a.rawTime); persistNotifs(); renderNotificationsList(); }
+            } catch (e) { console.warn('fav chapter notifs:', e); }
         }
 
         function setupUserNotificationsRealtime() {
@@ -5071,9 +5189,9 @@
                             time: new Date().toLocaleDateString('en-GB'),
                             rawTime: Date.now(),
                             unread: true,
-                            type: "system"
+                            type: cleanTitle.includes('رد جديد') ? 'reply' : 'system'
                         });
-                        localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
+                        persistNotifs();
                         renderNotificationsList();
                     }
                     checkUserBanStatus();
@@ -5085,16 +5203,18 @@
         function deleteSingleNotification(id, event) {
             if (event) event.stopPropagation();
             appNotifications = appNotifications.filter(n => n.id != id);
-            localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
-            if (!deletedNotifIds.includes(id)) { deletedNotifIds.push(id); localStorage.setItem('mg_deleted_notif_ids', JSON.stringify(deletedNotifIds)); }
+            persistNotifs();
+            if (!deletedNotifIds.includes(id)) { deletedNotifIds.push(id); persistDeletedNotifs(); }
             renderNotificationsList();
         }
         function openDeleteAllConfirmModal() {
-            if (appNotifications.length === 0) { return; }
+            const scoped = appNotifications.filter(n => notifCat(n) === activeNotifTab);
+            if (scoped.length === 0) { return; }
             showConfirmationSheet('حذف جميع الإشعارات', 'لا يمكن التراجع عن هذا الإجراء بعد التأكيد.', 'حذف الكل', () => {
-                appNotifications.forEach(n => { if (!deletedNotifIds.includes(n.id)) deletedNotifIds.push(n.id); });
-                appNotifications = []; localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
-                localStorage.setItem('mg_deleted_notif_ids', JSON.stringify(deletedNotifIds));
+                scoped.forEach(n => { if (!deletedNotifIds.includes(n.id)) deletedNotifIds.push(n.id); });
+                appNotifications = appNotifications.filter(n => notifCat(n) !== activeNotifTab);
+                persistNotifs();
+                persistDeletedNotifs();
                 renderNotificationsList();
             });
         }
@@ -5421,25 +5541,51 @@
             history.forEach(h => { list.innerHTML += `<div class="chapter-row-item-new" style="cursor:pointer; margin-bottom:8px;" onclick="openChapterFromList('${h.manhwaId}', ${h.chNum})"><div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;"><img src="${escapeHtml(h.cover)}" style="width:40px; height:50px; object-fit:cover; border-radius:6px;" loading="lazy"><div style="min-width:0;"><div style="font-weight:700; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(h.manhwaTitle)}</div><div style="font-size:0.7rem; color:var(--accent);">الفصل ${formatChapterNum(h.chNum)}</div></div></div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>`; });
         }
 
+        let activeNotifTab = 'general';
+        function notifCat(n) {
+            if (n.type === 'announcement') return 'announce';
+            if (n.type === 'reply') return 'replies';
+            return 'general';
+        }
+        function setNotifTab(tab) { activeNotifTab = tab; renderNotificationsList(); }
         function renderNotificationsList() {
             const container = document.getElementById('notificationsListContainer'); if (!container) return;
             const badge = document.getElementById('notifBadge');
             const unreadCount = appNotifications.filter(n => n.unread).length;
             if (badge) { badge.innerText = unreadCount; badge.style.display = unreadCount > 0 ? 'block' : 'none'; }
-            container.innerHTML = appNotifications.length === 0 ? '<p class="empty-state-text">لا توجد إشعارات.</p>' : '';
-            appNotifications.forEach(n => {
+            const isGuest = !currentUser;
+            if (isGuest) activeNotifTab = 'announce';
+            const tabsEl = document.getElementById('notifTabs');
+            if (tabsEl) {
+                tabsEl.querySelectorAll('.notif-tab').forEach(b => {
+                    const t = b.getAttribute('data-tab');
+                    b.style.display = (isGuest && t !== 'announce') ? 'none' : '';
+                    b.classList.toggle('active', t === activeNotifTab);
+                });
+            }
+            const catBadge = { general: 'notifBadgeGeneral', replies: 'notifBadgeReplies', announce: 'notifBadgeAnnounce' };
+            Object.entries(catBadge).forEach(([cat, id]) => {
+                const el = document.getElementById(id); if (!el) return;
+                const c = appNotifications.filter(n => n.unread && notifCat(n) === cat).length;
+                el.innerText = c; el.style.display = c > 0 ? 'flex' : 'none';
+            });
+            const items = appNotifications.filter(n => notifCat(n) === activeNotifTab);
+            container.innerHTML = items.length === 0 ? '<p class="empty-state-text">لا توجد إشعارات.</p>' : '';
+            items.forEach(n => {
                 let icon = 'fa-bell';
                 if (n.type === 'welcome') icon = 'fa-hand-sparkles';
                 else if (n.type === 'announcement') icon = 'fa-bullhorn';
                 else if (n.type === 'system') icon = 'fa-shield-halved';
-                
+                else if (n.type === 'reply') icon = 'fa-reply';
+                else if (n.type === 'chapter') icon = 'fa-book-open';
+
                 container.innerHTML += `<div class="notification-item ${n.unread ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.manhwaId || ''}', ${n.chNum || null})"><div class="notification-icon"><i class="fa-solid ${icon}"></i></div><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem; color:#fff;">${escapeHtml(n.title)}</div><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px;">${escapeHtml(n.desc)}</div><div style="font-size:0.65rem; color:var(--accent); margin-top:4px;">${n.time}</div></div><button class="notif-delete-btn" onclick="deleteSingleNotification('${n.id}', event)"><i class="fa-solid fa-trash-can"></i></button></div>`;
             });
         }
 
         async function handleNotificationClick(notifId, manhwaId, chNum) {
             const notif = appNotifications.find(n => n.id == notifId);
-            if (notif) { notif.unread = false; localStorage.setItem('mg_notifications', JSON.stringify(appNotifications)); renderNotificationsList(); }
+            if (notif) { notif.unread = false; persistNotifs(); renderNotificationsList(); }
             if (!manhwaId || manhwaId === 'undefined' || manhwaId === 'null') return;
             await fetchManhwaFromDB();
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
@@ -5451,8 +5597,8 @@
             } else openDetails(manhwaId);
         }
         function markAllNotificationsRead() {
-            appNotifications.forEach(n => n.unread = false);
-            localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
+            appNotifications.forEach(n => { if (notifCat(n) === activeNotifTab) n.unread = false; });
+            persistNotifs();
             renderNotificationsList();
         }
 
@@ -7047,7 +7193,7 @@
                             if (bad) { const unesc = s => s ? s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : s; return { ...n, title: unesc(n.title), desc: unesc(n.desc) }; }
                             return n;
                         });
-                        localStorage.setItem('mg_notifications', JSON.stringify(appNotifications));
+                        persistNotifs();
                         localStorage.setItem('mg_notifs_migrated_v2', 'true');
                     }
                 } catch (e) {}
