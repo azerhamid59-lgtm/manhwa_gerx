@@ -1122,7 +1122,7 @@
 
     <div class="advanced-search-modal" id="advancedSearchModal">
         <div class="adv-search-header"><h3 style="font-size: 1.05rem; font-weight: 700;">البحث المتقدم</h3><button class="header-action-icon" id="closeAdvSearchBtn"><i class="fa-solid fa-xmark" style="font-size: 1.2rem;"></i></button></div>
-        <div class="adv-filter-section"><h4>التصنيفات (40 تصنيفاً)</h4><div class="categories-scroll-box"><div class="filter-tags-grid" id="categoryFilters"></div></div></div>
+        <div class="adv-filter-section"><h4 id="advCatCountTitle">التصنيفات (0 تصنيفاً)</h4><div class="categories-scroll-box"><div class="filter-tags-grid" id="categoryFilters"></div></div></div>
         <div class="adv-filter-section"><h4>نوع العمل</h4><div class="filter-tags-grid" id="typeFilters"><span class="filter-pill selected" data-type="all">الكل</span><span class="filter-pill" data-type="مانغا يابانية">مانغا يابانية</span><span class="filter-pill" data-type="مانهوا كورية">مانهوا كورية</span><span class="filter-pill" data-type="مانها صينية">مانها صينية</span></div></div>
         <div class="adv-filter-section"><h4>حالة العمل</h4><div class="filter-tags-grid" id="statusFilters"><span class="filter-pill selected" data-status="all">الكل</span><span class="filter-pill" data-status="مستمرة">مستمرة</span><span class="filter-pill" data-status="مكتملة">مكتملة</span><span class="filter-pill" data-status="ملغية">ملغية</span><span class="filter-pill" data-status="متوقفة">متوقفة</span><span class="filter-pill" data-status="قريبًا">قريبًا</span><span class="filter-pill" data-status="جديد">جديد</span></div></div>
         <div class="adv-filter-section"><h4>عدد الفصول</h4><div class="filter-tags-grid" id="chapRangeFilters"><span class="filter-pill selected" data-chap="all">الكل</span><span class="filter-pill" data-chap="1-10">1–10</span><span class="filter-pill" data-chap="1-50">1–50</span><span class="filter-pill" data-chap="1-100">1–100</span><span class="filter-pill" data-chap="100+">100+</span><span class="filter-pill" data-chap="500+">500+</span><span class="filter-pill" data-chap="1000+">1000+</span></div></div>
@@ -4914,6 +4914,7 @@
 
         function renderCategoriesFilterUI() {
             const container = document.getElementById('categoryFilters'); if (!container) return;
+            const catTitle = document.getElementById('advCatCountTitle'); if (catTitle) catTitle.innerText = `التصنيفات (${ALL_CATEGORIES.length} تصنيفاً)`;
             container.innerHTML = '';
             if (ALL_CATEGORIES.length === 0) {
                 container.innerHTML = '<span class="empty-state-text" style="min-height: auto; padding: 10px;">لا توجد تصنيفات متاحة.</span>';
