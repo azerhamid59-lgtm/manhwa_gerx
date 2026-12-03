@@ -4695,17 +4695,33 @@
             } catch (err) { console.error("Error saving history:", err); if (!_pendingProgress) _pendingProgress = p; _lastProgressSync = 0; }
         }
 
+        function mgWipeLocalReadingTraces() {
+            try {
+                ['mg_history', 'mg_read_chapters', 'mg_read_timestamps', 'mg_last_read'].forEach(k => localStorage.removeItem(k));
+                const posKeys = [];
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('mg_reader_pos_') === 0) posKeys.push(k); }
+                posKeys.forEach(k => localStorage.removeItem(k));
+                invalidateReadChaptersCache();
+                _pfHistoryRows = null; _pfHistoryOk = false;
+            } catch (e) {}
+        }
+
         function clearReadingHistory() {
-            if (!checkGuestPermission('history')) return;
             showConfirmationSheet(
                 'حذف سجل المشاهدة',
                 'هل أنت متأكد من مسح سجل المشاهدة بالكامل؟ سيتم إزالة جميع سجلات القراءة نهائياً.',
                 'حذف السجل',
                 async () => {
+                    _pendingProgress = null;
+                    if (_progressSyncTimer) { clearTimeout(_progressSyncTimer); _progressSyncTimer = null; }
                     try {
-                        const { error } = await db.from('reading_history').delete().eq('user_id', currentUser.id);
-                        if (error) throw error;
+                        if (currentUser && db) {
+                            const { error } = await db.from('reading_history').delete().eq('user_id', currentUser.id);
+                            if (error) throw error;
+                        }
+                        mgWipeLocalReadingTraces();
                         loadReadingHistoryView();
+                        renderHistoryList();
                     } catch (e) { showToast("حدث خطأ أثناء الحذف", "error"); }
                 }
             );
