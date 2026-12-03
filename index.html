@@ -817,6 +817,9 @@
         }
         .exit-toast.show { opacity: 1; }
 
+        .offline-icon-wrap { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; overflow: hidden; }
+        .offline-icon-wrap i { font-size: 2rem; color: var(--text-secondary); }
+        .offline-icon-wrap::after { content: ''; position: absolute; width: 120%; height: 3px; background: #e50914; border-radius: 2px; transform: rotate(-45deg); }
         .download-progress-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 340px; padding: 24px; text-align: center; }
         .progress-track { width: 100%; height: 10px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 12px; }
         .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
@@ -1261,6 +1264,17 @@
                 </div>
             </div>
             <div id="downloadsList"></div>
+        </div>
+
+        <div id="offlineView" class="view">
+            <div style="min-height: 68vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 12px;">
+                <div class="offline-icon-wrap"><i class="fa-solid fa-wifi"></i></div>
+                <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 10px;">لا يوجد اتصال بالإنترنت</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; max-width: 300px; margin-bottom: 22px;">أنت غير متصل حالياً. يمكنك قراءة الفصول التي نزّلتها سابقاً على جهازك دون اتصال.</p>
+                <button class="btn-apply" style="width: 100%; max-width: 300px; padding: 12px;" onclick="navigateTo('downloads')">الذهاب إلى التنزيلات</button>
+                <button class="btn-reset" style="width: 100%; max-width: 300px; padding: 12px; margin-top: 10px;" onclick="mgRetryConnection()">إعادة المحاولة</button>
+                <p id="offlineRetryHint" style="display: none; font-size: 0.78rem; color: var(--accent); margin-top: 12px;">ما زلت غير متصل — تحقق من الشبكة وحاول مجدداً.</p>
+            </div>
         </div>
 
         <div id="notificationsView" class="view">
@@ -5716,6 +5730,8 @@ await loadRecommendationsView();
                 document.getElementById('historyView').classList.add('active'); renderHistoryList();
             } else if (viewName === 'downloads') {
                 document.getElementById('downloadsView').classList.add('active'); renderDownloadsList();
+            } else if (viewName === 'offline') {
+                document.getElementById('offlineView').classList.add('active');
             } else if (viewName === 'notifications') {
                 document.getElementById('notificationsView').classList.add('active'); 
                 await fetchUserDBNotifications(); 
@@ -5768,12 +5784,11 @@ await loadRecommendationsView();
             metas.forEach(m => { (byWork[m.mid] = byWork[m.mid] || []).push(m); });
             let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(totalSize)}</span> · ${metas.length} فصل</p>`;
             for (const mid of Object.keys(byWork)) {
-                const manhwa = currentManhwaList.find(m => m.id === mid);
-                if (!manhwa) continue;
                 const list = byWork[mid].slice().sort((a, b) => Number(a.num) - Number(b.num));
+                const manhwa = currentManhwaList.find(m => m.id === mid) || { id: mid, title: list[0].wtitle || 'عمل منزّل', cover: list[0].wcover || '' };
                 const wSize = list.reduce((a, m) => a + (m.size || 0), 0);
                 html += `<div class="manhwa-horizontal-card" onclick="openDetails('${manhwa.id}')" style="margin-bottom: 8px;">
-                    <div class="horiz-img-wrap"><img src="${escapeHtml(manhwa.cover)}"></div>
+                    <div class="horiz-img-wrap"><img src="${escapeHtml(manhwa.cover)}" onerror="this.style.display='none'"></div>
                     <div class="horiz-details">
                         <div class="horiz-title">${escapeHtml(manhwa.title)}</div>
                         <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} فصل محمل · <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(wSize)}</span></span></div>
@@ -6740,7 +6755,19 @@ await loadRecommendationsView();
         }
 
         async function openChapterFromList(manhwaId, chNum) {
-            const manhwa = currentManhwaList.find(m => m.id === manhwaId); if (!manhwa) return;
+            const manhwa = currentManhwaList.find(m => m.id === manhwaId);
+            if (!manhwa) {
+                // cold offline start: the catalog is empty, but a downloaded chapter still opens
+                try {
+                    const urls = await dlGetChapterObjectUrls(manhwaId, Number(chNum));
+                    if (urls) {
+                        const meta = await dlGetMeta(manhwaId, Number(chNum));
+                        dlRevokeObjectUrls(); _dlObjectUrls = urls;
+                        openPdfReader(manhwaId, (meta && meta.wtitle) || 'عمل منزّل', Number(chNum), urls, null);
+                    }
+                } catch (e) {}
+                return;
+            }
             const chapter = (manhwa.chapters || []).find(c => Number(c.num) === Number(chNum)); if (!chapter) return;
             const myGen = ++readerOpenGeneration;
             showReaderLoadingState(manhwa.id, Number(chNum), manhwa.title);
@@ -6843,7 +6870,7 @@ await loadRecommendationsView();
                 tx.objectStore('meta').delete(dlKey(mid, num));
             });
         }
-        async function dlDownloadChapter(mid, num, token, onProgress) {
+        async function dlDownloadChapter(mid, num, token, onProgress, work) {
             const urls = await fetchChapterPages(mid, num);
             if (!urls || urls.length === 0) throw new Error('الصفحات غير متوفرة');
             await dlDeleteChapterData(mid, num);
@@ -6870,7 +6897,7 @@ await loadRecommendationsView();
                 throw e;
             }
             const d = await dlOpen();
-            await new Promise((res, rej) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('meta').put({ mid, num, count: urls.length, size, at: Date.now() }, dlKey(mid, num)); });
+            await new Promise((res, rej) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('meta').put({ mid, num, count: urls.length, size, at: Date.now(), wtitle: work ? work.title : undefined, wcover: work ? work.cover : undefined }, dlKey(mid, num)); });
             return { count: urls.length, size };
         }
         async function dlGetChapterObjectUrls(mid, num) {
@@ -6921,7 +6948,7 @@ await loadRecommendationsView();
             const btn = document.getElementById(`dlBtn_${manhwaId}_${chNum}`);
             if (btn) { btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`; btn.disabled = true; }
             try {
-                await dlDownloadChapter(manhwaId, Number(chNum), null, null);
+                await dlDownloadChapter(manhwaId, Number(chNum), null, null, manhwa);
                 await dlRefreshSet(manhwaId);
                 renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
             } catch (err) {
@@ -6952,7 +6979,7 @@ await loadRecommendationsView();
                         const pct = Math.round(((doneChapters + done / total) / toDownload.length) * 100);
                         bar.style.width = pct + '%'; percent.innerText = pct + '%';
                         text.innerText = `الفصل ${formatChapterNum(ch.num)} — صورة ${done} من ${total} (فصل ${doneChapters + 1} من ${toDownload.length})`;
-                    });
+                    }, manhwaItem);
                 } catch (e) { break; }
                 doneChapters++;
             }
@@ -6974,6 +7001,21 @@ await loadRecommendationsView();
                 if (manhwa) renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
             });
         }
+
+        // ===== Offline entry page =====
+        function mgRetryConnection() {
+            if (navigator.onLine) { navigateTo('home'); return; }
+            const h = document.getElementById('offlineRetryHint');
+            if (h) h.style.display = 'block';
+        }
+        window.addEventListener('offline', () => {
+            if (!document.getElementById('readerView').classList.contains('active')) navigateTo('offline');
+        });
+        window.addEventListener('online', () => {
+            const ov = document.getElementById('offlineView');
+            if (ov && ov.classList.contains('active')) navigateTo('home');
+        });
+        window.addEventListener('load', () => { if (!navigator.onLine) navigateTo('offline'); });
 
         function getDynamicRootMargin() {
             let margin = 1500;
