@@ -1897,7 +1897,9 @@
         loadNotifStore();
 
         let notifPreferences = { followed: true, fav: true, news: true }; try { notifPreferences = JSON.parse(localStorage.getItem('mg_notif_prefs')) || { followed: true, fav: true, news: true }; } catch(e) {}
-        let readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false }; } catch(e) {}
+        let readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true }; try { readerSettings = JSON.parse(localStorage.getItem('mg_reader_settings')) || { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true }; } catch(e) {}
+        const READER_DEFAULTS = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true };
+        Object.keys(READER_DEFAULTS).forEach(k => { if (readerSettings[k] === undefined) readerSettings[k] = READER_DEFAULTS[k]; });
         if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = false;
         if (!readerSettings._defaultsV2) { readerSettings.tapNavigate = false; readerSettings.scrollbarEnabled = false; readerSettings.keepScreenOn = false; readerSettings._defaultsV2 = true; try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
         let pdfReaderState = { manhwaId: null, chapterNum: null, pages: [], hudsVisible: true };
@@ -6924,6 +6926,7 @@ await loadRecommendationsView();
 
         function syncReaderSettingsUI() {
             const fsToggle = document.getElementById('fullscreenToggle'); if (fsToggle) fsToggle.checked = !!readerSettings.fullscreen;
+            const pnToggle = document.getElementById('showPageNumToggle'); if (pnToggle) pnToggle.checked = readerSettings.showPageNum !== false;
             const ksToggle = document.getElementById('keepScreenOnToggle'); if (ksToggle) ksToggle.checked = readerSettings.keepScreenOn !== false;
             document.getElementById('dirVerticalBtn').classList.toggle('active', readerSettings.direction !== 'horizontal');
             document.getElementById('dirHorizontalBtn').classList.toggle('active', readerSettings.direction === 'horizontal');
@@ -7053,7 +7056,7 @@ await loadRecommendationsView();
         function pfReleaseWakeLock() { if (_wakeLockSentinel) { try { _wakeLockSentinel.release(); } catch (e) {} _wakeLockSentinel = null; } }
         function toggleKeepScreenOn(cb) { readerSettings.keepScreenOn = !!cb.checked; saveReaderSettings(); if (cb.checked) pfAcquireWakeLock(); else pfReleaseWakeLock(); }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pfAcquireWakeLock(); });
-        function togglePageCounterView(cb) { document.getElementById('floatingPageCounter').style.display = cb.checked ? 'block' : 'none'; }
+        function togglePageCounterView(cb) { readerSettings.showPageNum = !!cb.checked; saveReaderSettings(); document.getElementById('floatingPageCounter').style.display = cb.checked ? 'block' : 'none'; }
 
         function setupPdfScrollSpy() {
             const scrollBox = document.getElementById('pdfReaderScrollBox');
@@ -7140,7 +7143,7 @@ await loadRecommendationsView();
                     const progress = document.getElementById('readerProgressBar');
                     if (pdfReaderState.hudsVisible) {
                         topHud.classList.remove('hidden');
-                        if (document.getElementById('showPageNumToggle').checked) counter.style.display = 'block';
+                        if (readerSettings.showPageNum !== false) counter.style.display = 'block';
                         if (readerSettings.scrollbarEnabled) progress.style.display = 'block';
                     } else {
                         topHud.classList.add('hidden'); counter.style.display = 'none';
