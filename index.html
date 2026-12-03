@@ -980,7 +980,7 @@
     </div>
 
     <div class="download-confirm-overlay" id="downloadConfirmOverlay"><div class="download-confirm-box"><h3>تنزيل جميع الفصول</h3><p id="downloadConfirmText">هل تريد تنزيل جميع فصول هذا العمل؟</p><div class="download-confirm-actions"><button class="btn-apply" id="confirmDownloadAllBtn">تنزيل الكل</button><button class="btn-reset" id="cancelDownloadAllBtn">إلغاء</button></div></div></div>
-    <div class="download-progress-overlay" id="downloadProgressOverlay"><div class="download-progress-box"><h3>جاري تجهيز الفصول...</h3><div class="progress-track"><div class="progress-fill" id="downloadProgressBar"></div></div><p id="downloadProgressText">جاري التحضير...</p><span id="downloadProgressPercent">0%</span></div></div>
+    <div class="download-progress-overlay" id="downloadProgressOverlay"><div class="download-progress-box"><h3>جاري تجهيز الفصول...</h3><div class="progress-track"><div class="progress-fill" id="downloadProgressBar"></div></div><p id="downloadProgressText">جاري التحضير...</p><span id="downloadProgressPercent">0%</span><div><button class="btn-reset" style="margin-top:14px; padding:8px 22px;" onclick="cancelDownloadAll()">إلغاء</button></div></div></div>
     <div class="title-modal-overlay" id="titleModalOverlay"><div class="title-modal-box"><h4 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--text-secondary);">اسم العمل الكامل</h4><p id="fullTitleModalText" style="font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 16px; word-break: break-word;"></p><div class="title-modal-actions"><button class="btn-apply" id="copyFullTitleBtn"><i class="fa-solid fa-copy"></i> نسخ</button><button class="btn-reset" id="closeTitleModalBtn">إغلاق</button></div></div></div>
     
     <div class="rating-modal-overlay" id="ratingModalOverlay">
@@ -5758,32 +5758,61 @@ await loadRecommendationsView();
 
         async function renderDownloadsList() {
             const container = document.getElementById('downloadsList'); if (!container) return;
-            await fetchManhwaFromDB(); // ensure the catalog is loaded before lookup
-            container.innerHTML = '';
-            let hasDownloads = false;
-            
-            for (let i = 0; i < localStorage.length; i++) {
-                const key = localStorage.key(i);
-                if (key.startsWith('mg_downloaded_chapters_')) {
-                    const manhwaId = key.replace('mg_downloaded_chapters_', '');
-                    const dlMap = JSON.parse(localStorage.getItem(key));
-                    const manhwa = currentManhwaList.find(m => m.id === manhwaId);
-                    if (manhwa && Object.keys(dlMap).length > 0) {
-                        const count = Object.keys(dlMap).filter(k => dlMap[k] === true).length;
-                        if (count > 0) {
-                            hasDownloads = true;
-                            container.innerHTML += `<div class="manhwa-horizontal-card" onclick="openDetails('${manhwa.id}')" style="margin-bottom: 8px;">
-                                <div class="horiz-img-wrap"><img src="${escapeHtml(manhwa.cover)}"></div>
-                                <div class="horiz-details">
-                                    <div class="horiz-title">${escapeHtml(manhwa.title)}</div>
-                                    <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${count} فصل محمل</span></div>
-                                </div>
-                            </div>`;
-                        }
-                    }
-                }
+            await fetchManhwaFromDB();
+            let metas = [];
+            try { metas = await dlListMetas(); } catch (e) {}
+            if (!metas.length) { container.innerHTML = '<p class="empty-state-text">لا توجد تنزيلات.</p>'; return; }
+            const totalSize = metas.reduce((a, m) => a + (m.size || 0), 0);
+            const byWork = {};
+            metas.forEach(m => { (byWork[m.mid] = byWork[m.mid] || []).push(m); });
+            let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: ${dlFormatSize(totalSize)} · ${metas.length} فصل</p>`;
+            for (const mid of Object.keys(byWork)) {
+                const manhwa = currentManhwaList.find(m => m.id === mid);
+                if (!manhwa) continue;
+                const list = byWork[mid].slice().sort((a, b) => Number(a.num) - Number(b.num));
+                const wSize = list.reduce((a, m) => a + (m.size || 0), 0);
+                html += `<div class="manhwa-horizontal-card" onclick="openDetails('${manhwa.id}')" style="margin-bottom: 8px;">
+                    <div class="horiz-img-wrap"><img src="${escapeHtml(manhwa.cover)}"></div>
+                    <div class="horiz-details">
+                        <div class="horiz-title">${escapeHtml(manhwa.title)}</div>
+                        <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} فصل محمل · ${dlFormatSize(wSize)}</span></div>
+                    </div>
+                </div>`;
+                list.forEach(m => {
+                    html += `<div class="chapter-row-item-new" style="margin-bottom:6px;">
+                        <div class="chapter-item-main-info" onclick="openChapterFromList('${mid}', ${m.num})">
+                            <div class="chapter-text-details">
+                                <span class="chapter-main-title-text">الفصل ${formatChapterNum(m.num)}</span>
+                                <span class="chapter-publish-time-text">${dlFormatSize(m.size)} · ${m.count} صفحة</span>
+                            </div>
+                        </div>
+                        <div class="chapter-row-actions">
+                            <button class="chapter-action-icon-btn" onclick="deleteDownloadedChapter('${mid}', ${m.num}, event)" title="حذف التنزيل"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>`;
+                });
+                html += `<button class="btn-reset" style="width:100%; padding:8px; margin:4px 0 16px; font-size:0.75rem;" onclick="deleteDownloadedWork('${mid}', event)">حذف كل تنزيلات هذا العمل</button>`;
             }
-            if (!hasDownloads) container.innerHTML = '<p class="empty-state-text">لا توجد تنزيلات.</p>';
+            container.innerHTML = html;
+        }
+
+        function deleteDownloadedChapter(mid, num, ev) {
+            if (ev) ev.stopPropagation();
+            showConfirmationSheet('حذف التنزيل', `سيتم حذف صور الفصل ${formatChapterNum(num)} من جهازك.`, 'حذف', async () => {
+                await dlDeleteChapterData(mid, Number(num)).catch(() => {});
+                await dlRefreshSet(mid);
+                renderDownloadsList();
+            });
+        }
+
+        function deleteDownloadedWork(mid, ev) {
+            if (ev) ev.stopPropagation();
+            showConfirmationSheet('حذف التنزيلات', 'سيتم حذف كل فصول هذا العمل المنزّلة من جهازك.', 'حذف الكل', async () => {
+                const metas = (await dlListMetas().catch(() => [])).filter(m => m.mid === mid);
+                for (const m of metas) await dlDeleteChapterData(mid, m.num).catch(() => {});
+                await dlRefreshSet(mid);
+                renderDownloadsList();
+            });
         }
 
         function goBackFromLegal() { navigateTo(lastLegalSourceView || 'home'); }
@@ -6600,10 +6629,10 @@ await loadRecommendationsView();
             const cancelBtn = document.getElementById('cancelDownloadAllBtn');
             const confirmText = document.getElementById('downloadConfirmText');
 
-            dlAllBtn.onclick = () => {
+            dlAllBtn.onclick = async () => {
                 if (!checkGuestPermission('download')) return;
-                let dlMap = JSON.parse(localStorage.getItem('mg_downloaded_chapters_' + manhwaId)) || {};
-                const unDl = chaps.filter(c => !dlMap[c.num]);
+                await dlRefreshSet(manhwaId);
+                const unDl = chaps.filter(c => !dlIsDownloaded(manhwaId, c.num));
                 if (unDl.length === 0) { showToast("جميع الفصول منزّلة.", "info"); return; }
                 confirmText.innerText = `هل تريد تنزيل ${unDl.length} فصل؟`;
                 confirmOverlay.style.display = 'flex';
@@ -6712,35 +6741,28 @@ await loadRecommendationsView();
         async function openChapterFromList(manhwaId, chNum) {
             const manhwa = currentManhwaList.find(m => m.id === manhwaId); if (!manhwa) return;
             const chapter = (manhwa.chapters || []).find(c => Number(c.num) === Number(chNum)); if (!chapter) return;
-            
-            let pages = [];
-            let isLocal = false;
-
-            try {
-                let localCache = JSON.parse(localStorage.getItem('mg_local_chapters_data_' + manhwaId)) || {};
-                if (localCache[chNum] && localCache[chNum].length > 0) {
-                    pages = localCache[chNum];
-                    isLocal = true;
-                }
-            } catch (e) {}
-
-            if (isLocal) {
-                openPdfReader(manhwa.id, manhwa.title, Number(chNum), pages, chapter.id);
-            } else {
-                const myGen = ++readerOpenGeneration;
-                showReaderLoadingState(manhwa.id, Number(chNum), manhwa.title);
-                
-                const fetchedPages = await fetchChapterPages(manhwaId, chNum);
-                
+            const myGen = ++readerOpenGeneration;
+            showReaderLoadingState(manhwa.id, Number(chNum), manhwa.title);
+            const fetchedPages = await fetchChapterPages(manhwaId, chNum);
+            if (myGen !== readerOpenGeneration) return;
+            if (fetchedPages && fetchedPages.length > 0) {
+                const resolved = await dlResolvePages(manhwaId, Number(chNum), fetchedPages);
                 if (myGen !== readerOpenGeneration) return;
-                
-                if (!fetchedPages || fetchedPages.length === 0) {
-                    hideReaderAndShowError();
+                openPdfReader(manhwa.id, manhwa.title, Number(chNum), resolved, chapter.id);
+                return;
+            }
+            // no network answer: a downloaded chapter still opens from the device
+            try {
+                const urls = await dlGetChapterObjectUrls(manhwaId, Number(chNum));
+                if (urls) {
+                    if (myGen !== readerOpenGeneration) { urls.forEach(u => URL.revokeObjectURL(u)); return; }
+                    dlRevokeObjectUrls(); _dlObjectUrls = urls;
+                    openPdfReader(manhwa.id, manhwa.title, Number(chNum), urls, chapter.id);
                     return;
                 }
-                
-                openPdfReader(manhwa.id, manhwa.title, Number(chNum), fetchedPages, chapter.id);
-            }
+            } catch (e) {}
+            if (myGen !== readerOpenGeneration) return;
+            hideReaderAndShowError();
         }
 
         function renderFilteredAndSortedChapters(manhwaItem, searchQuery) {
@@ -6759,13 +6781,11 @@ await loadRecommendationsView();
             });
             if (chaps.length === 0) { listInner.innerHTML = '<p class="empty-state-text" style="min-height: 200px;">لا توجد فصول مطابقة.</p>'; return; }
             const readData = getReadChapters()[manhwaItem.id] || [];
-            const dlMap = JSON.parse(localStorage.getItem('mg_downloaded_chapters_' + manhwaItem.id)) || {};
-            const localCache = JSON.parse(localStorage.getItem('mg_local_chapters_data_' + manhwaItem.id)) || {};
+            if (!_dlSets[manhwaItem.id]) { _dlSets[manhwaItem.id] = new Set(); dlRefreshSet(manhwaItem.id).then(() => { const ci = document.getElementById('chapterSearchInputFlex'); const dv = document.getElementById('detailsView'); if (dv && dv.classList.contains('active')) renderFilteredAndSortedChapters(manhwaItem, ci ? ci.value.trim() : ''); }); }
             listInner.innerHTML = '';
             chaps.forEach(ch => {
                 const isRead = readData.includes(parseFloat(ch.num));
-                const hasValidFiles = localCache[ch.num] && Array.isArray(localCache[ch.num]) && localCache[ch.num].length > 0;
-                const isDownloaded = (dlMap[ch.num] === true) && hasValidFiles;
+                const isDownloaded = dlIsDownloaded(manhwaItem.id, ch.num);
                 const publishTime = formatRelativeArabicTime(ch.created_at || manhwaItem.created_at);
                 const row = document.createElement('div'); row.className = 'chapter-row-item-new';
                 row.innerHTML = `
@@ -6786,111 +6806,171 @@ await loadRecommendationsView();
             });
         }
 
+        // ===== Real downloads: chapter images live in IndexedDB =====
+        const DL_DB = 'manhwagerx_downloads';
+        let _dlDbPromise = null;
+        function dlOpen() {
+            if (_dlDbPromise) return _dlDbPromise;
+            _dlDbPromise = new Promise((resolve, reject) => {
+                const req = indexedDB.open(DL_DB, 1);
+                req.onupgradeneeded = () => {
+                    const d = req.result;
+                    if (!d.objectStoreNames.contains('pages')) d.createObjectStore('pages');
+                    if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            return _dlDbPromise;
+        }
+        const dlKey = (mid, num) => mid + '::' + num;
+        const dlPageKey = (mid, num, idx) => mid + '::' + num + '::' + String(idx).padStart(5, '0');
+        async function dlGetMeta(mid, num) {
+            const d = await dlOpen();
+            return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').get(dlKey(mid, num)); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); });
+        }
+        async function dlListMetas() {
+            const d = await dlOpen();
+            return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+        }
+        async function dlDeleteChapterData(mid, num) {
+            const d = await dlOpen();
+            await new Promise((res, rej) => {
+                const tx = d.transaction(['pages', 'meta'], 'readwrite');
+                tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+                tx.objectStore('pages').delete(IDBKeyRange.bound(dlKey(mid, num) + '::', dlKey(mid, num) + '::\uffff'));
+                tx.objectStore('meta').delete(dlKey(mid, num));
+            });
+        }
+        async function dlDownloadChapter(mid, num, token, onProgress) {
+            const urls = await fetchChapterPages(mid, num);
+            if (!urls || urls.length === 0) throw new Error('الصفحات غير متوفرة');
+            await dlDeleteChapterData(mid, num);
+            let size = 0, done = 0, next = 0;
+            async function worker() {
+                while (next < urls.length) {
+                    if (token && token.cancelled) throw new Error('__cancelled__');
+                    const idx = next++;
+                    const resp = await fetch(urls[idx]);
+                    if (!resp.ok) throw new Error('فشل تنزيل صورة');
+                    const blob = await resp.blob();
+                    size += blob.size;
+                    const d = await dlOpen();
+                    await new Promise((res, rej) => { const tx = d.transaction('pages', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('pages').put({ mid, num, idx, blob }, dlPageKey(mid, num, idx)); });
+                    done++;
+                    if (onProgress) onProgress(done, urls.length);
+                }
+            }
+            try {
+                await Promise.all(Array.from({ length: Math.min(3, urls.length) }, worker));
+                if (token && token.cancelled) throw new Error('__cancelled__');
+            } catch (e) {
+                await dlDeleteChapterData(mid, num).catch(() => {});
+                throw e;
+            }
+            const d = await dlOpen();
+            await new Promise((res, rej) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('meta').put({ mid, num, count: urls.length, size, at: Date.now() }, dlKey(mid, num)); });
+            return { count: urls.length, size };
+        }
+        async function dlGetChapterObjectUrls(mid, num) {
+            const meta = await dlGetMeta(mid, num);
+            if (!meta) return null;
+            const d = await dlOpen();
+            const blobs = await new Promise((res, rej) => {
+                const out = [];
+                const cur = d.transaction('pages').objectStore('pages').openCursor(IDBKeyRange.bound(dlKey(mid, num) + '::', dlKey(mid, num) + '::\uffff'));
+                cur.onsuccess = () => { const c = cur.result; if (c) { out.push(c.value.blob); c.continue(); } else res(out); };
+                cur.onerror = () => rej(cur.error);
+            });
+            if (blobs.length !== meta.count) return null;
+            return blobs.map(b => URL.createObjectURL(b));
+        }
+        let _dlObjectUrls = [];
+        function dlRevokeObjectUrls() { _dlObjectUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} }); _dlObjectUrls = []; }
+        async function dlResolvePages(mid, num, pages) {
+            try {
+                const urls = await dlGetChapterObjectUrls(mid, num);
+                if (urls && urls.length === pages.length) { dlRevokeObjectUrls(); _dlObjectUrls = urls; return urls; }
+                if (urls) urls.forEach(u => URL.revokeObjectURL(u));
+            } catch (e) {}
+            return pages;
+        }
+        const _dlSets = {};
+        async function dlRefreshSet(mid) {
+            try { const metas = await dlListMetas(); _dlSets[mid] = new Set(metas.filter(m => m.mid === mid).map(m => Number(m.num))); } catch (e) { if (!_dlSets[mid]) _dlSets[mid] = new Set(); }
+            return _dlSets[mid];
+        }
+        function dlIsDownloaded(mid, num) { return !!(_dlSets[mid] && _dlSets[mid].has(Number(num))); }
+        function dlFormatSize(bytes) { if (!bytes) return '0 KB'; if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB'; return (bytes / (1024 * 1024)).toFixed(1) + ' MB'; }
+        // one-time cleanup of the old link-list "downloads" (they never held images)
+        try { if (!localStorage.getItem('mg_dl_idb_v1')) { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith('mg_downloaded_chapters_') || k.startsWith('mg_local_chapters_data_'))) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); localStorage.setItem('mg_dl_idb_v1', '1'); } } catch (e) {}
+
         async function handleSingleChapterDownload(manhwaId, chNum, event) {
             if (event) event.stopPropagation();
             if (!checkGuestPermission('download')) return;
             const manhwa = currentManhwaList.find(m => m.id === manhwaId); if (!manhwa) return;
-            
-            let dlMap = JSON.parse(localStorage.getItem('mg_downloaded_chapters_' + manhwaId)) || {};
-            let localCache = JSON.parse(localStorage.getItem('mg_local_chapters_data_' + manhwaId)) || {};
-            if (dlMap[chNum] && localCache[chNum] && localCache[chNum].length > 0) { showToast(`الفصل ${formatChapterNum(chNum)} منزّل مسبقاً.`, "info"); return; }
-            
+            if (dlIsDownloaded(manhwaId, chNum)) {
+                showConfirmationSheet('إزالة التنزيل', `سيتم حذف صور الفصل ${formatChapterNum(chNum)} من جهازك.`, 'حذف', async () => {
+                    await dlDeleteChapterData(manhwaId, Number(chNum)).catch(() => {});
+                    await dlRefreshSet(manhwaId);
+                    renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
+                });
+                return;
+            }
             const btn = document.getElementById(`dlBtn_${manhwaId}_${chNum}`);
             if (btn) { btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`; btn.disabled = true; }
-            
             try {
-                const pages = await fetchChapterPages(manhwaId, chNum);
-                if (!pages || pages.length === 0) {
-                    throw new Error("الصفحات غير متوفرة");
-                }
-                localCache[chNum] = pages;
-                localStorage.setItem('mg_local_chapters_data_' + manhwaId, JSON.stringify(localCache));
-                dlMap[chNum] = true;
-                localStorage.setItem('mg_downloaded_chapters_' + manhwaId, JSON.stringify(dlMap));
-                if (btn) { btn.className = "chapter-action-icon-btn downloaded-ok"; btn.innerHTML = `<i class="fa-solid fa-circle-down"></i>`; btn.disabled = false; }
+                await dlDownloadChapter(manhwaId, Number(chNum), null, null);
+                await dlRefreshSet(manhwaId);
+                renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
             } catch (err) {
-                if (err.name === 'QuotaExceededError') showToast('مساحة التخزين ممتلئة.', 'error', 5000);
-                else showToast(err.message || 'فشل التنزيل.', "error");
                 if (btn) { btn.innerHTML = `<i class="fa-solid fa-download"></i>`; btn.disabled = false; }
             }
         }
 
+        let _dlAllToken = null;
+        function cancelDownloadAll() { if (_dlAllToken) _dlAllToken.cancelled = true; }
         async function downloadAllChaptersForWork(manhwaItem) {
             if (!checkGuestPermission('download')) return;
+            await dlRefreshSet(manhwaItem.id);
             const chaps = manhwaItem.chapters || [];
-            let dlMap = JSON.parse(localStorage.getItem('mg_downloaded_chapters_' + manhwaItem.id)) || {};
-            let localCache = JSON.parse(localStorage.getItem('mg_local_chapters_data_' + manhwaItem.id)) || {};
-            
-            const toDownload = chaps.filter(ch => !dlMap[ch.num]);
-            
+            const toDownload = chaps.filter(ch => !dlIsDownloaded(manhwaItem.id, ch.num));
             if (toDownload.length === 0) { showToast('جميع الفصول متوفرة.', 'info'); return; }
-
             const overlay = document.getElementById('downloadProgressOverlay');
             const bar = document.getElementById('downloadProgressBar');
             const text = document.getElementById('downloadProgressText');
             const percent = document.getElementById('downloadProgressPercent');
             overlay.style.display = 'flex';
             bar.style.width = '0%'; percent.innerText = '0%';
-            text.innerText = `جاري تجهيز 0 من ${toDownload.length}...`;
-            let completed = 0;
-            const BATCH = 3;
-
-            try {
-                for (let i = 0; i < toDownload.length; i += BATCH) {
-                    const batch = toDownload.slice(i, i + BATCH);
-                    const batchPromises = batch.map(ch => fetchChapterPages(manhwaItem.id, ch.num));
-                    const batchPages = await Promise.all(batchPromises);
-                    
-                    batchPages.forEach((pages, idx) => {
-                        const ch = batch[idx];
-                        if (pages && pages.length > 0) {
-                            localCache[ch.num] = pages;
-                            dlMap[ch.num] = true;
-                        }
+            const token = { cancelled: false }; _dlAllToken = token;
+            let doneChapters = 0;
+            for (const ch of toDownload) {
+                if (token.cancelled) break;
+                try {
+                    await dlDownloadChapter(manhwaItem.id, Number(ch.num), token, (done, total) => {
+                        const pct = Math.round(((doneChapters + done / total) / toDownload.length) * 100);
+                        bar.style.width = pct + '%'; percent.innerText = pct + '%';
+                        text.innerText = `الفصل ${formatChapterNum(ch.num)} — صورة ${done} من ${total} (فصل ${doneChapters + 1} من ${toDownload.length})`;
                     });
-                    
-                    completed += batch.length;
-                    const pct = Math.round((completed / toDownload.length) * 100);
-                    bar.style.width = pct + '%'; percent.innerText = pct + '%';
-                    text.innerText = `جاري تجهيز ${completed} من ${toDownload.length}...`;
-                    
-                    try {
-                        localStorage.setItem('mg_local_chapters_data_' + manhwaItem.id, JSON.stringify(localCache));
-                        localStorage.setItem('mg_downloaded_chapters_' + manhwaItem.id, JSON.stringify(dlMap));
-                    } catch (e) {
-                        if (e.name === 'QuotaExceededError') throw new Error('مساحة التخزين ممتلئة.');
-                        throw e;
-                    }
-                    await new Promise(r => setTimeout(r, 15));
-                }
-                overlay.style.display = 'none';
-                showToast(`تم تجهيز ${toDownload.length} فصل!`, 'success');
-                renderFilteredAndSortedChapters(manhwaItem, document.getElementById('chapterSearchInputFlex').value.trim());
-            } catch (e) {
-                overlay.style.display = 'none';
-                showToast(e.message || 'خطأ في التنزيل.', 'error', 5000);
-                renderFilteredAndSortedChapters(manhwaItem, document.getElementById('chapterSearchInputFlex').value.trim());
+                } catch (e) { break; }
+                doneChapters++;
             }
+            _dlAllToken = null;
+            overlay.style.display = 'none';
+            await dlRefreshSet(manhwaItem.id);
+            renderFilteredAndSortedChapters(manhwaItem, document.getElementById('chapterSearchInputFlex').value.trim());
         }
 
         async function manageDownloadsForManhwa(manhwaId) {
-            const dlMap = JSON.parse(localStorage.getItem('mg_downloaded_chapters_' + manhwaId)) || {};
-            const count = Object.keys(dlMap).filter(k => dlMap[k] === true).length;
-            if (count === 0) { showToast('لا توجد فصول محفوظة.', 'info'); return; }
-            
-            showConfirmationSheet('إدارة التنزيلات', `هل تريد حذف ${count} فصل محفوظ؟`, 'حذف الكل', () => {
-                try {
-                    localStorage.removeItem('mg_local_chapters_data_' + manhwaId);
-                    localStorage.removeItem('mg_downloaded_chapters_' + manhwaId);
-                    const keys = [];
-                    for (let i = 0; i < localStorage.length; i++) {
-                        const k = localStorage.key(i);
-                        if (k && k.startsWith(`mg_reader_pos_${manhwaId}_`)) keys.push(k);
-                    }
-                    keys.forEach(k => localStorage.removeItem(k));
-                    const manhwa = currentManhwaList.find(m => m.id === manhwaId);
-                    if (manhwa) renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
-                } catch (e) { showToast('تعذر الحذف.', 'error'); }
+            await dlRefreshSet(manhwaId);
+            const set = _dlSets[manhwaId] || new Set();
+            if (set.size === 0) { showToast('لا توجد فصول محفوظة.', 'info'); return; }
+            showConfirmationSheet('إدارة التنزيلات', `هل تريد حذف ${set.size} فصل محفوظ؟`, 'حذف الكل', async () => {
+                const metas = (await dlListMetas().catch(() => [])).filter(m => m.mid === manhwaId);
+                for (const m of metas) await dlDeleteChapterData(manhwaId, m.num).catch(() => {});
+                await dlRefreshSet(manhwaId);
+                const manhwa = currentManhwaList.find(m => m.id === manhwaId);
+                if (manhwa) renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
             });
         }
 
@@ -7018,7 +7098,8 @@ await loadRecommendationsView();
             document.getElementById('bottomNav').style.display = 'flex';
             setTimeout(() => {
                 document.getElementById('pdfPagesContainer').innerHTML = '';
-                pdfReaderState.pages = []; 
+                pdfReaderState.pages = [];
+                dlRevokeObjectUrls();
             }, 300);
             if (pdfReaderState.manhwaId) {
                 await openDetails(pdfReaderState.manhwaId);
