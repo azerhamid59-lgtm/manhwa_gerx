@@ -4295,7 +4295,7 @@
            reader is open, the page is visible and there was
            interaction in the last 90s. Flushes to
            log_reading_time at ~25s (server clamps). */
-        let _rtTimer = null, _rtPending = 0, _rtLastAct = 0, _rtFlushing = false, _rtLastTick = 0;
+        let _rtTimer = null, _rtPending = 0, _rtLastAct = 0, _rtFlushing = false, _rtLastTick = 0, _rtEngaged = false, _rtOpenTs = 0;
         function rtIsReading() {
             const rv = document.getElementById('readerView');
             return !!(rv && rv.classList.contains('active') && !document.hidden && currentUser);
@@ -4313,7 +4313,11 @@
         }
         function rtTick() {
             const now = Date.now();
-            if (_rtLastTick && rtIsReading() && (now - _rtLastAct) < 90000) {
+            if (!_rtEngaged && rtIsReading() && Date.now() - _rtOpenTs > 1500) {
+                const box = document.getElementById('pdfReaderScrollBox');
+                if ((box && (box.scrollTop > 40 || box.scrollLeft > 40)) || pdfReaderState.currentPageIndex >= 1) _rtEngaged = true;
+            }
+            if (_rtLastTick && rtIsReading() && _rtEngaged && (now - _rtLastAct) < 90000) {
                 const elapsed = Math.min(Math.round((now - _rtLastTick) / 1000), 10);
                 if (elapsed > 0) {
                     _rtPending += elapsed;
@@ -6903,6 +6907,7 @@ await loadRecommendationsView();
             resetReaderZoom();
             pfHideReaderSettings();
             pdfReaderState.manhwaId = manhwaId; pdfReaderState.chapterNum = chapterNum; pdfReaderState.pages = pagesArray;
+            _rtEngaged = false; _rtOpenTs = Date.now();
             currentReaderChapterId = chapterId;
             if (readerSettings.fullscreen) mgSetImmersive(true);
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
@@ -7173,6 +7178,7 @@ await loadRecommendationsView();
                             activeIdx = idx;
                             currDisplay.innerText = activeIdx + 1;
                             saveReadingPosition(activeIdx);
+                            if (idx >= 1 && Date.now() - spyOpenTs > 1500) _rtEngaged = true;
                             if (idx < pdfReaderState.pages.length - 1 && Date.now() - spyOpenTs > 1500) spySawEarlierPage = true;
                             saveReadingProgress(pdfReaderState.manhwaId, currentReaderChapterId, pdfReaderState.chapterNum, activeIdx, activeIdx === (pdfReaderState.pages.length - 1) && (spySawEarlierPage || pdfReaderState.pages.length === 1));
                             if (idx >= 1 || idx === pdfReaderState.pages.length - 1) markChapterAsRead(pdfReaderState.manhwaId, pdfReaderState.chapterNum);
