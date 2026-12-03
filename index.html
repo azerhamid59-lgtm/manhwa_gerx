@@ -7159,6 +7159,8 @@ await loadRecommendationsView();
             const currDisplay = document.getElementById('currentPdfPageNum');
             const thumb = document.getElementById('readerProgressThumb');
             let activeIdx = -1;
+            let spySawEarlierPage = false;
+            const spyOpenTs = Date.now();
 
             if (window._readerObserver) window._readerObserver.disconnect();
             const isHorizontal = readerSettings.direction === 'horizontal';
@@ -7171,7 +7173,8 @@ await loadRecommendationsView();
                             activeIdx = idx;
                             currDisplay.innerText = activeIdx + 1;
                             saveReadingPosition(activeIdx);
-                            saveReadingProgress(pdfReaderState.manhwaId, currentReaderChapterId, pdfReaderState.chapterNum, activeIdx, activeIdx === (pdfReaderState.pages.length - 1));
+                            if (idx < pdfReaderState.pages.length - 1 && Date.now() - spyOpenTs > 1500) spySawEarlierPage = true;
+                            saveReadingProgress(pdfReaderState.manhwaId, currentReaderChapterId, pdfReaderState.chapterNum, activeIdx, activeIdx === (pdfReaderState.pages.length - 1) && (spySawEarlierPage || pdfReaderState.pages.length === 1));
                             if (idx >= 1 || idx === pdfReaderState.pages.length - 1) markChapterAsRead(pdfReaderState.manhwaId, pdfReaderState.chapterNum);
                         }
                     }
