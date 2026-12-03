@@ -2258,7 +2258,7 @@
             return _pfLoadPromise;
         }
         async function loadCurrentProfileImpl() {
-            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); switchNotifIdentity(null); if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
+            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
             _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
             if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
@@ -3176,10 +3176,24 @@
             });
         }
 
+        function pfClearDrawerShowcase() {
+            const dn = document.getElementById('drawerUsername');
+            if (dn) {
+                dn.style.backgroundImage = '';
+                dn.style.webkitBackgroundClip = '';
+                dn.style.backgroundClip = '';
+                dn.classList.remove('pf-fx-name');
+                delete dn.dataset.scUser;
+            }
+            const av = document.getElementById('drawerAvatar');
+            if (av) { av.style.background = ''; av.style.padding = ''; av.style.boxShadow = ''; av.style.border = ''; av.style.boxSizing = ''; }
+        }
+
         async function pfApplyDrawerShowcase(force) {
             if (!currentUser || !db) return;
             const dn = document.getElementById('drawerUsername');
             if (!force && dn && dn.dataset.scUser === currentUser.id) return;
+            pfClearDrawerShowcase();
             const show = await pfShowcase(currentUser.id);
             if (!show) return;
             const av = document.getElementById('drawerAvatar');
@@ -3742,6 +3756,7 @@
                 if (deleteBtn) deleteBtn.style.display = 'block';
                 if (loginTrigger) loginTrigger.style.display = 'none';
             } else {
+                pfClearDrawerShowcase();
                 if (drawerName) { drawerName.innerText = 'زائر'; delete drawerName.dataset.scUser; }
                 if (profileName) profileName.innerText = 'زائر';
                 if (profileEmail) profileEmail.innerText = 'غير مسجل الدخول';
