@@ -4695,6 +4695,9 @@
             } catch (err) { console.error("Error saving history:", err); if (!_pendingProgress) _pendingProgress = p; _lastProgressSync = 0; }
         }
 
+        document.addEventListener('visibilitychange', () => { if (document.hidden) flushReadingProgressSync(); });
+        window.addEventListener('pagehide', () => { flushReadingProgressSync(); });
+
         function mgWipeLocalReadingTraces() {
             try {
                 ['mg_history', 'mg_read_chapters', 'mg_read_timestamps', 'mg_last_read'].forEach(k => localStorage.removeItem(k));
@@ -6875,7 +6878,6 @@ await loadRecommendationsView();
             if (readerSettings.fullscreen) mgSetImmersive(true);
             const manhwa = currentManhwaList.find(m => m.id === manhwaId);
             addToHistory(manhwaId, title, manhwa ? manhwa.cover : '', chapterNum);
-            markChapterAsRead(manhwaId, chapterNum);
             
             document.getElementById('pdfHudManhwaTitle').innerText = title;
             document.getElementById('pdfHudChapterTitle').innerText = `الفصل ${formatChapterNum(chapterNum)}`;
@@ -7139,6 +7141,7 @@ await loadRecommendationsView();
                             currDisplay.innerText = activeIdx + 1;
                             saveReadingPosition(activeIdx);
                             saveReadingProgress(pdfReaderState.manhwaId, currentReaderChapterId, pdfReaderState.chapterNum, activeIdx, activeIdx === (pdfReaderState.pages.length - 1));
+                            if (idx >= 1 || idx === pdfReaderState.pages.length - 1) markChapterAsRead(pdfReaderState.manhwaId, pdfReaderState.chapterNum);
                         }
                     }
                 });
