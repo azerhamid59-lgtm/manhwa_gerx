@@ -6923,6 +6923,7 @@ await loadRecommendationsView();
         function saveReaderSettings() { try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
 
         function syncReaderSettingsUI() {
+            const fsToggle = document.getElementById('fullscreenToggle'); if (fsToggle) fsToggle.checked = !!readerSettings.fullscreen;
             const ksToggle = document.getElementById('keepScreenOnToggle'); if (ksToggle) ksToggle.checked = readerSettings.keepScreenOn !== false;
             document.getElementById('dirVerticalBtn').classList.toggle('active', readerSettings.direction !== 'horizontal');
             document.getElementById('dirHorizontalBtn').classList.toggle('active', readerSettings.direction === 'horizontal');
