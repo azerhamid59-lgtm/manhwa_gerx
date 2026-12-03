@@ -7377,8 +7377,10 @@ await loadRecommendationsView();
         (function initKeyboardNavFix() {
             let inputFocused = false, vvShrunk = false;
             const apply = () => document.body.classList.toggle('kb-open', inputFocused || vvShrunk);
-            document.addEventListener('focusin', (e) => { if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) { inputFocused = true; apply(); } });
-            document.addEventListener('focusout', () => { setTimeout(() => { const a = document.activeElement; inputFocused = !!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')); apply(); }, 60); });
+            const kbTypes = ['text', 'search', 'email', 'password', 'number', 'tel', 'url', 'date', 'time', 'datetime-local', 'month', 'week'];
+            const isKbInput = (el) => { if (!el) return false; if (el.tagName === 'TEXTAREA' || el.isContentEditable) return true; if (el.tagName !== 'INPUT') return false; return kbTypes.indexOf((el.type || 'text').toLowerCase()) !== -1; };
+            document.addEventListener('focusin', (e) => { if (isKbInput(e.target)) { inputFocused = true; apply(); } });
+            document.addEventListener('focusout', () => { setTimeout(() => { inputFocused = isKbInput(document.activeElement); apply(); }, 60); });
             if (window.visualViewport) {
                 let baseH = window.visualViewport.height;
                 window.visualViewport.addEventListener('resize', () => {
