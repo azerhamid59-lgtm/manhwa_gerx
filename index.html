@@ -2357,6 +2357,8 @@
                 pfFetchHistory(),
                 db.rpc('get_user_xp', { p_user_id: currentUser.id })
             ]);
+            const cntErr = [fav, works, rated, commented, done, want, lib, reqs, lists, unlocked, allRead].find(r => r && r.error);
+            if (cntErr) throw cntErr.error;
             const days = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean));
             const worksRead = new Set(hist.map(r => r.manhwa_id).filter(Boolean)).size;
             const p = currentProfile || {};
@@ -2383,6 +2385,8 @@
                     db.from('user_achievements').select('achievement_key, unlocked_at').eq('user_id', currentUser.id),
                     pfMetrics()
                 ]);
+                if (cat.error) throw cat.error;
+                if (mine.error) throw mine.error;
                 const unlocked = new Map((mine.data || []).map(r => [r.achievement_key, r.unlocked_at]));
                 const groups = {};
                 (cat.data || []).forEach(a => { (groups[a.category] = groups[a.category] || []).push(a); });
@@ -2510,7 +2514,8 @@
             const el = document.getElementById('pfPubXp');
             if (!el || !db) return;
             try {
-                const { data } = await db.rpc('get_user_xp', { p_user_id: userId });
+                const { data, error } = await db.rpc('get_user_xp', { p_user_id: userId });
+                if (error) throw error;
                 el.textContent = data && data.is_admin ? '∞ · إدارة' : (data && data.level ? (data.level + ' · ' + data.rank_ar + ' (' + (data.total_xp || 0).toLocaleString('en-US') + ' XP)') : '1 · مبتدئ');
             } catch (e) { el.textContent = '—'; }
         }
@@ -2538,6 +2543,9 @@
                     db.from('user_achievements').select('achievement_key, unlocked_at').eq('user_id', currentUser.id).order('unlocked_at', { ascending: false }).limit(10),
                     db.from('comments').select('manhwa_id, created_at').eq('user_id', currentUser.id).eq('is_deleted', false).order('created_at', { ascending: false }).limit(15)
                 ]);
+                if (acts.error) throw acts.error;
+                if (achs.error) throw achs.error;
+                if (comms.error) throw comms.error;
                 const needIds = [...new Set([...hist.map(r => r.manhwa_id), ...(acts.data || []).map(a => a.manhwa_id), ...(comms.data || []).map(c => c.manhwa_id)].filter(Boolean))];
                 const titles = {};
                 if (needIds.length) {
@@ -2663,7 +2671,8 @@
             if (st) st.textContent = 'جارٍ التحقق من التوفر...';
             _pfUsernameTimer = setTimeout(async () => {
                 try {
-                    const { data } = await db.rpc('check_username_available', { p_username: u });
+                    const { data, error } = await db.rpc('check_username_available', { p_username: u });
+                    if (error) throw error;
                     if (st) st.textContent = data ? 'اسم المستخدم متاح ✓' : 'اسم المستخدم مستخدم بالفعل.';
                 } catch (e) { if (st) st.textContent = 'تعذر التحقق من التوفر الآن.'; }
             }, 500);
@@ -2687,7 +2696,8 @@
             if (moreEl) moreEl.innerHTML = '';
             _walletOffset = 0; _walletDone = false; _walletLastDay = null;
             try {
-                const { data } = await db.rpc('get_my_wallet');
+                const { data, error } = await db.rpc('get_my_wallet');
+                if (error) throw error;
                 const w = data || {};
                 const coins = w.is_admin ? '∞' : (w.coins || 0).toLocaleString('en-US');
                 const gems = w.is_admin ? '∞' : (w.gems || 0).toLocaleString('en-US');
@@ -3086,6 +3096,7 @@
                     db.rpc('get_my_items')
                 ]);
                 if (catRes.error) throw catRes.error;
+                if (myRes.error) throw myRes.error;
                 _storeState = { catalog: catRes.data || [], mine: myRes.data || {} };
                 _storeLoaded = true;
                 renderStore();
@@ -3473,7 +3484,8 @@
             const root = document.getElementById('pfPubSections');
             if (!root || !db || !userId) return;
             try {
-                const { data } = await db.rpc('get_public_stats', { p_user_id: userId });
+                const { data, error } = await db.rpc('get_public_stats', { p_user_id: userId });
+                if (error) { root.innerHTML = '<div class="pf-hidden-note">تعذر تحميل هذا القسم.</div>'; return; }
                 if (!data || !data.exists || data.private) { root.innerHTML = ''; return; }
                 let html = '';
                 if (data.stats) {
@@ -3730,8 +3742,8 @@
                         localStorage.setItem('mg_username', currentUser.user_metadata?.username || currentUser.email.split('@')[0]);
                         localStorage.setItem('mg_user_identifier', currentUser.id);
                         
-                        await checkUserBanStatus(); loadCurrentProfile(); 
-                    } else { currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; }
+                        await checkUserBanStatus(); loadCurrentProfile(); setupUserNotificationsRealtime();
+                    } else { currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
                     updateProfileUI();
                     if (document.getElementById('commentsPageView').classList.contains('active')) {
                         fetchIndependentComments(currentOpenManhwaId, currentCommentContextType === 'chapter' ? currentCommentTargetChapterNum : null);
@@ -3986,7 +3998,8 @@
                 clearTimeout(_regUsernameTimer);
                 _regUsernameTimer = setTimeout(async () => {
                     try {
-                        const { data } = await db.rpc('check_username_available', { p_username: username });
+                        const { data, error } = await db.rpc('check_username_available', { p_username: username });
+                        if (error) return;
                         _regUsernameCheckedFor = username;
                         _regUsernameTaken = (data === false);
                         validateRegisterFormInputs();
@@ -4180,11 +4193,11 @@
                 try {
                     const query = url.includes('?') ? url.split('?')[1].split('#')[0] : '';
                     const code = new URLSearchParams(query).get('code');
-                    if (code && db) { await db.auth.exchangeCodeForSession(code); return; }
+                    if (code && db) { const { error } = await db.auth.exchangeCodeForSession(code); if (error) console.warn('oauth exchange:', error); return; }
                     const frag = url.includes('#') ? url.split('#')[1] : '';
                     const p = new URLSearchParams(frag);
                     const at = p.get('access_token'), rt = p.get('refresh_token');
-                    if (at && rt && db) await db.auth.setSession({ access_token: at, refresh_token: rt });
+                    if (at && rt && db) { const { error } = await db.auth.setSession({ access_token: at, refresh_token: rt }); if (error) { console.warn('oauth setSession:', error); return; } }
                     try { closeAuthOverlay(); } catch (e) {}
                     try { updateProfileUI(); } catch (e) {}
                 } catch (e) { console.warn('oauth callback:', e); }
@@ -4193,6 +4206,7 @@
 
         async function handleLogout() {
             showConfirmationSheet('تسجيل الخروج', 'هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟', 'خروج', async () => {
+                teardownUserNotificationsRealtime();
                 if (db) await db.auth.signOut();
                 currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
                 try { pfApplyTheme(null); } catch (e) {}
@@ -4482,7 +4496,8 @@
             modal.style.display = 'flex'; setTimeout(() => modal.classList.add('show'), 10);
 
             try {
-                const { data } = await db.from('user_library').select('list_type').eq('user_id', currentUser.id).eq('manhwa_id', manhwaId);
+                const { data, error } = await db.from('user_library').select('list_type').eq('user_id', currentUser.id).eq('manhwa_id', manhwaId);
+                if (error) throw error;
                 const userLists = data ? data.map(d => d.list_type) : [];
                 const lists = [
                     { id: 'favorite', icon: 'fa-heart', name: 'المفضلة', desc: 'الأعمال التي تحبها' },
@@ -4527,9 +4542,11 @@
         async function toggleLibrarySelection(manhwaId, listType, isSelected) {
             if (!currentUser) return;
             try {
-                await db.from('user_library').delete().eq('user_id', currentUser.id).eq('manhwa_id', manhwaId).in('list_type', ['favorite', 'reading', 'want_to_read', 'completed', 'not_interested']);
+                const { error: delErr } = await db.from('user_library').delete().eq('user_id', currentUser.id).eq('manhwa_id', manhwaId).in('list_type', ['favorite', 'reading', 'want_to_read', 'completed', 'not_interested']);
+                if (delErr) throw delErr;
                 if (!isSelected) {
-                    await db.from('user_library').insert({ user_id: currentUser.id, manhwa_id: manhwaId, list_type: listType });
+                    const { error: insErr } = await db.from('user_library').insert({ user_id: currentUser.id, manhwa_id: manhwaId, list_type: listType });
+                    if (insErr) throw insErr;
                 }
                 openAddToLibraryModal(manhwaId);
                 updateLibraryButtonState(manhwaId);
@@ -4538,7 +4555,8 @@
 
         async function updateLibraryButtonState(manhwaId) {
             if (!manhwaId || !currentUser) return;
-            const { data } = await db.from('user_library').select('list_type').eq('user_id', currentUser.id).eq('manhwa_id', manhwaId).in('list_type', ['favorite', 'reading', 'want_to_read', 'completed', 'not_interested']);
+            const { data, error } = await db.from('user_library').select('list_type').eq('user_id', currentUser.id).eq('manhwa_id', manhwaId).in('list_type', ['favorite', 'reading', 'want_to_read', 'completed', 'not_interested']);
+            if (error) return;
             const has = data && data.length > 0;
             const favLabel = document.getElementById('favBtnLabel'), favBtnIcon = document.getElementById('favBtnIcon'), btnLib = document.getElementById('btnLibrary');
             if (has) { favLabel.innerText = "في المكتبة"; favBtnIcon.className = "fa-solid fa-bookmark"; btnLib.classList.add('active-action'); }
@@ -5171,7 +5189,7 @@
                     globalAvgRating = 7.5;
                 }
 
-            } catch (err) { console.error("Fetch manhwa error:", err); currentManhwaList = []; }
+            } catch (err) { console.error("Fetch manhwa error:", err); }
             filteredManhwaList = currentManhwaList;
             return currentManhwaList;
         }
@@ -5368,9 +5386,18 @@
             } catch (e) { console.warn('fav chapter notifs:', e); }
         }
 
+        let _notifChannel = null, _notifChannelUid = null;
+        function teardownUserNotificationsRealtime() {
+            if (_notifChannel && db) { try { db.removeChannel(_notifChannel); } catch (e) {} }
+            _notifChannel = null; _notifChannelUid = null;
+        }
+
         function setupUserNotificationsRealtime() {
             if (!db || !currentUser) return;
-            db.channel('user-notifs')
+            if (_notifChannel && _notifChannelUid === currentUser.id) return;
+            teardownUserNotificationsRealtime();
+            _notifChannelUid = currentUser.id;
+            _notifChannel = db.channel('user-notifs')
                 .on('postgres_changes', { 
                     event: 'INSERT', 
                     schema: 'public', 
@@ -5841,10 +5868,11 @@ await loadRecommendationsView();
         async function incrementViewCount(manhwaId) {
             const key = 'mg_viewed_' + manhwaId;
             if (sessionStorage.getItem(key)) return;
-            sessionStorage.setItem(key, 'true');
             if (!db) return;
             try {
-                await db.rpc('increment_manhwa_views', { p_manhwa_id: manhwaId });
+                const { error } = await db.rpc('increment_manhwa_views', { p_manhwa_id: manhwaId });
+                if (error) throw error;
+                sessionStorage.setItem(key, 'true');
                 const item = currentManhwaList.find(m => m.id === manhwaId);
                 if (item) item.views = (item.views || 0) + 1;
             } catch (err) { console.error(err); }
@@ -6359,7 +6387,7 @@ await loadRecommendationsView();
             document.getElementById('reportModalOverlay').style.display = 'none';
             const userId = currentUser ? currentUser.id : localStorage.getItem('mg_user_identifier');
             if (!userId) { showToast("يجب تسجيل الدخول.", "error"); return; }
-            if (db) { try { await db.from('comment_reports').insert([{ comment_id: activeReportingCommentId, reporter_user_id: userId, reason: reason }]); } catch (e) { console.error(e); } }
+            if (db) { try { const { error } = await db.from('comment_reports').insert([{ comment_id: activeReportingCommentId, reporter_user_id: userId, reason: reason }]); if (error) throw error; } catch (e) { console.error(e); } }
             activeReportingCommentId = null;
         }
 
@@ -6367,8 +6395,9 @@ await loadRecommendationsView();
             document.getElementById('reportWorkModalOverlay').style.display = 'none';
             const userId = currentUser ? currentUser.id : localStorage.getItem('mg_user_identifier');
             if (!userId) { showToast("يجب تسجيل الدخول.", "error"); return; }
-            if (db) { try { await db.from('work_reports').insert([{ manhwa_id: currentOpenManhwaId, reporter_user_id: userId, reason: reason }]); } catch (e) { console.error(e); } }
-            showToast("تم إرسال البلاغ. شكراً لك.", "success");
+            let sent = false;
+            if (db) { try { const { error } = await db.from('work_reports').insert([{ manhwa_id: currentOpenManhwaId, reporter_user_id: userId, reason: reason }]); if (error) throw error; sent = true; } catch (e) { console.error(e); } }
+            if (sent) showToast("تم إرسال البلاغ. شكراً لك.", "success"); else if (db) showToast("تعذر إرسال البلاغ. حاول مجدداً.", "error");
         }
 
         async function sendIndependentComment() {
@@ -6931,7 +6960,9 @@ await loadRecommendationsView();
                     if (target) {
                         const align = () => { if (readerOpenGeneration === openGen && pdfReaderState.chapterNum === chapterNum) target.scrollIntoView(readerSettings.direction === 'horizontal' ? { inline: 'start', block: 'nearest' } : { block: 'start' }); };
                         let userTouched = false;
-                        ['touchstart', 'wheel', 'pointerdown'].forEach(ev => scrollBox.addEventListener(ev, () => { userTouched = true; }, { once: true, passive: true }));
+                        if (scrollBox._mgTouchHandler) ['touchstart', 'wheel', 'pointerdown'].forEach(ev => scrollBox.removeEventListener(ev, scrollBox._mgTouchHandler));
+                        scrollBox._mgTouchHandler = () => { userTouched = true; };
+                        ['touchstart', 'wheel', 'pointerdown'].forEach(ev => scrollBox.addEventListener(ev, scrollBox._mgTouchHandler, { once: true, passive: true }));
                         let needsLoad = false;
                         container.querySelectorAll('.pdf-page-img').forEach(im => {
                             if (parseInt(im.getAttribute('data-page-index')) <= savedPos && im.dataset.src) { needsLoad = true; const s = im.dataset.src; im.removeAttribute('data-src'); im.src = s; im.onload = () => im.classList.add('loaded'); }
