@@ -4552,7 +4552,7 @@
             container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             
             try {
-                const { data, error } = await db.from('reading_history').select('*').eq('user_id', currentUser.id).order('last_read_at', { ascending: false });
+                const { data, error } = await db.from('reading_history').select('*').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(1000);
                 if (error) throw error;
                 
                 document.getElementById('hStatTotalChaps').innerText = data.length;
@@ -4690,8 +4690,9 @@
             try {
                 const payload = { user_id: currentUser.id, manhwa_id: p.manhwaId, chapter_id: p.chapterId, chapter_num: p.chapterNum, last_page_index: p.pageIndex, last_read_at: new Date().toISOString(), status: p.isCompleted ? 'completed' : 'reading' };
                 if (p.isCompleted) payload.completed_at = new Date().toISOString();
-                await db.from('reading_history').upsert(payload, { onConflict: 'user_id,chapter_id' });
-            } catch (err) { console.error("Error saving history:", err); }
+                const { error } = await db.from('reading_history').upsert(payload, { onConflict: 'user_id,chapter_id' });
+                if (error) throw error;
+            } catch (err) { console.error("Error saving history:", err); if (!_pendingProgress) _pendingProgress = p; _lastProgressSync = 0; }
         }
 
         function clearReadingHistory() {
@@ -4702,7 +4703,8 @@
                 'حذف السجل',
                 async () => {
                     try {
-                        await db.from('reading_history').delete().eq('user_id', currentUser.id);
+                        const { error } = await db.from('reading_history').delete().eq('user_id', currentUser.id);
+                        if (error) throw error;
                         loadReadingHistoryView();
                     } catch (e) { showToast("حدث خطأ أثناء الحذف", "error"); }
                 }
@@ -6902,10 +6904,10 @@ await loadRecommendationsView();
             document.getElementById('bottomNav').style.display = 'none';
 
             const positionKey = `mg_reader_pos_${manhwaId}_${chapterNum}`;
-            const savedPos = parseInt(localStorage.getItem(positionKey) || '0', 10);
+            let savedPos = parseInt(localStorage.getItem(positionKey) || '0', 10);
             const scrollBox = document.getElementById('pdfReaderScrollBox');
             const openGen = readerOpenGeneration;
-            setTimeout(() => {
+            const runRestore = () => setTimeout(() => {
                 if (savedPos > 0 && savedPos < pagesArray.length) {
                     const target = container.querySelector(`img[data-page-index="${savedPos}"]`);
                     if (target) {
@@ -6923,6 +6925,15 @@ await loadRecommendationsView();
                 } else { scrollBox.scrollTop = 0; scrollBox.scrollLeft = 0; }
                 scrollBox.dispatchEvent(new Event('scroll'));
             }, 120);
+            if (savedPos > 0 || !currentUser || !db || !chapterId) { runRestore(); }
+            else {
+                db.from('reading_history').select('last_page_index').eq('user_id', currentUser.id).eq('chapter_id', chapterId).maybeSingle()
+                    .then(({ data, error }) => {
+                        if (readerOpenGeneration !== openGen || pdfReaderState.chapterNum !== chapterNum) return;
+                        if (!error && data && data.last_page_index > 0) { savedPos = data.last_page_index; try { localStorage.setItem(positionKey, String(savedPos)); } catch (e) {} }
+                        runRestore();
+                    }).catch(() => { if (readerOpenGeneration === openGen && pdfReaderState.chapterNum === chapterNum) runRestore(); });
+            }
             setupPdfScrollSpy();
         }
 
