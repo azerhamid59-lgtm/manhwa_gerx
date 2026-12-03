@@ -5269,6 +5269,12 @@
             }
         }
 
+        // [157] Notifications refresh themselves: poll while the app is
+        // open and refresh on resume — the bell badge no longer waits
+        // for a manual page refresh.
+        setInterval(() => { if (document.visibilityState === 'visible' && currentUser) fetchUserDBNotifications(); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUser) fetchUserDBNotifications(); });
+
         async function genFavoriteChapterNotifs() {
             if (!currentUser || !db || !notifPreferences.fav) return;
             try {
@@ -6160,7 +6166,7 @@ await loadRecommendationsView();
             replies.forEach(r => container.appendChild(pfBuildCommentItem(r, true, false)));
             // Default reply target on this page = the root comment's author:
             // sending prefixes @TheirName (rendered as colored text).
-            if (!currentReplyingToUsername) {
+            if (!currentReplyingToUsername && !(currentUser && root.user_id === currentUser.id)) {
                 currentReplyingToCommentId = root.id;
                 currentReplyingToUsername = (root._live && root._live.name) || root.username || null;
                 const inp = document.getElementById('indepCommentInput');
@@ -6202,6 +6208,8 @@ await loadRecommendationsView();
 
         function prepareIndepReply(commentId, username) {
             if (!checkGuestPermission('comments')) return;
+            const _tc = (currentWorkComments || []).find(c => c.id == commentId);
+            if (_tc && currentUser && _tc.user_id === currentUser.id) return; // no self-replies
             if (isUserBanned) { showToast("لا يمكنك الرد لأنك محظور.", "error"); return; }
             if (editingCommentId) {
                 editingCommentId = null;
@@ -6210,7 +6218,7 @@ await loadRecommendationsView();
             // One thread: the reply joins the root comment's thread and is
             // addressed to the tapped person — sending prefixes @TheirName,
             // rendered later as accent-colored text (no box, no highlight).
-            currentReplyingToCommentId = currentRepliesRootId || commentId;
+            currentReplyingToCommentId = commentId;
             currentReplyingToUsername = username || null;
             const inp = document.getElementById('indepCommentInput');
             if (inp) {
