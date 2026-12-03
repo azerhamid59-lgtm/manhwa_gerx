@@ -4110,6 +4110,22 @@
         async function handleGoogleOAuth() {
     if (!db) return;
     try {
+        const SL = (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SocialLogin) || null;
+        if (SL) {
+            try {
+                await SL.initialize({ google: { webClientId: '901201695721-4kokpljpcf00eptts55u37vjskumr5fv.apps.googleusercontent.com', mode: 'online', skipAuthOnlyAuthorizationAfterSignIn: true } });
+                const res = await SL.login({ provider: 'google', options: {} });
+                const idToken = res && res.result && res.result.idToken;
+                if (!idToken) throw new Error('native google: no idToken');
+                const { error } = await db.auth.signInWithIdToken({ provider: 'google', token: idToken });
+                if (error) throw error;
+                closeAuthOverlay();
+                updateProfileUI();
+                return;
+            } catch (nativeErr) {
+                if (/cancel/i.test(String((nativeErr && (nativeErr.message || nativeErr.code)) || ''))) return;
+            }
+        }
         if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Browser) {
             const { data, error } = await db.auth.signInWithOAuth({
                 provider: 'google',
