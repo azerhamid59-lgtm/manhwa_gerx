@@ -4646,14 +4646,14 @@
                     }
 
                     html += `<div class="history-card">
-                        <img src="${escapeHtml(manhwa.cover)}" class="hc-img">
+                        <img src="${escapeHtml(manhwa.cover)}" class="hc-img" onclick="openDetails('${manhwa.id}')">
                         <div class="hc-details">
                             <div>
-                                <div class="hc-title">${escapeHtml(manhwa.title)}</div>
+                                <div class="hc-title" onclick="openDetails('${manhwa.id}')">${escapeHtml(manhwa.title)}</div>
                                 <div class="hc-meta">الفصل ${formatChapterNum(h.chapter_num)} • ${h.status === 'completed' ? 'مكتمل' : 'قيد القراءة'} • ${formatRelativeArabicTime(h.last_read_at)}</div>
                                 ${progressHtml}
                             </div>
-                            <button class="btn-reset" style="padding:6px; font-size:0.75rem; width:fit-content; margin-top:8px;" onclick="openChapterFromList('${manhwa.id}', ${h.chapter_num})">${t('btn_go_details')}</button>
+                            <button class="btn-reset" style="padding:6px; font-size:0.75rem; width:fit-content; margin-top:8px;" onclick="openDetails('${manhwa.id}')">${t('btn_go_details')}</button>
                         </div>
                     </div>`;
                 });
@@ -4664,10 +4664,10 @@
                     const manhwa = currentManhwaList.find(m => m.id === h.manhwa_id);
                     if (!manhwa) return;
                     html += `<div class="history-card">
-                        <img src="${escapeHtml(manhwa.cover)}" class="hc-img">
+                        <img src="${escapeHtml(manhwa.cover)}" class="hc-img" onclick="openDetails('${manhwa.id}')">
                         <div class="hc-details">
                             <div>
-                                <div class="hc-title">${escapeHtml(manhwa.title)}</div>
+                                <div class="hc-title" onclick="openDetails('${manhwa.id}')">${escapeHtml(manhwa.title)}</div>
                                 <div class="hc-meta">الفصل ${formatChapterNum(h.chapter_num)} • ${formatRelativeArabicTime(h.completed_at || h.last_read_at)}</div>
                             </div>
                             <button class="btn-apply" style="padding:6px; font-size:0.75rem; width:fit-content; margin-top:8px; background:#2ecc71;" onclick="openChapterFromList('${manhwa.id}', ${h.chapter_num})">${t('btn_re_read')}</button>
