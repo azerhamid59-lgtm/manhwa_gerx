@@ -840,6 +840,8 @@
         .stats-cards-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
         @media (min-width: 400px) { .stats-cards-row { grid-template-columns: repeat(4, 1fr); } }
         .stat-mini-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+        .stat-mini-card.req-clickable { cursor: pointer; }
+        .stat-mini-card.req-active { box-shadow: 0 0 0 2px var(--accent) inset; }
         .stat-mini-card i { color: var(--accent); font-size: 1.2rem; margin-bottom: 4px; }
         .stat-mini-card .val { font-size: 1.2rem; font-weight: 800; color: #fff; }
         .stat-mini-card .lbl { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
@@ -1005,28 +1007,6 @@
         </div>
     </div>
 
-    <div class="request-modal-overlay" id="requestModalOverlay">
-        <div class="request-modal-box">
-            <h3>إرسال طلب / اقتراح للإدارة</h3>
-            <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">نوع الطلب</label>
-            <select id="requestType">
-                <option value="طلب إضافة مانهوا">طلب إضافة مانهوا</option>
-                <option value="الإبلاغ عن مشكلة">الإبلاغ عن مشكلة تقنية</option>
-                <option value="اقتراح ميزة">اقتراح ميزة</option>
-                <option value="طلب حذف حساب">طلب حذف حساب</option>
-                <option value="أخرى">أخرى</option>
-            </select>
-            <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">العنوان</label>
-            <input type="text" id="requestTitle" placeholder="عنوان مختصر للطلب">
-            <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">التفاصيل</label>
-            <textarea id="requestDesc" placeholder="اكتب تفاصيل طلبك هنا..."></textarea>
-            <div style="display:flex; gap:10px; margin-top:10px;">
-                <button class="btn-apply" id="submitRequestBtn">إرسال الطلب</button>
-                <button class="btn-reset" onclick="document.getElementById('requestModalOverlay').style.display='none'">إلغاء</button>
-            </div>
-        </div>
-    </div>
-
     <div class="bottom-sheet-modal" id="addToLibraryModal">
         <div class="bottom-sheet-content">
             <div class="sheet-header">
@@ -1050,11 +1030,12 @@
                     <option value="add_chapter">طلب / مشكلة في فصل</option>
                     <option value="bug_report">إبلاغ عن مشكلة تقنية</option>
                     <option value="suggestion">اقتراح أو فكرة</option>
+                    <option value="delete_account">طلب حذف حساب</option>
                 </select>
             </div>
             <div style="margin-bottom:12px;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">عنوان الطلب</label>
-                <input type="text" id="newReqTitle" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff;" placeholder="عنوان مختصر...">
+                <input type="text" id="newReqTitle" maxlength="120" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff;" placeholder="عنوان مختصر...">
             </div>
             <div id="reqManhwaField" style="margin-bottom:12px; display:none;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">اسم العمل (إن وجد)</label>
@@ -1062,7 +1043,12 @@
             </div>
             <div style="margin-bottom:12px;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">التفاصيل</label>
-                <textarea id="newReqDesc" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff; height:80px; resize:vertical;" placeholder="اكتب تفاصيل طلبك هنا..."></textarea>
+                <textarea id="newReqDesc" maxlength="1000" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff; height:80px; resize:vertical;" placeholder="اكتب تفاصيل طلبك هنا..." oninput="document.getElementById('newReqDescCount').innerText = this.value.length + ' / 1000'"></textarea>
+                <div id="newReqDescCount" style="font-size:0.65rem; color:var(--text-secondary); margin-top:4px;">0 / 1000</div>
+            </div>
+            <div style="margin-bottom:12px;">
+                <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">صورة مرفقة (اختياري)</label>
+                <input type="file" id="newReqImage" accept="image/*" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff;">
             </div>
             <button class="btn-apply" id="newReqSubmitBtn" onclick="submitNewRequest()" style="width:100%; padding:12px; border-radius:10px;">إرسال الطلب</button>
         </div>
@@ -1242,11 +1228,13 @@
             </div>
             <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:16px;">تابع طلباتك المرسلة إلى إدارة Manhwa Gerx.</p>
             
-            <div class="stats-cards-row" id="requestsStatsRow" style="grid-template-columns: repeat(4, 1fr);">
-                <div class="stat-mini-card" style="padding:8px;"><span class="val" id="rStatTotal" style="font-size:1rem;">0</span><span class="lbl" style="font-size:0.6rem;">الكل</span></div>
-                <div class="stat-mini-card" style="padding:8px; border-color:#f1c40f;"><span class="val" id="rStatPending" style="font-size:1rem; color:#f1c40f;">0</span><span class="lbl" style="font-size:0.6rem;">مراجعة</span></div>
-                <div class="stat-mini-card" style="padding:8px; border-color:#2ecc71;"><span class="val" id="rStatApproved" style="font-size:1rem; color:#2ecc71;">0</span><span class="lbl" style="font-size:0.6rem;">مقبول</span></div>
-                <div class="stat-mini-card" style="padding:8px; border-color:#e74c3c;"><span class="val" id="rStatRejected" style="font-size:1rem; color:#e74c3c;">0</span><span class="lbl" style="font-size:0.6rem;">مرفوض</span></div>
+            <div class="stats-cards-row" id="requestsStatsRow" style="grid-template-columns: repeat(3, 1fr);">
+                <div class="stat-mini-card req-clickable" data-rf="all" onclick="setRequestFilter('all')" style="padding:8px;"><span class="val" id="rStatTotal" style="font-size:1rem;">0</span><span class="lbl" style="font-size:0.6rem;">الكل</span></div>
+                <div class="stat-mini-card req-clickable" data-rf="pending" onclick="setRequestFilter('pending')" style="padding:8px; border-color:#f1c40f;"><span class="val" id="rStatPending" style="font-size:1rem; color:#f1c40f;">0</span><span class="lbl" style="font-size:0.6rem;">مراجعة</span></div>
+                <div class="stat-mini-card req-clickable" data-rf="approved" onclick="setRequestFilter('approved')" style="padding:8px; border-color:#2ecc71;"><span class="val" id="rStatApproved" style="font-size:1rem; color:#2ecc71;">0</span><span class="lbl" style="font-size:0.6rem;">مقبول</span></div>
+                <div class="stat-mini-card req-clickable" data-rf="rejected" onclick="setRequestFilter('rejected')" style="padding:8px; border-color:#e74c3c;"><span class="val" id="rStatRejected" style="font-size:1rem; color:#e74c3c;">0</span><span class="lbl" style="font-size:0.6rem;">مرفوض</span></div>
+                <div class="stat-mini-card req-clickable" data-rf="needs_info" onclick="setRequestFilter('needs_info')" style="padding:8px; border-color:#e67e22;"><span class="val" id="rStatNeedsInfo" style="font-size:1rem; color:#e67e22;">0</span><span class="lbl" style="font-size:0.6rem;">يحتاج معلومات</span></div>
+                <div class="stat-mini-card req-clickable" data-rf="completed" onclick="setRequestFilter('completed')" style="padding:8px; border-color:#3498db;"><span class="val" id="rStatCompleted" style="font-size:1rem; color:#3498db;">0</span><span class="lbl" style="font-size:0.6rem;">مكتمل</span></div>
             </div>
 
             <div id="requestsListContainer">
@@ -4234,41 +4222,6 @@
             });
         }
 
-        function openRequestModal() {
-            if (!checkGuestPermission('request')) return;
-            document.getElementById('requestModalOverlay').style.display = 'flex';
-        }
-
-        async function submitUserRequest() {
-            if (!currentUser) return;
-            const type = document.getElementById('requestType').value;
-            const title = document.getElementById('requestTitle').value.trim();
-            const desc = document.getElementById('requestDesc').value.trim();
-            if (!title || !desc) { showToast("الرجاء تعبئة العنوان والتفاصيل.", "error"); return; }
-
-            const btn = document.getElementById('submitRequestBtn');
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإرسال...'; btn.disabled = true;
-
-            try {
-                const { error } = await db.from('requests').insert([{
-                    user_id: currentUser.id,
-                    username: localStorage.getItem('mg_username') || 'مستخدم',
-                    type: type,
-                    title: title,
-                    description: desc,
-                    status: 'pending'
-                }]);
-                if (error) throw error;
-                document.getElementById('requestModalOverlay').style.display = 'none';
-                document.getElementById('requestTitle').value = '';
-                document.getElementById('requestDesc').value = '';
-            } catch (err) {
-                showToast("خطأ: " + err.message, "error");
-            } finally {
-                btn.innerHTML = 'إرسال الطلب'; btn.disabled = false;
-            }
-        }
-
         function toggleDrawer(forceClose = false) {
             const drawer = document.getElementById('sideDrawer');
             const overlay = document.getElementById('drawerOverlay');
@@ -4783,37 +4736,66 @@
                 const { data, error } = res;
                 if (error) throw error;
 
-                document.getElementById('rStatTotal').innerText = data.length;
-                document.getElementById('rStatPending').innerText = data.filter(r => r.status === 'pending').length;
-                document.getElementById('rStatApproved').innerText = data.filter(r => r.status === 'approved').length;
-                document.getElementById('rStatRejected').innerText = data.filter(r => r.status === 'rejected').length;
-
-                if (data.length === 0) { container.innerHTML = '<p class="empty-state-text">لم ترسل أي طلبات حتى الآن.</p>'; return; }
-                
-                let html = '';
-                data.forEach(r => {
-                    let badgeClass = 'sb-pending', statusText = t('status_pending');
-                    if (r.status === 'approved') { badgeClass = 'sb-approved'; statusText = t('status_approved'); }
-                    else if (r.status === 'rejected') { badgeClass = 'sb-rejected'; statusText = t('status_rejected'); }
-                    else if (r.status === 'needs_info') { badgeClass = 'sb-needs_info'; statusText = t('status_needs_info'); }
-                    else if (r.status === 'completed') { badgeClass = 'sb-completed'; statusText = t('status_completed'); }
-
-                    html += `<div class="request-card">
-                        <div class="hc-details">
-                            <div>
-                                <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                                    <div class="hc-title">${escapeHtml(r.title)}</div>
-                                    <span class="status-badge ${badgeClass}">${statusText}</span>
-                                </div>
-                                <div class="hc-meta" dir="rtl">رقم الطلب: <span dir="ltr">${r.request_number || '—'}</span> • <span dir="ltr">${new Date(r.created_at).toLocaleDateString('en-GB')}</span></div>
-                                <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px;">${escapeHtml(r.description || '')}</div>
-                                ${r.admin_reply ? `<div style="background:var(--acc-10); padding:8px; border-radius:8px; margin-top:8px; font-size:0.75rem; border-right:3px solid var(--accent);"><strong>رد الإدارة:</strong> ${escapeHtml(r.admin_reply)}</div>` : ''}
-                            </div>
-                        </div>
-                    </div>`;
-                });
-                container.innerHTML = html;
+                _myRequestsCache = data;
+                updateRequestStats();
+                renderRequestsList();
             } catch (err) { container.innerHTML = '<p class="empty-state-text">حدث خطأ أثناء جلب الطلبات.</p>'; }
+        }
+
+        let _myRequestsCache = [], _reqFilter = 'all';
+        function updateRequestStats() {
+            const d = _myRequestsCache;
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+            set('rStatTotal', d.length);
+            set('rStatPending', d.filter(r => r.status === 'pending').length);
+            set('rStatApproved', d.filter(r => r.status === 'approved').length);
+            set('rStatRejected', d.filter(r => r.status === 'rejected').length);
+            set('rStatNeedsInfo', d.filter(r => r.status === 'needs_info').length);
+            set('rStatCompleted', d.filter(r => r.status === 'completed').length);
+            document.querySelectorAll('#requestsStatsRow .stat-mini-card').forEach(c => c.classList.toggle('req-active', c.getAttribute('data-rf') === _reqFilter));
+        }
+        function setRequestFilter(f) { _reqFilter = f; updateRequestStats(); renderRequestsList(); }
+        function renderRequestsList() {
+            const container = document.getElementById('requestsListContainer'); if (!container) return;
+            if (_myRequestsCache.length === 0) { container.innerHTML = '<p class="empty-state-text">لم ترسل أي طلبات حتى الآن.</p>'; return; }
+            const data = _reqFilter === 'all' ? _myRequestsCache : _myRequestsCache.filter(r => r.status === _reqFilter);
+            if (data.length === 0) { container.innerHTML = '<p class="empty-state-text">لا توجد طلبات في هذه الحالة.</p>'; return; }
+            let html = '';
+            data.forEach(r => {
+                let badgeClass = 'sb-pending', statusText = t('status_pending');
+                if (r.status === 'approved') { badgeClass = 'sb-approved'; statusText = t('status_approved'); }
+                else if (r.status === 'rejected') { badgeClass = 'sb-rejected'; statusText = t('status_rejected'); }
+                else if (r.status === 'needs_info') { badgeClass = 'sb-needs_info'; statusText = t('status_needs_info'); }
+                else if (r.status === 'completed') { badgeClass = 'sb-completed'; statusText = t('status_completed'); }
+                html += `<div class="request-card">
+                    <div class="hc-details">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                <div class="hc-title">${escapeHtml(r.title)}</div>
+                                <span style="display:flex; align-items:center; gap:6px; flex-shrink:0;"><span class="status-badge ${badgeClass}">${statusText}</span><button class="notif-delete-btn" title="حذف من قائمتك" onclick="hideSingleRequest('${r.id}', event)"><i class="fa-solid fa-trash-can"></i></button></span>
+                            </div>
+                            <div class="hc-meta" dir="rtl">رقم الطلب: <span dir="ltr">${r.request_number || '—'}</span> • <span dir="ltr">${new Date(r.created_at).toLocaleDateString('en-GB')}</span></div>
+                            ${r.manhwa_name ? `<div class="hc-meta" style="margin-top:2px;">العمل: ${escapeHtml(r.manhwa_name)}</div>` : ''}
+                            <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px;">${escapeHtml(r.description || '')}</div>
+                            ${r.attachment_url ? `<a href="${escapeHtml(r.attachment_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(r.attachment_url)}" style="width:72px; height:72px; object-fit:cover; border-radius:8px; margin-top:8px;" loading="lazy"></a>` : ''}
+                            ${r.admin_reply ? `<div style="background:var(--acc-10); padding:8px; border-radius:8px; margin-top:8px; font-size:0.75rem; border-right:3px solid var(--accent);"><strong>رد الإدارة:</strong> ${escapeHtml(r.admin_reply)}</div>` : ''}
+                        </div>
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+        function hideSingleRequest(id, ev) {
+            if (ev) ev.stopPropagation();
+            showConfirmationSheet('حذف الطلب من قائمتك', 'سيختفي هذا الطلب من قائمتك فقط، ويبقى محفوظاً لدى الإدارة.', 'حذف', async () => {
+                try {
+                    const { error } = await db.rpc('hide_my_request', { p_id: id });
+                    if (error) throw error;
+                    _myRequestsCache = _myRequestsCache.filter(r => r.id !== id);
+                    updateRequestStats();
+                    renderRequestsList();
+                } catch (e) { console.error(e); }
+            });
         }
 
         function openNewRequestModal() {
@@ -4821,33 +4803,56 @@
             const modal = document.getElementById('newRequestModal');
             document.getElementById('newReqTitle').value = '';
             document.getElementById('newReqDesc').value = '';
+            const mw = document.getElementById('newReqManhwa'); if (mw) mw.value = '';
+            const im = document.getElementById('newReqImage'); if (im) im.value = '';
+            const dc = document.getElementById('newReqDescCount'); if (dc) dc.innerText = '0 / 1000';
+            toggleRequestFields();
             modal.style.display = 'flex'; setTimeout(() => modal.classList.add('show'), 10);
         }
 
         function toggleRequestFields() {
             const type = document.getElementById('newReqType').value;
-            document.getElementById('reqManhwaField').style.display = (type === 'add_chapter') ? 'block' : 'none';
+            document.getElementById('reqManhwaField').style.display = (type === 'add_chapter' || type === 'add_work') ? 'block' : 'none';
         }
 
         async function submitNewRequest() {
             const type = document.getElementById('newReqType').value;
             const title = document.getElementById('newReqTitle').value.trim();
             const desc = document.getElementById('newReqDesc').value.trim();
+            const manhwaName = (document.getElementById('newReqManhwa')?.value || '').trim();
             if (!title) { showToast("العنوان مطلوب.", "error"); return; }
 
             const btn = document.getElementById('newReqSubmitBtn');
-            if(btn) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري...'; btn.disabled = true; }
+            const setBtn = (html, dis) => { if (btn) { btn.innerHTML = html; btn.disabled = dis; } };
+            const warnBtn = (msg) => { setBtn(msg, true); setTimeout(() => setBtn('إرسال الطلب', false), 2600); };
+            setBtn('<i class="fa-solid fa-spinner fa-spin"></i> جاري...', true);
             try {
+                const { count, error: cntErr } = await db.from('requests').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('status', 'pending');
+                if (cntErr) throw cntErr;
+                if ((count || 0) >= 3) { warnBtn('لديك 3 طلبات قيد المراجعة — انتظر معالجتها أولاً'); return; }
+
+                let attachmentUrl = null;
+                const file = document.getElementById('newReqImage')?.files?.[0];
+                if (file) {
+                    if (file.size > 5 * 1024 * 1024) { warnBtn('الصورة أكبر من 5 ميغابايت'); return; }
+                    const safeName = file.name.replace(/[^\w.\-]+/g, '_');
+                    const path = currentUser.id + '/' + Date.now() + '_' + safeName;
+                    const up = await db.storage.from('request_attachments').upload(path, file);
+                    if (up.error) throw up.error;
+                    attachmentUrl = db.storage.from('request_attachments').getPublicUrl(path).data.publicUrl;
+                }
+
                 const { error } = await db.from('requests').insert({
                     user_id: currentUser.id, username: localStorage.getItem('mg_username') || 'مستخدم',
-                    title: title, type: type, request_type: type, description: desc, status: 'pending'
+                    title: title, type: type, request_type: type, description: desc, status: 'pending',
+                    manhwa_name: manhwaName || null, attachment_url: attachmentUrl
                 });
                 if (error) throw error;
+                setBtn('إرسال الطلب', false);
                 document.getElementById('newRequestModal').classList.remove('show');
                 setTimeout(() => document.getElementById('newRequestModal').style.display = 'none', 300);
                 fetchUserRequests();
-            } catch (err) { showToast("خطأ: " + err.message, "error"); }
-            finally { if(btn) { btn.innerHTML = 'إرسال الطلب'; btn.disabled = false; } }
+            } catch (err) { setBtn('إرسال الطلب', false); showToast("خطأ: " + err.message, "error"); }
         }
 
         let _readChaptersCache = null, _readCacheTime = 0;
@@ -7731,7 +7736,6 @@ await loadRecommendationsView();
                 document.getElementById('profileLogoutBtn')?.addEventListener('click', handleLogout);
                 document.getElementById('profileDeleteAccountBtn')?.addEventListener('click', handleDeleteAccount);
                 
-                document.getElementById('submitRequestBtn')?.addEventListener('click', submitUserRequest);
                 document.getElementById('headerNotifBtn')?.addEventListener('click', () => navigateTo('notifications'));
                 document.getElementById('markAllReadBtn')?.addEventListener('click', markAllNotificationsRead);
 
