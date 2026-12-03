@@ -5766,7 +5766,7 @@ await loadRecommendationsView();
             const totalSize = metas.reduce((a, m) => a + (m.size || 0), 0);
             const byWork = {};
             metas.forEach(m => { (byWork[m.mid] = byWork[m.mid] || []).push(m); });
-            let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: ${dlFormatSize(totalSize)} · ${metas.length} فصل</p>`;
+            let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(totalSize)}</span> · ${metas.length} فصل</p>`;
             for (const mid of Object.keys(byWork)) {
                 const manhwa = currentManhwaList.find(m => m.id === mid);
                 if (!manhwa) continue;
@@ -5776,7 +5776,7 @@ await loadRecommendationsView();
                     <div class="horiz-img-wrap"><img src="${escapeHtml(manhwa.cover)}"></div>
                     <div class="horiz-details">
                         <div class="horiz-title">${escapeHtml(manhwa.title)}</div>
-                        <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} فصل محمل · ${dlFormatSize(wSize)}</span></div>
+                        <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} فصل محمل · <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(wSize)}</span></span></div>
                     </div>
                 </div>`;
                 list.forEach(m => {
@@ -5784,7 +5784,7 @@ await loadRecommendationsView();
                         <div class="chapter-item-main-info" onclick="openChapterFromList('${mid}', ${m.num})">
                             <div class="chapter-text-details">
                                 <span class="chapter-main-title-text">الفصل ${formatChapterNum(m.num)}</span>
-                                <span class="chapter-publish-time-text">${dlFormatSize(m.size)} · ${m.count} صفحة</span>
+                                <span class="chapter-publish-time-text"><span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(m.size)}</span> · ${m.count} صفحة</span>
                             </div>
                         </div>
                         <div class="chapter-row-actions">
