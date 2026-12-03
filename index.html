@@ -506,8 +506,8 @@
         .pf-priv-desc { color: var(--text-secondary); font-size: 0.78rem; margin-top: 2px; line-height: 1.7; }
         .pf-switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; display: inline-block; }
         .pf-switch input { opacity: 0; width: 0; height: 0; }
-        .pf-switch span { position: absolute; inset: 0; border-radius: 999px; background: #2a2a31; border: 1px solid #34343c; cursor: pointer; transition: background 0.2s ease; }
-        .pf-switch span::before { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #8b8b95; transition: inset-inline-start 0.2s ease, background 0.2s ease; }
+        .pf-switch span { position: absolute; inset: 0; border-radius: 999px; background: #2a2a31; border: 1px solid #34343c; cursor: pointer; }
+        .pf-switch span::before { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #8b8b95; }
         .pf-switch input:checked + span { background: var(--acc-25); border-color: var(--acc-55); }
         .pf-switch input:checked + span::before { inset-inline-start: 25px; background: var(--accent); }
         .pf-switch input:disabled + span { cursor: wait; }
@@ -758,8 +758,8 @@
         .settings-toggle-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); border: 1px solid var(--border); padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; font-weight: 700; }
         .settings-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .settings-switch input { opacity: 0; width: 0; height: 0; }
-        .settings-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); transition: background 0.2s; border-radius: 24px; }
-        .settings-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; transition: left 0.2s, background 0.2s; border-radius: 50%; }
+        .settings-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 24px; }
+        .settings-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: white; border-radius: 50%; }
         input:checked + .settings-slider { background: var(--accent); }
         input:checked + .settings-slider:before { left: 23px; }
         .brightness-control-card { background: var(--bg-main); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -2419,10 +2419,12 @@
             set('pfTglUsername', currentProfile.hide_username);
         }
 
+        const _pfToggling = new Set();
         async function pfTogglePrivate(input) {
             if (!currentUser || !db || !currentProfile) { input.checked = !input.checked; return; }
+            if (_pfToggling.has('is_private')) { input.checked = !input.checked; return; }
+            _pfToggling.add('is_private');
             const next = !!input.checked;
-            input.disabled = true;
             try {
                 const { error } = await db.from('profiles').update({ is_private: next }).eq('id', currentUser.id);
                 if (error) throw error;
@@ -2434,14 +2436,15 @@
                 input.checked = !next;
                 showToast('تعذر تغيير الخصوصية. حاول مجدداً', 'error');
             }
-            input.disabled = false;
+            _pfToggling.delete('is_private');
         }
 
 
         async function pfTogglePrivacyFlag(flag, input) {
             if (!currentUser || !db || !currentProfile) { input.checked = !input.checked; return; }
+            if (_pfToggling.has(flag)) { input.checked = !input.checked; return; }
+            _pfToggling.add(flag);
             const next = !!input.checked;
-            input.disabled = true;
             try {
                 const patch = {}; patch[flag] = next;
                 const { error } = await db.from('profiles').update(patch).eq('id', currentUser.id);
@@ -2452,7 +2455,7 @@
                 input.checked = !next;
                 showToast('تعذر الحفظ. حاول مجدداً', 'error');
             }
-            input.disabled = false;
+            _pfToggling.delete(flag);
         }
 
         let _pfXpCache = null;
