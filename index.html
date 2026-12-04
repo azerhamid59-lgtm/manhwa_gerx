@@ -1607,6 +1607,11 @@
                     <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 0;"><span style="color:var(--text-secondary);">الحالة</span><strong>الإصدار الرسمي</strong></div>
                 </div>
                 <button class="btn-reset" id="checkUpdateBtn" style="width:100%; padding:12px;" onclick="mgCheckForUpdate(true)">التحقق من وجود تحديث</button>
+                <div id="bundleDiagBox" style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px;">
+                    <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:6px;">حالة حزمة الويب (تشخيص)</div>
+                    <div id="bundleDiagText" dir="ltr" style="font-family:monospace; font-size:0.66rem; line-height:1.7; white-space:pre-line; text-align:left; color:var(--text-primary);">…</div>
+                    <button class="btn-reset" id="bundleRecheckBtn" style="width:100%; padding:9px; margin-top:8px; flex:none;" onclick="mgBundleRecheck()">إعادة فحص الحزمة الآن</button>
+                </div>
                 <div style="display:flex; gap:10px;"><button class="btn-apply" onclick="navigateTo('privacy')">سياسة الخصوصية</button><button class="btn-reset" onclick="navigateTo('terms')">شروط الاستخدام</button></div>
                 <div id="socialLinksAboutContainer"></div>
                 <div style="font-size:0.72rem; color:var(--text-secondary); border-top:1px solid var(--border); padding-top:12px; text-align:center; margin-top: auto;">جميع الحقوق محفوظة © Manhwa Gerx 2026</div>
@@ -2284,32 +2289,75 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.194.0';
+        const MG_WEB_VERSION = '1.196.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
             return 0;
         }
-        async function mgBundleMarkOk() {
+        function mgBundleLog(ev, d) {
             try {
-                const P = window.Capacitor?.Plugins?.BundleUpdate; if (!P) return;
-                const st = await P.getState();
-                if (st && st.appliedVersion && st.appliedVersion === MG_WEB_VERSION) { await P.markOk({ version: MG_WEB_VERSION }); }
+                const a = JSON.parse(localStorage.getItem('mg_bundle_log') || '[]');
+                a.push(new Date().toISOString().slice(11, 19) + ' ' + ev + (d ? ' :: ' + String(d).slice(0, 140) : ''));
+                while (a.length > 14) a.shift();
+                localStorage.setItem('mg_bundle_log', JSON.stringify(a));
             } catch (e) {}
         }
+        async function mgBundleMarkOk() {
+            try {
+                const P = window.Capacitor?.Plugins?.BundleUpdate; if (!P) { mgBundleLog('markok-no-plugin'); return; }
+                const st = await P.getState();
+                mgBundleLog('markok-sees', 'applied=' + (st && st.appliedVersion) + ' active=' + (st && st.activeVersion) + ' running=' + MG_WEB_VERSION);
+                if (st && st.appliedVersion && st.appliedVersion === MG_WEB_VERSION) { await P.markOk({ version: MG_WEB_VERSION }); mgBundleLog('markok-called', MG_WEB_VERSION); }
+            } catch (e) { mgBundleLog('markok-error', e && e.message); }
+        }
+        try { mgBundleLog('js-boot', MG_WEB_VERSION); } catch (e) {}
         async function mgBundleUpdateCheck() {
             try {
-                const P = window.Capacitor?.Plugins?.BundleUpdate; if (!P || !navigator.onLine) return;
+                const P = window.Capacitor?.Plugins?.BundleUpdate;
+                if (!P) { mgBundleLog('no-plugin'); return; }
+                if (!navigator.onLine) { mgBundleLog('offline'); return; }
                 const st = await P.getState();
-                const res = await fetch('https://azerhamid59-lgtm.github.io/manhwa_gerx/update.json?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) return;
+                let res;
+                try { res = await fetch('https://azerhamid59-lgtm.github.io/manhwa_gerx/update.json?t=' + Date.now(), { cache: 'no-store' }); }
+                catch (fe) { mgBundleLog('fetch-throw', fe && fe.message); return; }
+                if (!res.ok) { mgBundleLog('fetch-status', res.status); return; }
                 const u = await res.json();
-                if (!u.webVersion || !u.webUrl) return;
-                if (mgVerCmp(u.webVersion, MG_WEB_VERSION) <= 0) return;
-                if (st && st.failedVersion === u.webVersion && (st.failedCount || 0) >= 2) return;
-                if (st && (st.nextVersion === u.webVersion || st.activeVersion === u.webVersion)) return;
-                await P.downloadAndStage({ url: u.webUrl, version: u.webVersion });
-            } catch (e) { /* silent: applies to nothing if anything fails */ }
+                if (!u.webVersion || !u.webUrl) { mgBundleLog('manifest-missing-fields'); return; }
+                if (mgVerCmp(u.webVersion, MG_WEB_VERSION) <= 0) { mgBundleLog('not-newer', u.webVersion + ' vs running ' + MG_WEB_VERSION); return; }
+                if (st && st.failedVersion === u.webVersion && (st.failedCount || 0) >= 2) { mgBundleLog('failed-twice-skip', u.webVersion); return; }
+                if (st && (st.nextVersion === u.webVersion || st.activeVersion === u.webVersion)) { mgBundleLog('already-have', u.webVersion); return; }
+                mgBundleLog('staging', u.webVersion);
+                try { await P.downloadAndStage({ url: u.webUrl, version: u.webVersion }); mgBundleLog('staged-ok', u.webVersion); }
+                catch (se) { mgBundleLog('stage-error', (se && (se.message || se.code)) || se); }
+            } catch (e) { mgBundleLog('check-error', e && e.message); }
+        }
+        async function mgRenderBundleDiag() {
+            const el = document.getElementById('bundleDiagText'); if (!el) return;
+            const lines = ['web-running: ' + MG_WEB_VERSION];
+            try {
+                const P = window.Capacitor?.Plugins?.BundleUpdate;
+                if (!P) { lines.push('plugin: MISSING'); }
+                else {
+                    const st = await P.getState();
+                    lines.push('plugin: present');
+                    lines.push('active: ' + (st.activeVersion || '-') + '  next: ' + (st.nextVersion || '-'));
+                    lines.push('applied: ' + (st.appliedVersion || '-') + '  failed: ' + (st.failedVersion || '-') + ' x' + (st.failedCount || 0));
+                    lines.push('boots: ' + (st.bootCount == null ? '?' : st.bootCount) + '  lastLoad: ' + (st.lastLoad || '-'));
+                    lines.push('serverPath: ' + (st.serverBasePath || '-'));
+                }
+            } catch (e) { lines.push('state-error: ' + (e && e.message)); }
+            try {
+                const a = JSON.parse(localStorage.getItem('mg_bundle_log') || '[]');
+                lines.push('--- log ---');
+                for (const s of a) lines.push(s);
+            } catch (e) {}
+            el.textContent = lines.join('\n');
+        }
+        async function mgBundleRecheck() {
+            mgBundleLog('manual-recheck');
+            await mgBundleUpdateCheck();
+            await mgRenderBundleDiag();
         }
         function mgSetImmersive(on) {
             on = !!on;
@@ -5848,7 +5896,7 @@ await loadRecommendationsView();
                 document.getElementById('faqView').classList.add('active'); window.scrollTo(0,0);
                 await loadPageContent('faq');
             } else if (viewName === 'about') {
-                document.getElementById('aboutView').classList.add('active'); window.scrollTo(0,0);
+                document.getElementById('aboutView').classList.add('active'); window.scrollTo(0,0); try { mgRenderBundleDiag(); } catch (e) {}
                 await loadPageContent('about');
             }
         }
