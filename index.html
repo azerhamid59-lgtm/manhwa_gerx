@@ -108,7 +108,7 @@
         .card-badge { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); color: #fff; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
         .badge-new { background: #f1c40f; color: #000; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 900; }
         .manhwa-info { padding: 8px 6px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; text-align: right; gap: 4px; }
-        .manhwa-title { font-size: 0.72rem; font-weight: 700; line-height: 1.2; direction: ltr; text-align: right; unicode-bidi: plaintext; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+        .manhwa-title { font-size: 0.72rem; font-weight: 700; line-height: 1.2; direction: ltr; text-align: left; unicode-bidi: plaintext; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
         .manhwa-sub-info { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; color: var(--text-secondary); margin-top: auto; }
         .manhwa-chap { color: var(--accent); font-weight: 700; }
         .manhwa-list-horizontal { display: flex; flex-direction: column; gap: 10px; }
@@ -116,7 +116,7 @@
         .horiz-img-wrap { width: 80px; height: 110px; border-radius: 8px; overflow: hidden; flex-shrink: 0; position: relative; background: #202028; }
         .horiz-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
         .horiz-details { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
-        .horiz-title { font-size: 0.9rem; font-weight: 700; color: #fff; direction: ltr; text-align: right; unicode-bidi: plaintext; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .horiz-title { font-size: 0.9rem; font-weight: 700; color: #fff; direction: ltr; text-align: left; unicode-bidi: plaintext; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .horiz-categories { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
         .horiz-cat-tag { background: var(--acc-10); color: var(--accent); font-size: 0.62rem; padding: 2px 6px; border-radius: 4px; }
         .horiz-meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--text-secondary); gap: 4px; flex-wrap: wrap; }
@@ -771,11 +771,6 @@
         html[data-power="saver"] .banner-background img { filter: none !important; }
         html[data-grid="2"] .manhwa-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
         html[data-grid="3"] .manhwa-grid { grid-template-columns: repeat(3, 1fr) !important; }
-        html[data-layout="list"] .manhwa-grid { display: flex; flex-direction: column; gap: 10px; }
-        html[data-layout="list"] .manhwa-card { flex-direction: row; height: auto; padding: 8px; gap: 12px; align-items: center; }
-        html[data-layout="list"] .manhwa-img-wrap { width: 62px; height: 86px; aspect-ratio: auto; flex: none; border-radius: 8px; }
-        html[data-layout="list"] .manhwa-info { padding: 2px 0; }
-        html[data-layout="list"] .manhwa-title { font-size: 0.88rem; white-space: normal; }
         html.mg-flip *, html.mg-flip *::before, html.mg-flip *::after { transition: none !important; animation: none !important; }
         .set-pills { display: flex; gap: 8px; flex-wrap: wrap; }
         .set-pills .settings-option-pill { flex: 1; text-align: center; padding: 10px 4px; font-size: 0.8rem; white-space: nowrap; }
@@ -2468,7 +2463,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.204.0';
+        const MG_WEB_VERSION = '1.207.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3180,6 +3175,13 @@
             const nameEl0 = container.querySelector('.pf-name');
             if (nameEl0 && nameEl0.dataset.scDone) return;
             if (nameEl0) nameEl0.dataset.scDone = '1';
+            // Idempotent re-apply: scrub decorations from any previous application
+            // so a forced refresh never duplicates badges or the verified icon.
+            if (nameEl0) nameEl0.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
+            const _avC = container.querySelector('.pf-avatar');
+            if (_avC && _avC.classList.contains('pf-avatar-framed')) { _avC.classList.remove('pf-avatar-framed'); _avC.style.background = ''; _avC.style.boxShadow = ''; }
+            const _dnC = container.querySelector('.pf-dname');
+            if (_dnC && _dnC.classList.contains('pf-fx-name')) { _dnC.classList.remove('pf-fx-name'); _dnC.style.backgroundImage = ''; _dnC.style.webkitBackgroundClip = ''; _dnC.style.backgroundClip = ''; }
             try {
                 if (show.frame && show.frame.ring) {
                     const av = container.querySelector('.pf-avatar');
@@ -3496,6 +3498,7 @@
         function pfClearDrawerShowcase() {
             const dn = document.getElementById('drawerUsername');
             if (dn) {
+                dn.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
                 dn.style.backgroundImage = '';
                 dn.style.webkitBackgroundClip = '';
                 dn.style.backgroundClip = '';
@@ -6141,10 +6144,12 @@
             document.querySelectorAll('[data-like-id="' + cid + '"]').forEach(b => b.classList.toggle('active', !!liked));
             document.querySelectorAll('[id="indepLike_' + cid + '"]').forEach(s => { s.textContent = count; });
         }
-        function mgLayoutPref() { try { return localStorage.getItem('mg_layout') || 'grid'; } catch (e) { return 'grid'; } }
+        function mgLayoutPref() { return (typeof currentViewMode !== 'undefined' && currentViewMode === 'list') ? 'list' : 'grid'; }
         function mgSetLayout(v) {
-            try { localStorage.setItem('mg_layout', v); } catch (e) {}
-            document.documentElement.setAttribute('data-layout', v);
+            currentViewMode = v === 'list' ? 'list' : 'grid';
+            try { localStorage.setItem('mg_mg_view_mode', currentViewMode); localStorage.setItem('mg_layout', currentViewMode); } catch (e) {}
+            _lastGridSig = ''; _lastGridSetSig = '';
+            try { renderActiveMainGrid(); } catch (e) {}
             mgRenderLayoutPref();
         }
         function mgRenderLayoutPref() {
@@ -6156,7 +6161,6 @@
             if (cols) { cols.style.opacity = v === 'list' ? '.4' : '1'; cols.style.pointerEvents = v === 'list' ? 'none' : 'auto'; }
             mgRenderGridPref();
         }
-        try { document.documentElement.setAttribute('data-layout', localStorage.getItem('mg_layout') || 'grid'); } catch (e) {}
         // --- content filter ---
         function mgHiddenCats() { try { return JSON.parse(localStorage.getItem('mg_hidden_cats') || '[]'); } catch (e) { return []; } }
         function mgWorkVisible(item) {
@@ -6256,6 +6260,8 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.207.0', t: 'نمط القائمة عاد بشكل التطبيق الأصلي + إصلاح تكرار الشارات + محاذاة الأسماء من اليسار' },
+            { v: '1.205.0', t: 'ضبط محاذاة أسماء الأعمال لتبدأ كلها من اليسار' },
             { v: '1.204.0', t: 'طريقة عرض موحدة: أوضاع ونمط شبكة/قائمة وأعمدة، مقتنياتي، فلترة المحتوى، حظر المستخدمين، وإصلاحات التجهيز والأداء' },
             { v: '1.203.0', t: 'المظهر والثيمات: الوضع الفاتح والتلقائي وتوفير البطارية وثيمات مجانية' },
             { v: '1.202.0', t: 'صفحة المظهر، إعدادات الخصوصية داخل الإعدادات، ونسبة مساحة التخزين' },
