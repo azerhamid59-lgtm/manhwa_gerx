@@ -1605,6 +1605,7 @@
                     <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 0; border-bottom:1px solid var(--border);"><span style="color:var(--text-secondary);">الإصدار</span><strong style="color:var(--accent);" id="appVersionText">1.0.0</strong></div>
                     <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 0;"><span style="color:var(--text-secondary);">الحالة</span><strong>الإصدار الرسمي</strong></div>
                 </div>
+                <button class="btn-reset" id="checkUpdateBtn" style="width:100%; padding:12px;" onclick="mgCheckForUpdate(true)">التحقق من وجود تحديث</button>
                 <div style="display:flex; gap:10px;"><button class="btn-apply" onclick="navigateTo('privacy')">سياسة الخصوصية</button><button class="btn-reset" onclick="navigateTo('terms')">شروط الاستخدام</button></div>
                 <div id="socialLinksAboutContainer"></div>
                 <div style="font-size:0.72rem; color:var(--text-secondary); border-top:1px solid var(--border); padding-top:12px; text-align:center; margin-top: auto;">جميع الحقوق محفوظة © Manhwa Gerx 2026</div>
@@ -1982,6 +1983,7 @@
         (function initNativeBackButton() {
             const App = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
             try { const _up = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater; if (_up && _up.notifyAppReady) _up.notifyAppReady(); } catch (e) {}
+            setTimeout(function() { try { mgCheckForUpdate(false); } catch (e) {} }, 4000);
             if (!App || !App.addListener) return;
             window._mgNativeBack = true;
             App.addListener('backButton', () => {
@@ -2246,6 +2248,39 @@
         }
 
         let _mgImmersive = null;
+        let _mgUpdateBusy = false;
+        async function mgCheckForUpdate(manual) {
+            if (_mgUpdateBusy) return;
+            const btn = document.getElementById('checkUpdateBtn');
+            const AppP = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
+            if (!AppP || !AppP.getInfo) {
+                if (manual && btn) { const o = btn.textContent; btn.textContent = 'التحقق متاح داخل التطبيق فقط'; setTimeout(function() { btn.textContent = o; }, 2000); }
+                return;
+            }
+            if (!navigator.onLine) {
+                if (manual && btn) { const o = btn.textContent; btn.textContent = 'لا يوجد اتصال بالإنترنت'; setTimeout(function() { btn.textContent = o; }, 2000); }
+                return;
+            }
+            _mgUpdateBusy = true;
+            try {
+                const info = await AppP.getInfo();
+                const cur = parseInt(info.build, 10) || 0;
+                const vt = document.getElementById('appVersionText'); if (vt && info.version) vt.textContent = info.version;
+                const res = await fetch('https://azerhamid59-lgtm.github.io/manhwa_gerx/update.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const latest = parseInt(data.apkVersionCode, 10) || 0;
+                if (latest > cur && data.apkUrl) {
+                    showConfirmationSheet('يتوفر تحديث جديد', (data.apkNotes || 'نسخة أحدث من التطبيق متاحة الآن.') + ' — البناء الجديد: ' + latest + '، المثبّت عندك: ' + cur, 'تنزيل التحديث', async () => {
+                        try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (Br && Br.open) await Br.open({ url: data.apkUrl }); else window.open(data.apkUrl, '_blank'); }
+                        catch (e) { try { window.open(data.apkUrl, '_blank'); } catch (e2) {} }
+                    });
+                } else if (manual && btn) {
+                    const o = btn.textContent; btn.textContent = 'أنت على أحدث نسخة ✓'; setTimeout(function() { btn.textContent = o; }, 2200);
+                }
+            } catch (e) { /* فشل صامت */ }
+            _mgUpdateBusy = false;
+        }
         function mgSetImmersive(on) {
             on = !!on;
             try {
