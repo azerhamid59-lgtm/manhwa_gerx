@@ -1985,6 +1985,8 @@
             const App = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
             try { const _up = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater; if (_up && _up.notifyAppReady) _up.notifyAppReady(); } catch (e) {}
             setTimeout(function() { try { mgCheckForUpdate(false); } catch (e) {} }, 4000);
+            try { mgBundleMarkOk(); } catch (e) {}
+            setTimeout(function() { try { mgBundleUpdateCheck(); } catch (e) {} }, 6000);
             if (!App || !App.addListener) return;
             window._mgNativeBack = true;
             App.addListener('backButton', () => {
@@ -2281,6 +2283,33 @@
                 }
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
+        }
+        const MG_WEB_VERSION = '1.193.0';
+        function mgVerCmp(a, b) {
+            const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
+            for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
+            return 0;
+        }
+        async function mgBundleMarkOk() {
+            try {
+                const P = window.Capacitor?.Plugins?.BundleUpdate; if (!P) return;
+                const st = await P.getState();
+                if (st && st.appliedVersion && st.appliedVersion === MG_WEB_VERSION) { await P.markOk({ version: MG_WEB_VERSION }); }
+            } catch (e) {}
+        }
+        async function mgBundleUpdateCheck() {
+            try {
+                const P = window.Capacitor?.Plugins?.BundleUpdate; if (!P || !navigator.onLine) return;
+                const st = await P.getState();
+                const res = await fetch('https://azerhamid59-lgtm.github.io/manhwa_gerx/update.json?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return;
+                const u = await res.json();
+                if (!u.webVersion || !u.webUrl) return;
+                if (mgVerCmp(u.webVersion, MG_WEB_VERSION) <= 0) return;
+                if (st && st.failedVersion === u.webVersion && (st.failedCount || 0) >= 2) return;
+                if (st && (st.nextVersion === u.webVersion || st.activeVersion === u.webVersion)) return;
+                await P.downloadAndStage({ url: u.webUrl, version: u.webVersion });
+            } catch (e) { /* silent: applies to nothing if anything fails */ }
         }
         function mgSetImmersive(on) {
             on = !!on;
