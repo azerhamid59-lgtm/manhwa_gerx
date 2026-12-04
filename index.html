@@ -1271,12 +1271,12 @@
         </div>
 
         <div id="offlineView" class="view">
-            <div style="min-height: 84vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 12px;">
+            <div style="min-height: 88vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 9vh 12px 24px;">
                 <div class="offline-icon-wrap"><i class="fa-solid fa-wifi"></i></div>
                 <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 10px;">لا يوجد اتصال بالإنترنت</h3>
                 <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; max-width: 300px; margin-bottom: 22px;">أنت غير متصل حالياً. فصولك المنزّلة على جهازك جاهزة للقراءة في أي وقت.</p>
-                <button class="btn-apply" style="width: 100%; max-width: 240px; padding: 10px; font-size: 0.92rem;" onclick="window._dlFromOffline = true; navigateTo('downloads')">الذهاب إلى التنزيلات</button>
-                <button class="btn-reset" style="width: 100%; max-width: 240px; padding: 10px; font-size: 0.92rem; margin-top: 10px;" onclick="mgRetryConnection()">إعادة المحاولة</button>
+                <button class="btn-apply" style="flex: none; width: 100%; max-width: 230px; height: auto; padding: 11px 10px; font-size: 0.92rem;" onclick="window._dlFromOffline = true; navigateTo('downloads')">الذهاب إلى التنزيلات</button>
+                <button class="btn-reset" style="flex: none; width: 100%; max-width: 230px; height: auto; padding: 11px 10px; font-size: 0.92rem; margin-top: 10px;" onclick="mgRetryConnection()">إعادة المحاولة</button>
                 <p id="offlineRetryHint" style="display: none; font-size: 0.78rem; color: var(--accent); margin-top: 12px;">ما زلت غير متصل — تحقق من الشبكة وحاول مجدداً.</p>
             </div>
         </div>
@@ -5343,7 +5343,13 @@
                 PN.addListener('registration', (t) => { _fcmToken = t.value; try { localStorage.setItem('mg_fcm_token', t.value); } catch (e) {} saveDeviceToken(); });
                 PN.addListener('registrationError', (e) => { console.warn('native push registration error', e); });
                 PN.addListener('pushNotificationActionPerformed', (a) => {
-                    try { const u = a && a.notification && a.notification.data && a.notification.data.url; if (u) window.location.href = u; } catch (e) {}
+                    try {
+                        const u = a && a.notification && a.notification.data && a.notification.data.url;
+                        if (!u) return;
+                        let ok = false;
+                        try { const p = new URL(u, window.location.href); ok = (p.origin === window.location.origin) || p.origin === 'https://azerhamid59-lgtm.github.io'; } catch (e) {}
+                        if (ok) window.location.href = u;
+                    } catch (e) {}
                 });
                 let perm = await PN.checkPermissions();
                 if (perm.receive === 'prompt' || perm.receive === 'prompt-with-rationale') { perm = await PN.requestPermissions(); }
@@ -5815,7 +5821,7 @@ await loadRecommendationsView();
             const container = document.getElementById('downloadsList'); if (!container) return;
             if (window._dlCoverUrls) window._dlCoverUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
             window._dlCoverUrls = [];
-            await fetchManhwaFromDB();
+            if (navigator.onLine) { try { await fetchManhwaFromDB(); } catch (e) {} }
             let metas = [];
             try { metas = await dlListMetas(); } catch (e) {}
             if (!metas.length) { container.innerHTML = '<p class="empty-state-text">لا توجد تنزيلات.</p>'; return; }
@@ -6934,7 +6940,7 @@ await loadRecommendationsView();
         }
         async function dlListMetas() {
             const d = await dlOpen();
-            return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+            return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => res((r.result || []).filter(m => m && typeof m.num === 'number')); r.onerror = () => rej(r.error); });
         }
         async function dlDeleteChapterData(mid, num) {
             const d = await dlOpen();
