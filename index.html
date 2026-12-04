@@ -9,10 +9,10 @@
     <link rel="apple-touch-icon" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/icon.png">
     <link rel="manifest" href="https://azerhamid59-lgtm.github.io/manhwa_gerx/manifest.webmanifest">
     <meta name="theme-color" content="#060607">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="cairo.css" rel="stylesheet">
+    <link rel="stylesheet" href="fontawesome.css">
     <link rel="manifest" href="/manhwa_gerx/manifest.json">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
     <style>
         :root {
             --bg-main: #0c0c0e; --bg-card: #15151a; --bg-header: #131318; --surface-2: #1b1b22; --border-color: #22222d;
@@ -817,9 +817,12 @@
         }
         .exit-toast.show { opacity: 1; }
 
-        .offline-icon-wrap { position: relative; width: 84px; height: 84px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; overflow: hidden; }
-        .offline-icon-wrap i { font-size: 2rem; color: var(--text-secondary); }
-        .offline-icon-wrap::after { content: ''; position: absolute; width: 120%; height: 3px; background: #e50914; border-radius: 2px; transform: rotate(-45deg); }
+        .offline-icon-wrap { position: relative; width: 92px; height: 92px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
+        .offline-icon-wrap i { font-size: 2.1rem; color: var(--accent); animation: offlinePulseIcon 1.8s ease-in-out infinite; }
+        .offline-icon-wrap::before, .offline-icon-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--accent); opacity: 0; animation: offlinePulseRing 1.8s ease-out infinite; }
+        .offline-icon-wrap::after { animation-delay: 0.6s; }
+        @keyframes offlinePulseRing { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.55); opacity: 0; } }
+        @keyframes offlinePulseIcon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
         .download-progress-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 340px; padding: 24px; text-align: center; }
         .progress-track { width: 100%; height: 10px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 12px; }
         .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
@@ -1270,7 +1273,7 @@
             <div style="min-height: 68vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 12px;">
                 <div class="offline-icon-wrap"><i class="fa-solid fa-wifi"></i></div>
                 <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 10px;">لا يوجد اتصال بالإنترنت</h3>
-                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; max-width: 300px; margin-bottom: 22px;">أنت غير متصل حالياً. يمكنك قراءة الفصول التي نزّلتها سابقاً على جهازك دون اتصال.</p>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; max-width: 300px; margin-bottom: 22px;">أنت غير متصل حالياً. فصولك المنزّلة على جهازك جاهزة للقراءة في أي وقت.</p>
                 <button class="btn-apply" style="width: 100%; max-width: 300px; padding: 12px;" onclick="navigateTo('downloads')">الذهاب إلى التنزيلات</button>
                 <button class="btn-reset" style="width: 100%; max-width: 300px; padding: 12px; margin-top: 10px;" onclick="mgRetryConnection()">إعادة المحاولة</button>
                 <p id="offlineRetryHint" style="display: none; font-size: 0.78rem; color: var(--accent); margin-top: 12px;">ما زلت غير متصل — تحقق من الشبكة وحاول مجدداً.</p>
@@ -1978,6 +1981,7 @@
         // Reader -> close it; sub-view -> home; home -> exit toast, second press exits for real.
         (function initNativeBackButton() {
             const App = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
+            try { const _up = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater; if (_up && _up.notifyAppReady) _up.notifyAppReady(); } catch (e) {}
             if (!App || !App.addListener) return;
             window._mgNativeBack = true;
             App.addListener('backButton', () => {
