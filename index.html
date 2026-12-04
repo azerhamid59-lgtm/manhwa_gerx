@@ -759,6 +759,18 @@
         .settings-toggle-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); border: 1px solid var(--border); padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; font-weight: 700; }
         .set-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
         .set-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--acc-15); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; flex: none; }
+        html { color-scheme: dark; }
+        html[data-mode="light"] { color-scheme: light; --bg-main: #f3f3f7; --bg-card: #ffffff; --bg-header: #ffffff; --surface-2: #e9e9f0; --border: #dcdce4; --border-color: #dcdce4; --text-primary: #16161c; --text-secondary: #5d5d68; }
+        html[data-mode="light"] .part-white { color: var(--text-primary); }
+        html[data-mode="light"] .auth-input-field-wrapper { color: var(--text-primary) !important; }
+        html[data-mode="light"] .section-title, html[data-mode="light"] .btn-back-arrow, html[data-mode="light"] .auth-back-btn, html[data-mode="light"] .horiz-title, html[data-mode="light"] .search-main-input, html[data-mode="light"] .auth-welcome-heading { color: var(--text-primary); }
+        html[data-mode="light"] .search-main-input::placeholder { color: var(--text-secondary); }
+        html[data-mode="light"] .dr-ic, html[data-mode="light"] .wlt-entry-ic { color: var(--accent); }
+        html[data-mode="light"] .btn-google { background: #ffffff; color: #16161c; border-color: var(--border); }
+        html[data-power="saver"] *, html[data-power="saver"] *::before, html[data-power="saver"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+        html[data-power="saver"] .banner-background img { filter: none !important; }
+        html[data-grid="2"] .manhwa-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+        html[data-grid="3"] .manhwa-grid { grid-template-columns: repeat(3, 1fr) !important; }
         .settings-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .settings-switch input { opacity: 0; width: 0; height: 0; }
         .settings-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 24px; }
@@ -1526,7 +1538,7 @@
             <div style="margin-bottom: 20px;">
                 <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأقسام</h4>
                 <div class="set-box" style="padding-top:0; padding-bottom:0;">
-                <div class="drawer-item" data-nav="settings-appearance" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-palette"></i></span> المظهر</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-appearance" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-palette"></i></span> المظهر والثيمات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-reader" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-book-open"></i></span> إعدادات القراءة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-notifications" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-bell"></i></span> الإشعارات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-lock"></i></span> الخصوصية والأمان</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
@@ -1568,19 +1580,33 @@
             <div class="notifications-top-bar">
                 <div>
                     <button class="btn-back-arrow" onclick="navigateTo('settings')"><i class="fa-solid fa-arrow-right"></i></button>
-                    <h3 class="section-title" style="margin-bottom: 0;">المظهر</h3>
+                    <h3 class="section-title" style="margin-bottom: 0;">المظهر والثيمات</h3>
                 </div>
             </div>
-            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الثيمات</h4>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأوضاع</h4>
+            <div class="set-box" style="margin-bottom: 20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span style="font-weight:700; font-size:0.85rem;">وضع العرض</span>
+                    <div class="settings-options-row" style="flex-wrap:wrap;"><div class="settings-option-pill" id="sModeDark" onclick="mgSetMode('dark')">داكن</div><div class="settings-option-pill" id="sModeLight" onclick="mgSetMode('light')">فاتح</div><div class="settings-option-pill" id="sModeAuto" onclick="mgSetMode('auto')">تلقائي</div><div class="settings-option-pill" id="sModeSaver" onclick="mgSetMode('saver')">توفير البطارية</div></div>
+                </div>
+                <div id="sModeNote" style="display:none; font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-top:8px;">الثيم المُجهّز من المتجر داكن التصميم ويبقى مطبّقاً — أزل تجهيزه من «الثيمات المميزة» بالأسفل ليعمل الوضع الفاتح.</div>
+                <div style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-top:8px;">«تلقائي» يتبع وضع جهازك. «توفير البطارية» يبقي المظهر الداكن ويوقف الحركات والضبابية ويمنع إبقاء الشاشة مضاءة أثناء القراءة.</div>
+            </div>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الثيمات المجانية</h4>
+            <div class="set-box" style="margin-bottom: 8px;">
+                <div id="sFreeThemeList"></div>
+            </div>
+            <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0 0 20px;">ثيمات لونية مجانية داخل التطبيق تغيّر لون التمييز، وتعمل مع الوضعين الداكن والفاتح.</p>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الثيمات المميزة · من المتجر</h4>
             <div class="set-box" style="margin-bottom: 8px;">
                 <div id="sThemeList"></div>
             </div>
-            <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0 0 20px;">الثيمات المقفولة تُشترى من المتجر، وبعد شرائها تُفتح هنا ويمكنك تجهيزها فوراً.</p>
-            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأوضاع</h4>
-            <div class="set-box">
+            <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0 0 20px;">الثيمات المميزة المقفولة تُشترى من المتجر، وبعد شرائها تُفتح هنا ويمكنك تجهيزها فوراً. تجهيز أي ثيم منها يلغي تفعيل الثيم المجاني.</p>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">طريقة عرض الشبكة</h4>
+            <div class="set-box" style="margin-bottom: 20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                    <span style="font-weight:700; font-size:0.85rem;">وضع العرض</span>
-                    <div class="settings-options-row"><div class="settings-option-pill active">داكن</div><div class="settings-option-pill" style="opacity:.45; pointer-events:none;">فاتح · غير متاح بعد</div></div>
+                    <span style="font-weight:700; font-size:0.85rem;">أعمال في كل صف</span>
+                    <div class="settings-options-row"><div class="settings-option-pill" id="sGrid2" onclick="mgSetGridCols(2)">2</div><div class="settings-option-pill" id="sGrid3" onclick="mgSetGridCols(3)">3</div></div>
                 </div>
             </div>
         </div>
@@ -2379,7 +2405,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.202.0';
+        const MG_WEB_VERSION = '1.203.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5739,6 +5765,7 @@
             const list = document.getElementById('sThemeList');
             if (!list) return;
             if (!currentUser || !db) {
+                window._mgStoreEqKey = null;
                 list.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض ثيماتك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>';
                 return;
             }
@@ -5753,19 +5780,20 @@
                 const owned = new Set(mine.owned || []);
                 const eqKey = (mine.equipped || {}).theme || null;
                 const rowStyle = 'display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);';
-                let html = '<div style="' + rowStyle + '"><span class="mini-theme"><i style="background:#0c0c0e"></i><i style="background:#15151a"></i><i style="background:#e50914"></i></span><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">الافتراضي</div><div style="font-size:0.7rem; color:var(--text-secondary);">ثيم Manhwa Gerx الأصلي</div></div>'
-                    + (!eqKey ? '<span class="pf-equipped-tag">مُجهّز</span>' : '<button class="pf-equip-btn" onclick="mgUnequipTheme()">تجهيز</button>') + '</div>';
+                window._mgStoreEqKey = eqKey;
+                let html = '';
                 (catRes.data || []).forEach(it => {
                     const isOwned = owned.has(it.key);
                     const isEquipped = eqKey === it.key;
                     let action;
-                    if (isEquipped) action = '<span class="pf-equipped-tag">مُجهّز</span>';
+                    if (isEquipped) action = '<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" onclick="mgUnequipTheme()">إزالة</button>';
                     else if (isOwned) action = '<button class="pf-equip-btn" onclick="mgEquipTheme(\'' + it.key + '\')">تجهيز</button>';
                     else action = '<button class="pf-equip-btn" onclick="navigateTo(\'store\')"><i class="fa-solid fa-lock" style="margin-inline-end:5px;"></i>المتجر</button>';
                     html += '<div style="' + rowStyle + '"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(it.name_ar || it.key) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + (isEquipped ? 'مُجهّز حالياً' : isOwned ? 'في ملكيتك' : 'مقفل · ' + storePriceHtml(it)) + '</div></div><div>' + action + '</div></div>';
                 });
                 if (!(catRes.data || []).length) html += '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.8rem;">لا توجد ثيمات في المتجر بعد.</div>';
                 list.innerHTML = html;
+                try { mgRenderFreeThemes(); } catch (e) {}
             } catch (e) {
                 list.innerHTML = '<div style="padding:12px 0; color:var(--text-secondary); font-size:0.8rem;">تعذر تحميل الثيمات. <button class="pf-equip-btn" onclick="mgRenderSettingsAppearance()">إعادة المحاولة</button></div>';
             }
@@ -5878,6 +5906,114 @@
                 try { mgRenderSettingsNotif(); } catch (e) {}
             });
         }
+
+        // ===== [203] Appearance: modes (dark/light/auto/saver), free themes, grid density =====
+        const MG_FREE_THEMES = [
+            { key: 'free_blue', name: 'الأزرق الملكي', css: { accent: '#2f7bff', accent_glow: 'rgba(47,123,255,0.35)' } },
+            { key: 'free_emerald', name: 'الزمردي', css: { accent: '#10b981', accent_glow: 'rgba(16,185,129,0.35)' } },
+            { key: 'free_violet', name: 'البنفسجي', css: { accent: '#8b5cf6', accent_glow: 'rgba(139,92,246,0.35)' } },
+            { key: 'free_gold', name: 'الذهبي', css: { accent: '#f59e0b', accent_glow: 'rgba(245,158,11,0.35)' } },
+            { key: 'free_pink', name: 'الوردي', css: { accent: '#ec4899', accent_glow: 'rgba(236,72,153,0.35)' } },
+            { key: 'free_teal', name: 'الفيروزي', css: { accent: '#14b8a6', accent_glow: 'rgba(20,184,166,0.35)' } }
+        ];
+        function mgFreeThemeKey() { try { return localStorage.getItem('mg_free_theme'); } catch (e) { return null; } }
+        function mgHasStoreTheme() {
+            if (mgFreeThemeKey()) return false;
+            try { return !!localStorage.getItem('mg_theme_cache'); } catch (e) { return false; }
+        }
+        function mgModePref() { try { return localStorage.getItem('mg_app_mode') || 'dark'; } catch (e) { return 'dark'; } }
+        function mgApplyMode() {
+            const pref = mgModePref();
+            let resolved = pref;
+            if (pref === 'auto') resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            if (pref === 'saver') resolved = 'dark';
+            const blocked = resolved === 'light' && mgHasStoreTheme();
+            if (blocked) resolved = 'dark';
+            const root = document.documentElement;
+            if (resolved === 'light') root.setAttribute('data-mode', 'light'); else root.removeAttribute('data-mode');
+            if (pref === 'saver') { root.setAttribute('data-power', 'saver'); window._mgSaver = true; }
+            else { root.removeAttribute('data-power'); window._mgSaver = false; }
+            try {
+                const sb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+                if (resolved === 'light') { if (sb) sb.setStyle({ style: 'LIGHT' }); mgSetBarColor('#ffffff'); }
+                else {
+                    if (sb) sb.setStyle({ style: 'DARK' });
+                    let hdr = '#131318';
+                    try { const c = JSON.parse(localStorage.getItem('mg_theme_cache') || 'null'); if (c && c.header) hdr = c.header; } catch (e) {}
+                    mgSetBarColor(hdr);
+                }
+            } catch (e) {}
+            mgRenderModes(blocked);
+            return resolved;
+        }
+        function mgSetMode(m) { try { localStorage.setItem('mg_app_mode', m); } catch (e) {} mgApplyMode(); }
+        function mgRenderModes(blocked) {
+            const pref = mgModePref();
+            const set = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', !!on); };
+            set('sModeDark', pref === 'dark'); set('sModeLight', pref === 'light'); set('sModeAuto', pref === 'auto'); set('sModeSaver', pref === 'saver');
+            const note = document.getElementById('sModeNote');
+            if (note) note.style.display = blocked ? 'block' : 'none';
+        }
+        if (window.matchMedia) {
+            try {
+                const mq = window.matchMedia('(prefers-color-scheme: light)');
+                const onCh = () => { if (mgModePref() === 'auto') mgApplyMode(); };
+                if (mq.addEventListener) mq.addEventListener('change', onCh); else if (mq.addListener) mq.addListener(onCh);
+            } catch (e) {}
+        }
+        function mgRenderFreeThemes() {
+            const list = document.getElementById('sFreeThemeList');
+            if (!list) return;
+            const active = mgFreeThemeKey();
+            const storeActive = !!window._mgStoreEqKey;
+            const rowStyle = 'display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);';
+            const dot = c => '<span style="width:22px; height:22px; border-radius:50%; background:' + c + '; border:1px solid rgba(255,255,255,0.25); flex:none;"></span>';
+            const mk = (name, sub, accent, isActive, onclick) => '<div style="' + rowStyle + '">' + dot(accent)
+                + '<div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + name + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + sub + '</div></div>'
+                + (isActive ? '<span class="pf-equipped-tag">مفعّل</span>' : '<button class="pf-equip-btn" onclick="' + onclick + '">تفعيل</button>') + '</div>';
+            let html = mk('الافتراضي', 'ثيم Manhwa Gerx الأصلي', '#e50914', !active && !storeActive, 'mgSelectFreeTheme(null)');
+            MG_FREE_THEMES.forEach(t => { html += mk(t.name, 'لون تمييز مجاني', t.css.accent, active === t.key, "mgSelectFreeTheme('" + t.key + "')"); });
+            list.innerHTML = html;
+        }
+        async function mgSelectFreeTheme(key) {
+            if (!mgFreeThemeKey() && window._mgStoreEqKey) {
+                try { await pfUnequip('theme'); } catch (e) {}
+                window._mgStoreEqKey = null;
+            }
+            if (key) {
+                const t = MG_FREE_THEMES.find(x => x.key === key);
+                if (!t) return;
+                try { localStorage.setItem('mg_free_theme', key); } catch (e) {}
+                pfApplyTheme(t.css);
+            } else {
+                try { localStorage.removeItem('mg_free_theme'); } catch (e) {}
+                pfApplyTheme(null);
+            }
+            mgApplyMode();
+            mgRenderFreeThemes();
+            try { mgRenderSettingsAppearance(); } catch (e) {}
+        }
+        const _mgOrigPfEquip = pfEquip;
+        pfEquip = async function (key) {
+            try { localStorage.removeItem('mg_free_theme'); } catch (e) {}
+            const r = await _mgOrigPfEquip(key);
+            try { mgRenderFreeThemes(); } catch (e) {}
+            return r;
+        };
+        function mgSetGridCols(n) {
+            try { localStorage.setItem('mg_grid_cols', String(n)); } catch (e) {}
+            document.documentElement.setAttribute('data-grid', String(n));
+            mgRenderGridPref();
+        }
+        function mgRenderGridPref() {
+            let v = '3';
+            try { v = localStorage.getItem('mg_grid_cols') || '3'; } catch (e) {}
+            const a = document.getElementById('sGrid2'), b = document.getElementById('sGrid3');
+            if (a) a.classList.toggle('active', v === '2');
+            if (b) b.classList.toggle('active', v !== '2');
+        }
+        try { document.documentElement.setAttribute('data-grid', localStorage.getItem('mg_grid_cols') || '3'); } catch (e) {}
+        try { mgApplyMode(); } catch (e) {}
 
         // Account sync for settings (user_settings table; silently inert until the table exists).
         let _mgSyncTimer = null;
@@ -6269,6 +6405,9 @@ await loadRecommendationsView();
             } else if (viewName === 'settings-appearance') {
                 document.getElementById('settingsAppearanceView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsAppearance(); } catch (e) {}
+                try { mgRenderFreeThemes(); } catch (e) {}
+                try { mgApplyMode(); } catch (e) {}
+                try { mgRenderGridPref(); } catch (e) {}
             } else if (viewName === 'settings-reader') {
                 document.getElementById('settingsReaderView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsReader(); } catch (e) {}
@@ -7834,7 +7973,7 @@ await loadRecommendationsView();
         });
         let _wakeLockSentinel = null;
         async function pfAcquireWakeLock() {
-            if (readerSettings.keepScreenOn === false) return;
+            if (readerSettings.keepScreenOn === false || window._mgSaver) return;
             if (!navigator.wakeLock) return;
             if (_wakeLockSentinel) return;
             const rv = document.getElementById('readerView');
