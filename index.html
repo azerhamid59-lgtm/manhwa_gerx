@@ -1271,12 +1271,12 @@
         </div>
 
         <div id="offlineView" class="view">
-            <div style="min-height: 68vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 12px;">
+            <div style="min-height: 84vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 12px;">
                 <div class="offline-icon-wrap"><i class="fa-solid fa-wifi"></i></div>
                 <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 10px;">لا يوجد اتصال بالإنترنت</h3>
                 <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; max-width: 300px; margin-bottom: 22px;">أنت غير متصل حالياً. فصولك المنزّلة على جهازك جاهزة للقراءة في أي وقت.</p>
-                <button class="btn-apply" style="width: 100%; max-width: 300px; padding: 12px;" onclick="navigateTo('downloads')">الذهاب إلى التنزيلات</button>
-                <button class="btn-reset" style="width: 100%; max-width: 300px; padding: 12px; margin-top: 10px;" onclick="mgRetryConnection()">إعادة المحاولة</button>
+                <button class="btn-apply" style="width: 100%; max-width: 240px; padding: 10px; font-size: 0.92rem;" onclick="window._dlFromOffline = true; navigateTo('downloads')">الذهاب إلى التنزيلات</button>
+                <button class="btn-reset" style="width: 100%; max-width: 240px; padding: 10px; font-size: 0.92rem; margin-top: 10px;" onclick="mgRetryConnection()">إعادة المحاولة</button>
                 <p id="offlineRetryHint" style="display: none; font-size: 0.78rem; color: var(--accent); margin-top: 12px;">ما زلت غير متصل — تحقق من الشبكة وحاول مجدداً.</p>
             </div>
         </div>
@@ -5715,6 +5715,7 @@
 
         async function navigateTo(viewName) {
             if (['privacy', 'terms', 'faq'].includes(viewName)) { window.location.href = viewName + '.html'; return; }
+            if (viewName !== 'downloads') window._dlFromOffline = false;
             const cbbNav = document.getElementById('commentsBottomBar'); if (cbbNav) cbbNav.style.display = 'none';
             if (document.getElementById('searchPageView').classList.contains('active') && viewName !== 'search') {
                 resetAdvancedSearchModal();
@@ -5740,7 +5741,7 @@
             if (viewName === 'home') {
                 previousSearchQueryLocation = 'home';
                 document.getElementById('homeView').classList.add('active');
-                document.getElementById('navHome').classList.add('active');
+                document.getElementById('navHome').classList.add('active'); mgSyncBanner();
                 if (currentManhwaList.length === 0) renderSkeletonGrid(document.getElementById('mainContainerView'), 6);
                 await fetchManhwaFromDB(); renderActiveMainGrid();
             } else if (viewName === 'search') {
@@ -5766,9 +5767,9 @@ await loadRecommendationsView();
             } else if (viewName === 'history') {
                 document.getElementById('historyView').classList.add('active'); renderHistoryList();
             } else if (viewName === 'downloads') {
-                document.getElementById('downloadsView').classList.add('active'); renderDownloadsList();
+                document.getElementById('downloadsView').classList.add('active'); renderDownloadsList(); mgSyncBanner();
             } else if (viewName === 'offline') {
-                document.getElementById('offlineView').classList.add('active');
+                document.getElementById('offlineView').classList.add('active'); mgSyncBanner();
             } else if (viewName === 'notifications') {
                 document.getElementById('notificationsView').classList.add('active'); 
                 await fetchUserDBNotifications(); 
@@ -5812,6 +5813,8 @@ await loadRecommendationsView();
 
         async function renderDownloadsList() {
             const container = document.getElementById('downloadsList'); if (!container) return;
+            if (window._dlCoverUrls) window._dlCoverUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+            window._dlCoverUrls = [];
             await fetchManhwaFromDB();
             let metas = [];
             try { metas = await dlListMetas(); } catch (e) {}
@@ -5823,9 +5826,11 @@ await loadRecommendationsView();
             for (const mid of Object.keys(byWork)) {
                 const list = byWork[mid].slice().sort((a, b) => Number(a.num) - Number(b.num));
                 const manhwa = currentManhwaList.find(m => m.id === mid) || { id: mid, title: list[0].wtitle || 'عمل منزّل', cover: list[0].wcover || '' };
+                let coverSrc = manhwa.cover || '';
+                try { const cb = await dlGetWorkCoverBlob(mid); if (cb) { coverSrc = URL.createObjectURL(cb); window._dlCoverUrls.push(coverSrc); } } catch (e) {}
                 const wSize = list.reduce((a, m) => a + (m.size || 0), 0);
                 html += `<div class="manhwa-horizontal-card" onclick="openDetails('${manhwa.id}')" style="margin-bottom: 8px;">
-                    <div class="horiz-img-wrap"><img src="${escapeHtml(manhwa.cover)}" onerror="this.style.display='none'"></div>
+                    <div class="horiz-img-wrap"><img src="${escapeHtml(coverSrc)}" onerror="this.style.display='none'"></div>
                     <div class="horiz-details">
                         <div class="horiz-title">${escapeHtml(manhwa.title)}</div>
                         <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} فصل محمل · <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(wSize)}</span></span></div>
@@ -5847,6 +5852,16 @@ await loadRecommendationsView();
                 html += `<button class="btn-reset" style="width:100%; padding:8px; margin:4px 0 16px; font-size:0.75rem;" onclick="deleteDownloadedWork('${mid}', event)">حذف كل تنزيلات هذا العمل</button>`;
             }
             container.innerHTML = html;
+            if (navigator.onLine) {
+                if (!window._dlCoverTried) window._dlCoverTried = {};
+                Object.keys(byWork).forEach(mid2 => {
+                    if (window._dlCoverTried[mid2]) return;
+                    window._dlCoverTried[mid2] = 1;
+                    const m0 = currentManhwaList.find(m => m.id === mid2);
+                    const url = (m0 && m0.cover) || (byWork[mid2][0] && byWork[mid2][0].wcover);
+                    if (url && /^https?:/.test(url)) dlEnsureWorkCover(mid2, url).then(ok => { if (ok) renderDownloadsList(); }).catch(() => {});
+                });
+            }
         }
 
         function deleteDownloadedChapter(mid, num, ev) {
@@ -5863,6 +5878,7 @@ await loadRecommendationsView();
             showConfirmationSheet('حذف التنزيلات', 'سيتم حذف كل فصول هذا العمل المنزّلة من جهازك.', 'حذف الكل', async () => {
                 const metas = (await dlListMetas().catch(() => [])).filter(m => m.mid === mid);
                 for (const m of metas) await dlDeleteChapterData(mid, m.num).catch(() => {});
+                try { const d = await dlOpen(); await new Promise((res) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => res(); tx.objectStore('meta').delete('cover::' + mid); }); } catch (e) {}
                 await dlRefreshSet(mid);
                 renderDownloadsList();
             });
@@ -6899,6 +6915,23 @@ await loadRecommendationsView();
             const d = await dlOpen();
             return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').get(dlKey(mid, num)); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); });
         }
+        async function dlGetWorkCoverBlob(mid) {
+            const d = await dlOpen();
+            return await new Promise((res, rej) => { const rq = d.transaction('meta', 'readonly').objectStore('meta').get('cover::' + mid); rq.onsuccess = () => res(rq.result ? (rq.result.coverBlob || null) : null); rq.onerror = () => rej(rq.error); });
+        }
+        async function dlEnsureWorkCover(mid, url) {
+            if (!url || !/^https?:/.test(url)) return false;
+            const existing = await dlGetWorkCoverBlob(mid).catch(() => null);
+            if (existing) return false;
+            try {
+                const r = await fetch(url);
+                if (!r.ok) return false;
+                const b = await r.blob();
+                const d = await dlOpen();
+                await new Promise((res, rej) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('meta').put({ mid, coverBlob: b }, 'cover::' + mid); });
+                return true;
+            } catch (e) { return false; }
+        }
         async function dlListMetas() {
             const d = await dlOpen();
             return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
@@ -6940,6 +6973,7 @@ await loadRecommendationsView();
             }
             const d = await dlOpen();
             await new Promise((res, rej) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('meta').put({ mid, num, count: urls.length, size, at: Date.now(), wtitle: work ? work.title : undefined, wcover: work ? work.cover : undefined }, dlKey(mid, num)); });
+            if (work && work.cover) dlEnsureWorkCover(mid, work.cover).catch(() => {});
             return { count: urls.length, size };
         }
         async function dlGetChapterObjectUrls(mid, num) {
@@ -7554,6 +7588,18 @@ await loadRecommendationsView();
         }
 
         let isAppOffline = false;
+        function mgBannerSuppressed() {
+            const ov = document.getElementById('offlineView');
+            if (ov && ov.classList.contains('active')) return true;
+            const dv = document.getElementById('downloadsView');
+            if (dv && dv.classList.contains('active') && window._dlFromOffline) return true;
+            return false;
+        }
+        function mgSyncBanner() {
+            const b = document.getElementById('networkStatusBanner'); if (!b) return;
+            if (mgBannerSuppressed()) { b.style.display = 'none'; }
+            else if (isAppOffline) { showNetworkBanner(false); }
+        }
         function showNetworkBanner(isOnline) {
             const banner = document.getElementById('networkStatusBanner');
             const icon = document.getElementById('networkIcon');
@@ -7572,6 +7618,7 @@ await loadRecommendationsView();
                     setTimeout(() => { banner.style.display = 'none'; }, 300);
                 }, 3000);
             } else {
+                if (mgBannerSuppressed()) { banner.style.display = 'none'; return; }
                 banner.style.background = '#e74c3c';
                 banner.style.color = '#fff';
                 icon.className = 'fa-solid fa-wifi';
