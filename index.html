@@ -2289,7 +2289,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.196.0';
+        const MG_WEB_VERSION = '1.198.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2345,6 +2345,7 @@
                     lines.push('applied: ' + (st.appliedVersion || '-') + '  failed: ' + (st.failedVersion || '-') + ' x' + (st.failedCount || 0));
                     lines.push('boots: ' + (st.bootCount == null ? '?' : st.bootCount) + '  lastLoad: ' + (st.lastLoad || '-'));
                     lines.push('serverPath: ' + (st.serverBasePath || '-'));
+                    lines.push('lastApply: ' + (st.lastApply || '-'));
                 }
             } catch (e) { lines.push('state-error: ' + (e && e.message)); }
             try {
