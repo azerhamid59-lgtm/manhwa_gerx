@@ -757,6 +757,7 @@
         .settings-option-pill { flex: 1; background: var(--bg-main); border: 1px solid var(--border); color: var(--text-primary); padding: 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; text-align: center; cursor: pointer; }
         .settings-option-pill.active { background: var(--acc-15); border-color: var(--accent); color: var(--accent); }
         .settings-toggle-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); border: 1px solid var(--border); padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; font-weight: 700; }
+        .set-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
         .settings-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .settings-switch input { opacity: 0; width: 0; height: 0; }
         .settings-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 24px; }
@@ -1522,24 +1523,37 @@
             </div>
 
             <div style="margin-bottom: 20px;">
+                <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأقسام</h4>
+                <div class="set-box" style="padding-top:0; padding-bottom:0;">
                 <div class="drawer-item" data-nav="settings-reader" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-book-open" style="color:var(--accent);"></i> إعدادات القراءة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-notifications" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-bell" style="color:var(--accent);"></i> الإشعارات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-shield-check" style="color:var(--accent);"></i> الخصوصية والأمان</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-storage" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-hard-drive" style="color:var(--accent);"></i> التخزين والتنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                </div>
             </div>
 
             <div style="margin-bottom: 20px;">
                 <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">معلومات قانونية</h4>
+                <div class="set-box" style="padding-top:0; padding-bottom:0;">
                 <div class="drawer-item" data-nav="privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-shield" style="color:var(--accent);"></i> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="terms" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-file-contract" style="color:var(--accent);"></i> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="faq" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-circle-question" style="color:var(--accent);"></i> الأسئلة الشائعة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="about" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-circle-info" style="color:var(--accent);"></i> حول التطبيق</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                </div>
             </div>
 
             <div id="settingsAccountGroup" style="margin-bottom: 20px; display:none;">
                 <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الحساب</h4>
+                <div class="set-box" style="padding-top:0; padding-bottom:0;">
                 <div class="drawer-item" onclick="handleLogout()" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-right-from-bracket" style="color:var(--accent);"></i> تسجيل الخروج</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" onclick="mgSettingsDeleteAccount()" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-trash-can" style="color:#e5484d;"></i> حذف الحساب</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <div class="set-box" style="padding-top:0; padding-bottom:0;">
+                    <div class="drawer-item" onclick="mgResetAllSettings()" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-rotate-left" style="color:var(--accent);"></i> استعادة الإعدادات الافتراضية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                </div>
             </div>
 
             <div id="socialLinksContainerApp"></div>
@@ -1556,11 +1570,11 @@
                 </div>
             </div>
             <div style="display:flex; flex-direction:column; gap:18px; padding-bottom:10px;">
-                <div><div class="settings-group-title">اتجاه القراءة</div><div class="settings-options-row"><div class="settings-option-pill" id="sDirVerticalBtn" onclick="mgSetReaderSetting('direction','vertical')">عمودي</div><div class="settings-option-pill" id="sDirHorizontalBtn" onclick="mgSetReaderSetting('direction','horizontal')">أفقي</div></div></div>
-                <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">الضغط للتنقل</div><label class="settings-switch"><input type="checkbox" id="sTapToggle" onchange="mgSetReaderSetting('tapNavigate', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="sTapRow"><div class="settings-option-pill" id="sTapRightBtn" onclick="mgSetReaderSetting('tapMode','right')">يمين</div><div class="settings-option-pill" id="sTapLeftBtn" onclick="mgSetReaderSetting('tapMode','left')">يسار</div><div class="settings-option-pill" id="sTapBothBtn" onclick="mgSetReaderSetting('tapMode','both')">كلاهما</div></div></div>
-                <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">شريط التمرير</div><label class="settings-switch"><input type="checkbox" id="sSbToggle" onchange="mgSetReaderSetting('scrollbarEnabled', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="sSbPosRow"><div class="settings-option-pill" id="sPosBottomBtn" onclick="mgSetReaderSetting('scrollbarPos','bottom')">الأسفل</div><div class="settings-option-pill" id="sPosTopBtn" onclick="mgSetReaderSetting('scrollbarPos','top')">الأعلى</div></div></div>
-                <div><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span class="settings-group-title" style="margin-bottom:0;">المسافة بين الصفحات</span><span id="sGapVal" style="font-size:0.75rem; color:var(--accent); font-weight:700;">0 مم</span></div><div style="display: flex; align-items: center; background:var(--bg-main); border:1px solid var(--border); padding:10px 14px; border-radius:12px;"><input type="range" id="sGapRange" min="0" max="15" value="0" style="width:100%; accent-color:var(--accent);" oninput="mgSetReaderSetting('pageGap', parseInt(this.value, 10))"></div></div>
-                <div style="display:flex; flex-direction:column; gap:8px;"><div class="settings-toggle-row"><span>ملء الشاشة</span><label class="settings-switch"><input type="checkbox" id="sFsToggle" onchange="mgSetReaderSetting('fullscreen', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>إبقاء الشاشة مضاءة</span><label class="settings-switch"><input type="checkbox" id="sKsToggle" onchange="mgSetReaderSetting('keepScreenOn', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>رقم الصفحة</span><label class="settings-switch"><input type="checkbox" id="sPnToggle" onchange="mgSetReaderSetting('showPageNum', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>الانتقال التلقائي إلى الفصل التالي</span><label class="settings-switch"><input type="checkbox" id="sAutoNextToggle" onchange="mgSetReaderSetting('autoNext', this.checked)"><span class="settings-slider"></span></label></div></div>
+                <div class="set-box"><div class="settings-group-title">اتجاه القراءة</div><div class="settings-options-row"><div class="settings-option-pill" id="sDirVerticalBtn" onclick="mgSetReaderSetting('direction','vertical')">عمودي</div><div class="settings-option-pill" id="sDirHorizontalBtn" onclick="mgSetReaderSetting('direction','horizontal')">أفقي</div></div></div>
+                <div class="set-box"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">الضغط للتنقل</div><label class="settings-switch"><input type="checkbox" id="sTapToggle" onchange="mgSetReaderSetting('tapNavigate', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="sTapRow"><div class="settings-option-pill" id="sTapRightBtn" onclick="mgSetReaderSetting('tapMode','right')">يمين</div><div class="settings-option-pill" id="sTapLeftBtn" onclick="mgSetReaderSetting('tapMode','left')">يسار</div><div class="settings-option-pill" id="sTapBothBtn" onclick="mgSetReaderSetting('tapMode','both')">كلاهما</div></div></div>
+                <div class="set-box"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><div class="settings-group-title" style="margin-bottom:0;">شريط التمرير</div><label class="settings-switch"><input type="checkbox" id="sSbToggle" onchange="mgSetReaderSetting('scrollbarEnabled', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-options-row" id="sSbPosRow"><div class="settings-option-pill" id="sPosBottomBtn" onclick="mgSetReaderSetting('scrollbarPos','bottom')">الأسفل</div><div class="settings-option-pill" id="sPosTopBtn" onclick="mgSetReaderSetting('scrollbarPos','top')">الأعلى</div></div></div>
+                <div class="set-box"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;"><span class="settings-group-title" style="margin-bottom:0;">المسافة بين الصفحات</span><span id="sGapVal" style="font-size:0.75rem; color:var(--accent); font-weight:700;">0 مم</span></div><div style="display: flex; align-items: center; background:var(--bg-main); border:1px solid var(--border); padding:10px 14px; border-radius:12px;"><input type="range" id="sGapRange" min="0" max="15" value="0" style="width:100%; accent-color:var(--accent);" oninput="mgSetReaderSetting('pageGap', parseInt(this.value, 10))"></div></div>
+                <div class="set-box" style="display:flex; flex-direction:column; gap:8px;"><div class="settings-toggle-row"><span>ملء الشاشة</span><label class="settings-switch"><input type="checkbox" id="sFsToggle" onchange="mgSetReaderSetting('fullscreen', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>إبقاء الشاشة مضاءة</span><label class="settings-switch"><input type="checkbox" id="sKsToggle" onchange="mgSetReaderSetting('keepScreenOn', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>رقم الصفحة</span><label class="settings-switch"><input type="checkbox" id="sPnToggle" onchange="mgSetReaderSetting('showPageNum', this.checked)"><span class="settings-slider"></span></label></div><div class="settings-toggle-row"><span>الانتقال التلقائي إلى الفصل التالي</span><label class="settings-switch"><input type="checkbox" id="sAutoNextToggle" onchange="mgSetReaderSetting('autoNext', this.checked)"><span class="settings-slider"></span></label></div></div>
                 <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0;">سطوع القارئ يُضبط من داخل القارئ نفسه أثناء القراءة.</p>
             </div>
         </div>
@@ -1574,13 +1588,17 @@
             </div>
             <div style="display:flex; flex-direction:column; gap:8px; padding-bottom:10px;">
                 <div class="settings-toggle-row"><span>كل الإشعارات</span><label class="settings-switch"><input type="checkbox" id="sNotifAll" onchange="mgSetNotifPref('all', this.checked)"><span class="settings-slider"></span></label></div>
-                <div id="sNotifSubs" style="display:flex; flex-direction:column; gap:8px;">
+                <div id="sNotifSubs" class="set-box" style="display:flex; flex-direction:column; gap:8px;">
                     <div class="settings-toggle-row"><span>فصول جديدة لأعمالي المفضلة</span><label class="settings-switch"><input type="checkbox" id="sNotifFav" onchange="mgSetNotifPref('fav', this.checked)"><span class="settings-slider"></span></label></div>
                     <div class="settings-toggle-row"><span>فصول جديدة للأعمال التي أقرأها</span><label class="settings-switch"><input type="checkbox" id="sNotifFollowed" onchange="mgSetNotifPref('followed', this.checked)"><span class="settings-slider"></span></label></div>
                     <div class="settings-toggle-row"><span>الردود على تعليقاتي</span><label class="settings-switch"><input type="checkbox" id="sNotifReplies" onchange="mgSetNotifPref('replies', this.checked)"><span class="settings-slider"></span></label></div>
                     <div class="settings-toggle-row"><span>الإعلانات الرسمية</span><label class="settings-switch"><input type="checkbox" id="sNotifNews" onchange="mgSetNotifPref('news', this.checked)"><span class="settings-slider"></span></label></div>
                 </div>
                 <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:4px 0 0;">تتحكم هذه المفاتيح في الإشعارات داخل التطبيق فقط، ولا تؤثر في إشعارات النظام على جهازك.</p>
+                <div class="set-box" id="sPushRow" style="display:none; align-items:center; justify-content:space-between; gap:10px;">
+                    <div><div style="font-weight:700; font-size:0.85rem;">إشعارات الدفع على الجهاز</div><div style="font-size:0.72rem; color:var(--text-secondary); margin-top:2px; line-height:1.6;">تصلك حتى والتطبيق مغلق. إن لم يظهر طلب الإذن عند التفعيل، فعّلها من إعدادات النظام.</div></div>
+                    <div style="display:flex; align-items:center; gap:8px; flex:none;"><span id="sPushState" style="font-size:0.78rem; color:var(--text-secondary);"></span><button id="sPushBtn" onclick="mgEnablePush()" style="display:none; flex:none; padding:7px 14px; border-radius:10px; border:1px solid var(--border); background:var(--accent); color:#fff; font-family:inherit; font-weight:700; font-size:0.78rem; cursor:pointer;">تفعيل</button></div>
+                </div>
             </div>
         </div>
 
@@ -1591,11 +1609,11 @@
                     <h3 class="section-title" style="margin-bottom: 0;">الخصوصية والأمان</h3>
                 </div>
             </div>
-            <div id="sPrivUser">
+            <div id="sPrivUser" class="set-box" style="padding-top:0; padding-bottom:0;">
                 <div class="drawer-item" onclick="navigateTo('profile-edit')" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-user-shield" style="color:var(--accent);"></i> إعدادات خصوصية الحساب</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" onclick="pfChangePassword()" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-key" style="color:var(--accent);"></i> تغيير كلمة المرور</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
             </div>
-            <div id="sPrivGuest" style="display:none;">
+            <div id="sPrivGuest" class="set-box" style="display:none; padding-top:0; padding-bottom:0;">
                 <div class="drawer-item" onclick="renderAuthModalState('main')" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-right-to-bracket" style="color:var(--accent);"></i> سجل الدخول للوصول إلى إعدادات الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
             </div>
         </div>
@@ -1607,15 +1625,16 @@
                     <h3 class="section-title" style="margin-bottom: 0;">التخزين والتنزيلات</h3>
                 </div>
             </div>
-            <div style="margin-bottom: 20px;">
+            <div class="set-box" style="margin-bottom: 20px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">الفصول المحمّلة</span><strong id="sDlCount">—</strong></div>
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">حجم التنزيلات على الجهاز</span><strong id="sDlSize">—</strong></div>
                 <div class="drawer-item" data-nav="downloads" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-download" style="color:var(--accent);"></i> إدارة التنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="settings-toggle-row" style="margin-top:10px;"><span>تنزيل الفصول عبر Wi-Fi فقط</span><label class="settings-switch"><input type="checkbox" id="sWifiDlToggle" onchange="mgSetWifiOnly(this.checked)"><span class="settings-slider"></span></label></div>
             </div>
-            <div>
-                <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 8px;">البيانات المؤقتة</h4>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">البيانات المؤقتة</h4>
+            <div class="set-box">
                 <p style="font-size:0.75rem; color:var(--text-secondary); line-height:1.7; margin:0 0 12px;">مسح البيانات المؤقتة يحرر ذواكر العرض وسجل البحث المحفوظة على الجهاز. لا تُحذف الفصول المنزّلة ولا إعداداتك ولا حسابك.</p>
-                <button onclick="mgClearTempCache()" style="flex:none; width:100%; padding:11px; border-radius:12px; border:1px solid var(--border); background:var(--bg-card); color:var(--text-primary); font-family:inherit; font-weight:700; font-size:0.85rem; cursor:pointer;">مسح الملفات المؤقتة</button>
+                <button onclick="mgClearTempCache()" style="flex:none; width:100%; padding:11px; border-radius:12px; border:1px solid var(--border); background:var(--bg-main); color:var(--text-primary); font-family:inherit; font-weight:700; font-size:0.85rem; cursor:pointer;">مسح الملفات المؤقتة</button>
                 <div id="sCacheResult" style="font-size:0.78rem; color:var(--accent); margin-top:10px;"></div>
             </div>
         </div>
@@ -2321,7 +2340,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.200.0';
+        const MG_WEB_VERSION = '1.201.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5662,6 +5681,8 @@
         }
 
         async function mgRenderSettingsStorage() {
+            const wt = document.getElementById('sWifiDlToggle');
+            if (wt) { try { wt.checked = localStorage.getItem('mg_wifi_only_dl') === '1'; } catch (e) {} }
             const cEl = document.getElementById('sDlCount'), sEl = document.getElementById('sDlSize');
             if (cEl) cEl.textContent = '…';
             if (sEl) sEl.textContent = '…';
@@ -5699,6 +5720,47 @@
                         if (sel) { sel.value = 'delete_account'; if (typeof toggleRequestFields === 'function') toggleRequestFields(); }
                     } catch (e) {}
                 }, 400);
+            });
+        }
+
+        async function mgRenderPushRow() {
+            const row = document.getElementById('sPushRow');
+            if (!row) return;
+            try {
+                const PN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+                if (!PN) { row.style.display = 'none'; return; }
+                const perm = await PN.checkPermissions();
+                row.style.display = 'flex';
+                const st = document.getElementById('sPushState'), btn = document.getElementById('sPushBtn');
+                if (perm && perm.receive === 'granted') { if (st) st.textContent = 'مفعّلة'; if (btn) btn.style.display = 'none'; }
+                else { if (st) st.textContent = 'غير مفعّلة'; if (btn) btn.style.display = 'block'; }
+            } catch (e) { row.style.display = 'none'; }
+        }
+
+        async function mgEnablePush() {
+            try {
+                const PN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PushNotifications;
+                if (!PN) return;
+                const perm = await PN.requestPermissions();
+                if (perm && perm.receive === 'granted') { try { await PN.register(); } catch (e) {} }
+            } catch (e) {}
+            mgRenderPushRow();
+        }
+
+        function mgSetWifiOnly(val) {
+            try { if (val) localStorage.setItem('mg_wifi_only_dl', '1'); else localStorage.removeItem('mg_wifi_only_dl'); } catch (e) {}
+        }
+
+        function mgResetAllSettings() {
+            showConfirmationSheet('استعادة الإعدادات الافتراضية', 'ستتم إعادة إعدادات القراءة والإشعارات إلى قيمها الافتراضية. لن تُحذف تنزيلاتك ولا حسابك ولا بيانات قراءتك.', 'استعادة', () => {
+                readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true, autoNext: false, _defaultsV2: true };
+                saveReaderSettings();
+                notifPreferences = { all: true, followed: true, fav: true, replies: true, news: true };
+                try { localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences)); } catch (e) {}
+                mgSettingsSyncPush();
+                try { syncReaderSettingsUI(); } catch (e) {}
+                try { mgRenderSettingsReader(); } catch (e) {}
+                try { mgRenderSettingsNotif(); } catch (e) {}
             });
         }
 
@@ -6095,6 +6157,7 @@ await loadRecommendationsView();
             } else if (viewName === 'settings-notifications') {
                 document.getElementById('settingsNotifView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsNotif(); } catch (e) {}
+                try { mgRenderPushRow(); } catch (e) {}
             } else if (viewName === 'settings-privacy') {
                 document.getElementById('settingsPrivacyView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsPrivacy(); } catch (e) {}
@@ -7240,6 +7303,16 @@ await loadRecommendationsView();
             });
         }
         async function dlDownloadChapter(mid, num, token, onProgress, work) {
+            if (localStorage.getItem('mg_wifi_only_dl') === '1') {
+                const ct = (navigator.connection && navigator.connection.type) || '';
+                if (ct === 'cellular') {
+                    if (!window._wifiWarnedAt || Date.now() - window._wifiWarnedAt > 30000) {
+                        window._wifiWarnedAt = Date.now();
+                        try { showConfirmationSheet('التنزيل عبر Wi-Fi فقط', 'خيار «التنزيل عبر Wi-Fi فقط» مفعّل في الإعدادات، واتصالك الحالي ليس Wi-Fi. اتصل بشبكة Wi-Fi أو عطّل الخيار من الإعدادات ثم التخزين والتنزيلات.', 'حسناً', () => {}); } catch (e) {}
+                    }
+                    throw new Error('__wifi_only__');
+                }
+            }
             const urls = await fetchChapterPages(mid, num);
             if (!urls || urls.length === 0) throw new Error('الصفحات غير متوفرة');
             await dlDeleteChapterData(mid, num);
