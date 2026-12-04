@@ -758,6 +758,7 @@
         .settings-option-pill.active { background: var(--acc-15); border-color: var(--accent); color: var(--accent); }
         .settings-toggle-row { display: flex; justify-content: space-between; align-items: center; background: var(--bg-main); border: 1px solid var(--border); padding: 10px 14px; border-radius: 14px; font-size: 0.85rem; font-weight: 700; }
         .set-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+        .set-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--acc-15); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-size: 0.95rem; flex: none; }
         .settings-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .settings-switch input { opacity: 0; width: 0; height: 0; }
         .settings-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 24px; }
@@ -1525,34 +1526,35 @@
             <div style="margin-bottom: 20px;">
                 <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأقسام</h4>
                 <div class="set-box" style="padding-top:0; padding-bottom:0;">
-                <div class="drawer-item" data-nav="settings-reader" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-book-open" style="color:var(--accent);"></i> إعدادات القراءة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="settings-notifications" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-bell" style="color:var(--accent);"></i> الإشعارات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="settings-privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-shield-check" style="color:var(--accent);"></i> الخصوصية والأمان</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="settings-storage" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-hard-drive" style="color:var(--accent);"></i> التخزين والتنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-appearance" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-palette"></i></span> المظهر</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-reader" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-book-open"></i></span> إعدادات القراءة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-notifications" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-bell"></i></span> الإشعارات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-lock"></i></span> الخصوصية والأمان</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-storage" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-hard-drive"></i></span> التخزين والتنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 </div>
             </div>
 
             <div style="margin-bottom: 20px;">
                 <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">معلومات قانونية</h4>
                 <div class="set-box" style="padding-top:0; padding-bottom:0;">
-                <div class="drawer-item" data-nav="privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-shield" style="color:var(--accent);"></i> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="terms" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-file-contract" style="color:var(--accent);"></i> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="faq" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-circle-question" style="color:var(--accent);"></i> الأسئلة الشائعة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="about" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-circle-info" style="color:var(--accent);"></i> حول التطبيق</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-shield"></i></span> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="terms" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-file-contract"></i></span> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="faq" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-circle-question"></i></span> الأسئلة الشائعة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="about" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-circle-info"></i></span> حول التطبيق</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 </div>
             </div>
 
             <div id="settingsAccountGroup" style="margin-bottom: 20px; display:none;">
                 <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الحساب</h4>
                 <div class="set-box" style="padding-top:0; padding-bottom:0;">
-                <div class="drawer-item" onclick="handleLogout()" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-right-from-bracket" style="color:var(--accent);"></i> تسجيل الخروج</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" onclick="mgSettingsDeleteAccount()" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-trash-can" style="color:#e5484d;"></i> حذف الحساب</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" onclick="handleLogout()" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-from-bracket"></i></span> تسجيل الخروج</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" onclick="mgSettingsDeleteAccount()" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico" style="background:rgba(229,72,77,.14); color:#e5484d;"><i class="fa-solid fa-trash-can"></i></span> حذف الحساب</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 </div>
             </div>
 
             <div style="margin-bottom: 20px;">
                 <div class="set-box" style="padding-top:0; padding-bottom:0;">
-                    <div class="drawer-item" onclick="mgResetAllSettings()" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-rotate-left" style="color:var(--accent);"></i> استعادة الإعدادات الافتراضية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                    <div class="drawer-item" onclick="mgResetAllSettings()" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-rotate-left"></i></span> استعادة الإعدادات الافتراضية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 </div>
             </div>
 
@@ -1561,6 +1563,27 @@
 
 
 
+
+        <div id="settingsAppearanceView" class="view">
+            <div class="notifications-top-bar">
+                <div>
+                    <button class="btn-back-arrow" onclick="navigateTo('settings')"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h3 class="section-title" style="margin-bottom: 0;">المظهر</h3>
+                </div>
+            </div>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الثيمات</h4>
+            <div class="set-box" style="margin-bottom: 8px;">
+                <div id="sThemeList"></div>
+            </div>
+            <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0 0 20px;">الثيمات المقفولة تُشترى من المتجر، وبعد شرائها تُفتح هنا ويمكنك تجهيزها فوراً.</p>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأوضاع</h4>
+            <div class="set-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <span style="font-weight:700; font-size:0.85rem;">وضع العرض</span>
+                    <div class="settings-options-row"><div class="settings-option-pill active">داكن</div><div class="settings-option-pill" style="opacity:.45; pointer-events:none;">فاتح · غير متاح بعد</div></div>
+                </div>
+            </div>
+        </div>
 
         <div id="settingsReaderView" class="view">
             <div class="notifications-top-bar">
@@ -1609,12 +1632,23 @@
                     <h3 class="section-title" style="margin-bottom: 0;">الخصوصية والأمان</h3>
                 </div>
             </div>
-            <div id="sPrivUser" class="set-box" style="padding-top:0; padding-bottom:0;">
-                <div class="drawer-item" onclick="navigateTo('profile-edit')" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><i class="fa-solid fa-user-shield" style="color:var(--accent);"></i> إعدادات خصوصية الحساب</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" onclick="pfChangePassword()" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-key" style="color:var(--accent);"></i> تغيير كلمة المرور</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+            <div id="sPrivGroup">
+                <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">خصوصية الحساب</h4>
+                <div class="set-box" id="sPrivBox" style="padding-top:4px; padding-bottom:4px; margin-bottom: 20px;">
+                    <div class="pf-priv-row"><div class="pf-act-ic"><i class="fa-solid fa-lock"></i></div><div class="pf-priv-texts"><div class="pf-priv-title">حساب خاص</div><div class="pf-priv-desc">عند التفعيل يرى الزوار اسمك وصورتك ونبذتك فقط، ويبقى بقية ملفك مخفياً عنهم.</div></div><label class="pf-switch"><input type="checkbox" id="sPfPrivate" onchange="pfTogglePrivate(this)"><span></span></label></div>
+                    <div class="pf-priv-row"><div class="pf-act-ic"><i class="fa-solid fa-bookmark"></i></div><div class="pf-priv-texts"><div class="pf-priv-title">إخفاء المفضلة</div><div class="pf-priv-desc">يخفي قائمة أعمالك المفضلة عن زوار ملفك.</div></div><label class="pf-switch"><input type="checkbox" id="sPfTglFav" onchange="pfTogglePrivacyFlag('hide_favorites', this)"><span></span></label></div>
+                    <div class="pf-priv-row"><div class="pf-act-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="pf-priv-texts"><div class="pf-priv-title">إخفاء آخر القراءات</div><div class="pf-priv-desc">يخفي قائمة آخر ما قرأته عن زوار ملفك.</div></div><label class="pf-switch"><input type="checkbox" id="sPfTglHist" onchange="pfTogglePrivacyFlag('hide_history', this)"><span></span></label></div>
+                    <div class="pf-priv-row"><div class="pf-act-ic"><i class="fa-solid fa-chart-simple"></i></div><div class="pf-priv-texts"><div class="pf-priv-title">إخفاء الإحصائيات</div><div class="pf-priv-desc">يخفي أرقام نشاطك ومستواك عن زوار ملفك.</div></div><label class="pf-switch"><input type="checkbox" id="sPfTglStats" onchange="pfTogglePrivacyFlag('hide_stats', this)"><span></span></label></div>
+                    <div class="pf-priv-row"><div class="pf-act-ic"><i class="fa-solid fa-user-secret"></i></div><div class="pf-priv-texts"><div class="pf-priv-title">إخفاء اسم المستخدم</div><div class="pf-priv-desc">يخفي @اسم المستخدم عن زوار ملفك، ويبقى اسمك الظاهر كما هو.</div></div><label class="pf-switch"><input type="checkbox" id="sPfTglUsername" onchange="pfTogglePrivacyFlag('hide_username', this)"><span></span></label></div>
+                </div>
+                <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الحساب والأمان</h4>
+                <div id="sPrivUser" class="set-box" style="padding-top:0; padding-bottom:0;">
+                <div class="drawer-item" onclick="navigateTo('profile-edit')" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-user-shield"></i></span> إعدادات خصوصية الحساب</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" onclick="pfChangePassword()" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-key"></i></span> تغيير كلمة المرور</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+            </div>
             </div>
             <div id="sPrivGuest" class="set-box" style="display:none; padding-top:0; padding-bottom:0;">
-                <div class="drawer-item" onclick="renderAuthModalState('main')" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-right-to-bracket" style="color:var(--accent);"></i> سجل الدخول للوصول إلى إعدادات الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" onclick="renderAuthModalState('main')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول للوصول إلى إعدادات الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
             </div>
         </div>
 
@@ -1626,9 +1660,14 @@
                 </div>
             </div>
             <div class="set-box" style="margin-bottom: 20px;">
+                <div style="padding:4px 0 12px; border-bottom:1px solid rgba(255,255,255,0.05);">
+                    <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-size:0.85rem; font-weight:700;">مساحة التطبيق على الجهاز</span><strong id="sStoragePct" style="color:var(--accent); font-size:1.1rem;">—</strong></div>
+                    <div style="height:10px; border-radius:6px; background:var(--bg-main); border:1px solid var(--border); overflow:hidden; margin:10px 0 8px;"><div id="sStorageBar" style="height:100%; width:0%; background:var(--accent); border-radius:6px; transition:width .4s;"></div></div>
+                    <div id="sStorageDetail" style="font-size:0.72rem; color:var(--text-secondary);">جارٍ القياس...</div>
+                </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">الفصول المحمّلة</span><strong id="sDlCount">—</strong></div>
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">حجم التنزيلات على الجهاز</span><strong id="sDlSize">—</strong></div>
-                <div class="drawer-item" data-nav="downloads" style="padding: 12px 0;"><div class="drawer-item-left"><i class="fa-solid fa-download" style="color:var(--accent);"></i> إدارة التنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="downloads" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-download"></i></span> إدارة التنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="settings-toggle-row" style="margin-top:10px;"><span>تنزيل الفصول عبر Wi-Fi فقط</span><label class="settings-switch"><input type="checkbox" id="sWifiDlToggle" onchange="mgSetWifiOnly(this.checked)"><span class="settings-slider"></span></label></div>
             </div>
             <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">البيانات المؤقتة</h4>
@@ -2340,7 +2379,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.201.0';
+        const MG_WEB_VERSION = '1.202.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5674,13 +5713,89 @@
             }
         }
 
+        function mgSetPrivacyToggles(p) {
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+            set('sPfPrivate', p.is_private);
+            set('sPfTglFav', p.hide_favorites);
+            set('sPfTglHist', p.hide_history);
+            set('sPfTglStats', p.hide_stats);
+            set('sPfTglUsername', p.hide_username);
+        }
+
         function mgRenderSettingsPrivacy() {
-            const u = document.getElementById('sPrivUser'), g = document.getElementById('sPrivGuest');
+            const grp = document.getElementById('sPrivGroup'), u = document.getElementById('sPrivUser'), g = document.getElementById('sPrivGuest');
+            if (grp) grp.style.display = currentUser ? 'block' : 'none';
             if (u) u.style.display = currentUser ? 'block' : 'none';
             if (g) g.style.display = currentUser ? 'none' : 'block';
+            if (!currentUser) return;
+            if (currentProfile) { mgSetPrivacyToggles(currentProfile); return; }
+            if (db) {
+                db.from('profiles').select('is_private, hide_favorites, hide_history, hide_stats, hide_username').eq('id', currentUser.id).maybeSingle()
+                    .then(({ data }) => { if (data) mgSetPrivacyToggles(data); }).catch(() => {});
+            }
+        }
+
+        async function mgRenderSettingsAppearance() {
+            const list = document.getElementById('sThemeList');
+            if (!list) return;
+            if (!currentUser || !db) {
+                list.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض ثيماتك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>';
+                return;
+            }
+            list.innerHTML = '<div style="padding:12px 0; color:var(--text-secondary); font-size:0.8rem;">جارٍ التحميل...</div>';
+            try {
+                const [catRes, myRes] = await Promise.all([
+                    db.from('items_catalog').select('*').eq('type', 'theme').order('sort_order', { ascending: true }),
+                    db.rpc('get_my_items')
+                ]);
+                if (catRes.error || myRes.error) throw (catRes.error || myRes.error);
+                const mine = myRes.data || {};
+                const owned = new Set(mine.owned || []);
+                const eqKey = (mine.equipped || {}).theme || null;
+                const rowStyle = 'display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);';
+                let html = '<div style="' + rowStyle + '"><span class="mini-theme"><i style="background:#0c0c0e"></i><i style="background:#15151a"></i><i style="background:#e50914"></i></span><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">الافتراضي</div><div style="font-size:0.7rem; color:var(--text-secondary);">ثيم Manhwa Gerx الأصلي</div></div>'
+                    + (!eqKey ? '<span class="pf-equipped-tag">مُجهّز</span>' : '<button class="pf-equip-btn" onclick="mgUnequipTheme()">تجهيز</button>') + '</div>';
+                (catRes.data || []).forEach(it => {
+                    const isOwned = owned.has(it.key);
+                    const isEquipped = eqKey === it.key;
+                    let action;
+                    if (isEquipped) action = '<span class="pf-equipped-tag">مُجهّز</span>';
+                    else if (isOwned) action = '<button class="pf-equip-btn" onclick="mgEquipTheme(\'' + it.key + '\')">تجهيز</button>';
+                    else action = '<button class="pf-equip-btn" onclick="navigateTo(\'store\')"><i class="fa-solid fa-lock" style="margin-inline-end:5px;"></i>المتجر</button>';
+                    html += '<div style="' + rowStyle + '"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(it.name_ar || it.key) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + (isEquipped ? 'مُجهّز حالياً' : isOwned ? 'في ملكيتك' : 'مقفل · ' + storePriceHtml(it)) + '</div></div><div>' + action + '</div></div>';
+                });
+                if (!(catRes.data || []).length) html += '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.8rem;">لا توجد ثيمات في المتجر بعد.</div>';
+                list.innerHTML = html;
+            } catch (e) {
+                list.innerHTML = '<div style="padding:12px 0; color:var(--text-secondary); font-size:0.8rem;">تعذر تحميل الثيمات. <button class="pf-equip-btn" onclick="mgRenderSettingsAppearance()">إعادة المحاولة</button></div>';
+            }
+        }
+
+        async function mgEquipTheme(key) {
+            try { await pfEquip(key); } catch (e) {}
+            setTimeout(() => { try { mgRenderSettingsAppearance(); } catch (e) {} }, 400);
+        }
+
+        async function mgUnequipTheme() {
+            try { await pfUnequip('theme'); } catch (e) {}
+            setTimeout(() => { try { mgRenderSettingsAppearance(); } catch (e) {} }, 400);
         }
 
         async function mgRenderSettingsStorage() {
+            const pctEl = document.getElementById('sStoragePct'), barEl = document.getElementById('sStorageBar'), detEl = document.getElementById('sStorageDetail');
+            if (detEl) {
+                if (navigator.storage && navigator.storage.estimate) {
+                    try {
+                        const est = await navigator.storage.estimate();
+                        if (est && est.quota) {
+                            const pct = Math.min(100, ((est.usage || 0) / est.quota) * 100);
+                            if (pctEl) pctEl.textContent = pct.toFixed(1) + '%';
+                            if (barEl) barEl.style.width = Math.max(pct, 1.5) + '%';
+                            detEl.innerHTML = 'المستخدم ' + dlFormatSize(est.usage || 0) + ' من أصل ' + dlFormatSize(est.quota) + ' متاحة لتطبيقات الجهاز';
+                        } else if (detEl) detEl.textContent = 'تعذر قياس مساحة الجهاز.';
+                    } catch (e) { detEl.textContent = 'تعذر قياس مساحة الجهاز.'; }
+                } else detEl.textContent = 'قياس مساحة الجهاز غير متاح هنا.';
+            }
             const wt = document.getElementById('sWifiDlToggle');
             if (wt) { try { wt.checked = localStorage.getItem('mg_wifi_only_dl') === '1'; } catch (e) {} }
             const cEl = document.getElementById('sDlCount'), sEl = document.getElementById('sDlSize');
@@ -6151,6 +6266,9 @@ await loadRecommendationsView();
             } else if (viewName === 'settings') {
                 document.getElementById('settingsView').classList.add('active');
                 try { mgRenderSettingsHub(); } catch (e) {}
+            } else if (viewName === 'settings-appearance') {
+                document.getElementById('settingsAppearanceView').classList.add('active'); window.scrollTo(0, 0);
+                try { mgRenderSettingsAppearance(); } catch (e) {}
             } else if (viewName === 'settings-reader') {
                 document.getElementById('settingsReaderView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsReader(); } catch (e) {}
