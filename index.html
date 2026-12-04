@@ -5714,6 +5714,7 @@
         }
 
         async function navigateTo(viewName) {
+            if (['privacy', 'terms', 'faq'].includes(viewName)) { window.location.href = viewName + '.html'; return; }
             const cbbNav = document.getElementById('commentsBottomBar'); if (cbbNav) cbbNav.style.display = 'none';
             if (document.getElementById('searchPageView').classList.contains('active') && viewName !== 'search') {
                 resetAdvancedSearchModal();
