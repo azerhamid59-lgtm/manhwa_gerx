@@ -2463,7 +2463,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.209.0';
+        const MG_WEB_VERSION = '1.210.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2553,7 +2553,7 @@
             return _pfLoadPromise;
         }
         async function loadCurrentProfileImpl() {
-            if (!currentUser || !db) { if (_pfCacheUid) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} try { readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true, autoNext: false, _defaultsV2: true }; saveReaderSettings(); notifPreferences = { all: true, followed: true, fav: true, replies: true, news: true }; localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences)); syncReaderSettingsUI(); } catch (e) {} } currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
+            if (!currentUser || !db) { if (_pfCacheUid) { try { mgAdoptAndClearFreeTheme(_pfCacheUid); } catch (e) {} try { mgResetLocalPrefsOnLogout(); } catch (e) {} } currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
             if (window._pfLoadedUid !== currentUser.id) { window._pfLoadedUid = currentUser.id; _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear(); }
             if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
             try { mgMigrateIdentityLocals(); } catch (e) {}
@@ -4062,7 +4062,7 @@
                         localStorage.setItem('mg_user_identifier', currentUser.id);
                         
                         await checkUserBanStatus(); loadCurrentProfile(); setupUserNotificationsRealtime();
-                    } else { currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
+                    } else { try { const _pid = localStorage.getItem('mg_user_identifier'); if (_pid) { mgAdoptAndClearFreeTheme(_pid); mgResetLocalPrefsOnLogout(); pfApplyTheme(null); } } catch (e) {} currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
                     updateProfileUI();
                     if (document.getElementById('commentsPageView').classList.contains('active')) {
                         fetchIndependentComments(currentOpenManhwaId, currentCommentContextType === 'chapter' ? currentCommentTargetChapterNum : null);
@@ -4502,9 +4502,12 @@
 
         async function handleLogout() {
             showConfirmationSheet('تسجيل الخروج', 'هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟', 'خروج', async () => {
+                const _outUid = currentUser ? currentUser.id : null;
                 teardownUserNotificationsRealtime();
                 if (db) await db.auth.signOut();
                 currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
+                try { mgAdoptAndClearFreeTheme(_outUid); } catch (e) {}
+                try { mgResetLocalPrefsOnLogout(); } catch (e) {}
                 try { pfApplyTheme(null); } catch (e) {}
                 try { switchNotifIdentity(null); } catch (e) {}
                 try { mgReloadSearchHistory(); } catch (e) {}
@@ -6271,6 +6274,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.210.0', t: 'إصلاح فعلي لرجوع الثيم الافتراضي عند تسجيل الخروج' },
             { v: '1.209.0', t: 'بيانات القراءة والبحث والفلترة صارت خاصة بكل حساب ولا تظهر لغيره' },
             { v: '1.208.0', t: 'الثيم المجاني صار مرتبطاً بالحساب: يختفي عند تسجيل الخروج ويعود عند الدخول' },
             { v: '1.207.0', t: 'نمط القائمة عاد بشكل التطبيق الأصلي + إصلاح تكرار الشارات + محاذاة الأسماء من اليسار' },
@@ -6370,6 +6374,22 @@
         }
 
         function mgIdKey(base) { return base + '::' + (currentUser ? currentUser.id : 'guest'); }
+        function mgAdoptAndClearFreeTheme(uid) {
+            try {
+                const k = localStorage.getItem('mg_free_theme');
+                if (uid && k) localStorage.setItem('mg_free_theme_saved::' + uid, k);
+                localStorage.removeItem('mg_free_theme');
+            } catch (e) {}
+        }
+        function mgResetLocalPrefsOnLogout() {
+            try {
+                readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true, autoNext: false, _defaultsV2: true };
+                saveReaderSettings();
+                notifPreferences = { all: true, followed: true, fav: true, replies: true, news: true };
+                localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences));
+                syncReaderSettingsUI();
+            } catch (e) {}
+        }
         function mgReloadSearchHistory() {
             try { searchHistory = JSON.parse(localStorage.getItem(mgIdKey('mg_search_history')) || '[]'); if (!Array.isArray(searchHistory)) searchHistory = []; } catch (e) { searchHistory = []; }
         }
