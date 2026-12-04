@@ -102,7 +102,7 @@
 
         .manhwa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .manhwa-card { background-color: var(--bg-card); border-radius: var(--radius); overflow: hidden; cursor: pointer; border: 1px solid var(--border); display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s; height: 100%; }
-        .manhwa-img-wrap { position: relative; width: 100%; height: 145px; background: #202028; overflow: hidden; }
+        .manhwa-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 5; background: #202028; overflow: hidden; }
         .manhwa-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .badges-container { position: absolute; top: 4px; left: 4px; right: 4px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 2; }
         .card-badge { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); color: #fff; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
@@ -771,6 +771,14 @@
         html[data-power="saver"] .banner-background img { filter: none !important; }
         html[data-grid="2"] .manhwa-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
         html[data-grid="3"] .manhwa-grid { grid-template-columns: repeat(3, 1fr) !important; }
+        html[data-layout="list"] .manhwa-grid { display: flex; flex-direction: column; gap: 10px; }
+        html[data-layout="list"] .manhwa-card { flex-direction: row; height: auto; padding: 8px; gap: 12px; align-items: center; }
+        html[data-layout="list"] .manhwa-img-wrap { width: 62px; height: 86px; aspect-ratio: auto; flex: none; border-radius: 8px; }
+        html[data-layout="list"] .manhwa-info { padding: 2px 0; }
+        html[data-layout="list"] .manhwa-title { font-size: 0.88rem; white-space: normal; }
+        html.mg-flip *, html.mg-flip *::before, html.mg-flip *::after { transition: none !important; animation: none !important; }
+        .set-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+        .set-pills .settings-option-pill { flex: 1; text-align: center; padding: 10px 4px; font-size: 0.8rem; white-space: nowrap; }
         .settings-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
         .settings-switch input { opacity: 0; width: 0; height: 0; }
         .settings-slider { position: absolute; cursor: pointer; inset: 0; background: var(--border); border-radius: 24px; }
@@ -1104,6 +1112,7 @@
             <div class="drawer-item" data-nav="fav"><span class="dr-ic"><i class="fa-solid fa-bookmark"></i></span><span class="dr-lb">المفضلة ومكتبتي</span></div>
             <div class="drawer-item" data-nav="my_requests"><span class="dr-ic"><i class="fa-solid fa-clipboard-list"></i></span><span class="dr-lb">طلباتي</span></div>
             <div class="drawer-item" data-nav="downloads"><span class="dr-ic"><i class="fa-solid fa-download"></i></span><span class="dr-lb">التنزيلات</span></div>
+            <div class="drawer-item" data-nav="my-items"><span class="dr-ic"><i class="fa-solid fa-gem"></i></span><span class="dr-lb">مقتنياتي</span></div>
 
             <div class="drawer-section-title">حسابي</div>
             <div class="drawer-item" onclick="pfDrawerGo('wallet')"><span class="dr-ic"><i class="fa-solid fa-wallet"></i></span><span class="dr-lb">المحفظة</span></div>
@@ -1542,7 +1551,10 @@
                 <div class="drawer-item" data-nav="settings-reader" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-book-open"></i></span> إعدادات القراءة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-notifications" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-bell"></i></span> الإشعارات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="drawer-item" data-nav="settings-privacy" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-lock"></i></span> الخصوصية والأمان</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                <div class="drawer-item" data-nav="settings-storage" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-hard-drive"></i></span> التخزين والتنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-storage" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-hard-drive"></i></span> التخزين والتنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-content" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-filter"></i></span> فلترة المحتوى</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-blocks" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-user-slash"></i></span> المستخدمون المحظورون</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                <div class="drawer-item" data-nav="settings-updates" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-rotate"></i></span> التحديثات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 </div>
             </div>
 
@@ -1583,31 +1595,25 @@
                     <h3 class="section-title" style="margin-bottom: 0;">المظهر والثيمات</h3>
                 </div>
             </div>
-            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الأوضاع</h4>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">طريقة العرض</h4>
             <div class="set-box" style="margin-bottom: 20px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span style="font-weight:700; font-size:0.85rem;">وضع العرض</span>
-                    <div class="settings-options-row" style="flex-wrap:wrap;"><div class="settings-option-pill" id="sModeDark" onclick="mgSetMode('dark')">داكن</div><div class="settings-option-pill" id="sModeLight" onclick="mgSetMode('light')">فاتح</div><div class="settings-option-pill" id="sModeAuto" onclick="mgSetMode('auto')">تلقائي</div><div class="settings-option-pill" id="sModeSaver" onclick="mgSetMode('saver')">توفير البطارية</div></div>
+                <div style="font-weight:700; font-size:0.85rem; margin-bottom:8px;">وضع العرض</div>
+                <div class="set-pills" style="margin-bottom:16px;"><div class="settings-option-pill" id="sModeDark" onclick="mgSetMode('dark')">داكن</div><div class="settings-option-pill" id="sModeLight" onclick="mgSetMode('light')">فاتح</div><div class="settings-option-pill" id="sModeAuto" onclick="mgSetMode('auto')">تلقائي</div><div class="settings-option-pill" id="sModeSaver" onclick="mgSetMode('saver')">توفير البطارية</div></div>
+                <div id="sModeNote" style="display:none; font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-bottom:12px;">الثيم المُجهّز من المتجر داكن التصميم ويبقى مطبّقاً — أزل تجهيزه من «الثيمات المميزة» بالأسفل ليعمل الوضع الفاتح.</div>
+                <div style="font-weight:700; font-size:0.85rem; margin-bottom:8px;">نمط العرض</div>
+                <div class="set-pills" style="margin-bottom:16px;"><div class="settings-option-pill" id="sLayoutGrid" onclick="mgSetLayout('grid')">شبكة</div><div class="settings-option-pill" id="sLayoutList" onclick="mgSetLayout('list')">قائمة</div></div>
+                <div id="sColsRow">
+                    <div style="font-weight:700; font-size:0.85rem; margin-bottom:8px;">عدد الأعمدة</div>
+                    <div class="set-pills"><div class="settings-option-pill" id="sGrid2" onclick="mgSetGridCols(2)">عمودان</div><div class="settings-option-pill" id="sGrid3" onclick="mgSetGridCols(3)">ثلاثة أعمدة</div></div>
                 </div>
-                <div id="sModeNote" style="display:none; font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-top:8px;">الثيم المُجهّز من المتجر داكن التصميم ويبقى مطبّقاً — أزل تجهيزه من «الثيمات المميزة» بالأسفل ليعمل الوضع الفاتح.</div>
-                <div style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-top:8px;">«تلقائي» يتبع وضع جهازك. «توفير البطارية» يبقي المظهر الداكن ويوقف الحركات والضبابية ويمنع إبقاء الشاشة مضاءة أثناء القراءة.</div>
             </div>
             <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الثيمات المجانية</h4>
-            <div class="set-box" style="margin-bottom: 8px;">
+            <div class="set-box" style="margin-bottom: 20px;">
                 <div id="sFreeThemeList"></div>
             </div>
-            <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0 0 20px;">ثيمات لونية مجانية داخل التطبيق تغيّر لون التمييز، وتعمل مع الوضعين الداكن والفاتح.</p>
             <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">الثيمات المميزة · من المتجر</h4>
-            <div class="set-box" style="margin-bottom: 8px;">
-                <div id="sThemeList"></div>
-            </div>
-            <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:0 0 20px;">الثيمات المميزة المقفولة تُشترى من المتجر، وبعد شرائها تُفتح هنا ويمكنك تجهيزها فوراً. تجهيز أي ثيم منها يلغي تفعيل الثيم المجاني.</p>
-            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">طريقة عرض الشبكة</h4>
             <div class="set-box" style="margin-bottom: 20px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                    <span style="font-weight:700; font-size:0.85rem;">أعمال في كل صف</span>
-                    <div class="settings-options-row"><div class="settings-option-pill" id="sGrid2" onclick="mgSetGridCols(2)">2</div><div class="settings-option-pill" id="sGrid3" onclick="mgSetGridCols(3)">3</div></div>
-                </div>
+                <div id="sThemeList"></div>
             </div>
         </div>
 
@@ -1702,6 +1708,63 @@
                 <button onclick="mgClearTempCache()" style="flex:none; width:100%; padding:11px; border-radius:12px; border:1px solid var(--border); background:var(--bg-main); color:var(--text-primary); font-family:inherit; font-weight:700; font-size:0.85rem; cursor:pointer;">مسح الملفات المؤقتة</button>
                 <div id="sCacheResult" style="font-size:0.78rem; color:var(--accent); margin-top:10px;"></div>
             </div>
+        </div>
+
+        <div id="settingsContentView" class="view">
+            <div class="notifications-top-bar">
+                <div>
+                    <button class="btn-back-arrow" onclick="navigateTo('settings')"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h3 class="section-title" style="margin-bottom: 0;">فلترة المحتوى</h3>
+                </div>
+            </div>
+            <div class="set-box">
+                <div id="sContentFilterList"></div>
+            </div>
+        </div>
+
+        <div id="settingsBlocksView" class="view">
+            <div class="notifications-top-bar">
+                <div>
+                    <button class="btn-back-arrow" onclick="navigateTo('settings')"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h3 class="section-title" style="margin-bottom: 0;">المستخدمون المحظورون</h3>
+                </div>
+            </div>
+            <div class="set-box">
+                <div id="sBlockedList"></div>
+            </div>
+        </div>
+
+        <div id="settingsUpdatesView" class="view">
+            <div class="notifications-top-bar">
+                <div>
+                    <button class="btn-back-arrow" onclick="navigateTo('settings')"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h3 class="section-title" style="margin-bottom: 0;">التحديثات</h3>
+                </div>
+            </div>
+            <div class="set-box" style="margin-bottom: 20px;">
+                <div class="drawer-item" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-globe"></i></span> نسخة الويب</div><span id="sUpdWebVer" style="font-weight:700; font-size:0.85rem;">—</span></div>
+                <div class="drawer-item" style="padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-mobile-screen"></i></span> نسخة التطبيق</div><span id="sUpdNativeVer" style="font-weight:700; font-size:0.85rem;">—</span></div>
+                <div class="drawer-item" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-box-open"></i></span> حزمة الويب النشطة</div><span id="sUpdBundleState" style="font-weight:700; font-size:0.85rem;">—</span></div>
+            </div>
+            <div class="set-box" style="margin-bottom: 20px;">
+                <button class="btn-apply" style="width:100%; margin-bottom:10px;" onclick="mgCheckWebUpdate()"><i class="fa-solid fa-rotate"></i> التحقق من تحديث الويب</button>
+                <button class="btn-reset" style="width:100%; padding:12px;" onclick="mgCheckForUpdate(true)"><i class="fa-solid fa-mobile-screen"></i> التحقق من تحديث التطبيق</button>
+                <div id="sUpdMsg" style="font-size:0.78rem; color:var(--text-secondary); margin-top:10px; line-height:1.7;"></div>
+            </div>
+            <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">سجل التحديثات</h4>
+            <div class="set-box">
+                <div id="sUpdLog"></div>
+            </div>
+        </div>
+
+        <div id="myItemsView" class="view">
+            <div class="notifications-top-bar">
+                <div>
+                    <button class="btn-back-arrow" onclick="navigateTo('home')"><i class="fa-solid fa-arrow-right"></i></button>
+                    <h3 class="section-title" style="margin-bottom: 0;">مقتنياتي</h3>
+                </div>
+            </div>
+            <div id="myItemsList"></div>
         </div>
 
         <div id="aboutView" class="view">
@@ -2405,7 +2468,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.203.0';
+        const MG_WEB_VERSION = '1.204.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2496,7 +2559,7 @@
         }
         async function loadCurrentProfileImpl() {
             if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
-            _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear();
+            if (window._pfLoadedUid !== currentUser.id) { window._pfLoadedUid = currentUser.id; _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear(); }
             if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
@@ -2531,6 +2594,7 @@
             applyIdentityToChrome();
             pfApplyMyTheme();
             pfApplyDrawerShowcase(true);
+            try { mgLoadBlockedIds(); } catch (e) {}
             if (document.getElementById('profileView')?.classList.contains('active')) renderProfilePage();
         }
 
@@ -2613,7 +2677,8 @@
         }
 
         async function loadAchievementsPanel() {
-            if (_pfAchLoaded || !currentUser) return;
+            if (_pfAchLoaded) return;
+            if (!currentUser) { const _ar = document.getElementById('pfAchRoot'); if (_ar) _ar.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض إنجازاتك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>'; return; }
             _pfAchLoaded = true;
             const root = document.getElementById('pfAchRoot');
             if (!root) return;
@@ -3503,6 +3568,12 @@
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
             try {
+                if (typeof _storeState !== 'undefined' && _storeState && _storeState.mine && _storeState.mine.equipped) {
+                    const _tk = _storeState.mine.equipped.theme;
+                    if (!_tk) { pfApplyTheme(null); return; }
+                    const _it = (_storeState.catalog || []).find(x => x.key === _tk);
+                    if (_it && _it.css) { pfApplyTheme(_it.css); return; }
+                }
                 const eq = await db.from('user_equipped').select('item_key').eq('user_id', currentUser.id).eq('slot', 'theme').maybeSingle();
                 if (eq.error || !eq.data) { pfApplyTheme(null); return; }
                 const cat = await db.from('items_catalog').select('css').eq('key', eq.data.item_key).single();
@@ -4658,6 +4729,7 @@
                 document.getElementById('libStatWant').innerText = libStats.want_to_read;
                 document.getElementById('libStatCompleted').innerText = libStats.completed;
 
+                window._mgLibListData = listData;
                 const items = currentManhwaList.filter(m => listData[currentLibraryTab].includes(m.id));
                 renderGridSimple(items, 'favGrid');
             } catch (err) { console.error(err); document.getElementById('favGrid').innerHTML = '<p class="empty-state-text" style="grid-column:1/-1;">حدث خطأ أثناء جلب مكتبتك.</p>'; }
@@ -4666,7 +4738,10 @@
         function switchLibraryTab(tab) {
             currentLibraryTab = tab;
             document.querySelectorAll('#libraryTabs .lib-tab').forEach(el => el.classList.toggle('active', el.getAttribute('data-ltab') === tab));
-            fetchUserLibrary();
+            if (window._mgLibListData && currentUser) {
+                const items = currentManhwaList.filter(m => (window._mgLibListData[tab] || []).includes(m.id));
+                renderGridSimple(items, 'favGrid');
+            } else fetchUserLibrary();
         }
 
         async function openAddToLibraryModal(manhwaId) {
@@ -5847,6 +5922,7 @@
                         if (k.startsWith('mg_pf_cache::') || k === 'mg_showcase_cache' || k === 'mg_theme_cache' || k === 'mg_search_history') { localStorage.removeItem(k); n++; }
                     });
                 } catch (e) {}
+                try { const fk = mgFreeThemeKey(); if (fk) { const t = MG_FREE_THEMES.find(x => x.key === fk); if (t) pfApplyTheme(t.css); } } catch (e) {}
                 const r = document.getElementById('sCacheResult');
                 if (r) r.textContent = n ? `تم مسح ${n} عنصراً مؤقتاً.` : 'لا توجد ملفات مؤقتة لمسحها.';
             });
@@ -5922,12 +5998,20 @@
             try { return !!localStorage.getItem('mg_theme_cache'); } catch (e) { return false; }
         }
         function mgModePref() { try { return localStorage.getItem('mg_app_mode') || 'dark'; } catch (e) { return 'dark'; } }
+        function mgModeBlocked() {
+            const pref = mgModePref();
+            let r = pref;
+            if (pref === 'auto') r = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+            if (pref === 'saver') r = 'dark';
+            return r === 'light' && mgHasStoreTheme();
+        }
         function mgApplyMode() {
+            document.documentElement.classList.add('mg-flip');
             const pref = mgModePref();
             let resolved = pref;
             if (pref === 'auto') resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
             if (pref === 'saver') resolved = 'dark';
-            const blocked = resolved === 'light' && mgHasStoreTheme();
+            const blocked = mgModeBlocked();
             if (blocked) resolved = 'dark';
             const root = document.documentElement;
             if (resolved === 'light') root.setAttribute('data-mode', 'light'); else root.removeAttribute('data-mode');
@@ -5935,14 +6019,15 @@
             else { root.removeAttribute('data-power'); window._mgSaver = false; }
             try {
                 const sb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
-                if (resolved === 'light') { if (sb) sb.setStyle({ style: 'LIGHT' }); mgSetBarColor('#ffffff'); }
+                if (resolved === 'light') { if (sb && window._mgBarStyle !== 'LIGHT') { sb.setStyle({ style: 'LIGHT' }); window._mgBarStyle = 'LIGHT'; } mgSetBarColor('#ffffff'); }
                 else {
-                    if (sb) sb.setStyle({ style: 'DARK' });
+                    if (sb && window._mgBarStyle !== 'DARK') { sb.setStyle({ style: 'DARK' }); window._mgBarStyle = 'DARK'; }
                     let hdr = '#131318';
                     try { const c = JSON.parse(localStorage.getItem('mg_theme_cache') || 'null'); if (c && c.header) hdr = c.header; } catch (e) {}
                     mgSetBarColor(hdr);
                 }
             } catch (e) {}
+            requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('mg-flip')));
             mgRenderModes(blocked);
             return resolved;
         }
@@ -5995,9 +6080,22 @@
         }
         const _mgOrigPfEquip = pfEquip;
         pfEquip = async function (key) {
-            try { localStorage.removeItem('mg_free_theme'); } catch (e) {}
             const r = await _mgOrigPfEquip(key);
+            if (key && key.indexOf('theme_') === 0 && typeof _storeState !== 'undefined' && _storeState && _storeState.mine && _storeState.mine.equipped && _storeState.mine.equipped.theme === key) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} }
+            try { mgRefreshShowcaseSurfaces(); } catch (e) {}
             try { mgRenderFreeThemes(); } catch (e) {}
+            return r;
+        };
+        const _mgOrigPfUnequip = pfUnequip;
+        pfUnequip = async function (slot) {
+            const r = await _mgOrigPfUnequip(slot);
+            try { mgRefreshShowcaseSurfaces(); } catch (e) {}
+            return r;
+        };
+        const _mgOrigActivateVerif = pfActivateVerification;
+        pfActivateVerification = async function () {
+            const r = await _mgOrigActivateVerif();
+            try { mgRefreshShowcaseSurfaces(); } catch (e) {}
             return r;
         };
         function mgSetGridCols(n) {
@@ -6014,6 +6112,243 @@
         }
         try { document.documentElement.setAttribute('data-grid', localStorage.getItem('mg_grid_cols') || '3'); } catch (e) {}
         try { mgApplyMode(); } catch (e) {}
+
+        // ===== [204] Display layout, showcase refresh, content filter, blocks, updates, my items =====
+        const _mgOrigApplyTheme = pfApplyTheme;
+        pfApplyTheme = function (css) {
+            if (!css) {
+                const fk = mgFreeThemeKey();
+                if (fk) { const t = MG_FREE_THEMES.find(x => x.key === fk); if (t) { _mgOrigApplyTheme(t.css); return; } }
+            }
+            _mgOrigApplyTheme(css);
+        };
+        function mgRefreshShowcaseSurfaces() {
+            try { pfApplyDrawerShowcase(true); } catch (e) {}
+            try {
+                const root = document.getElementById('profileRoot');
+                if (root && currentUser) {
+                    const nm = root.querySelector('.pf-name');
+                    if (nm) delete nm.dataset.scDone;
+                    pfApplyShowcase(root, currentUser.id);
+                }
+            } catch (e) {}
+            try {
+                const mv = document.getElementById('myItemsView');
+                if (mv && mv.classList.contains('active')) mgRenderMyItems();
+            } catch (e) {}
+        }
+        function mgUpdateLikeUI(cid, count, liked) {
+            document.querySelectorAll('[data-like-id="' + cid + '"]').forEach(b => b.classList.toggle('active', !!liked));
+            document.querySelectorAll('[id="indepLike_' + cid + '"]').forEach(s => { s.textContent = count; });
+        }
+        function mgLayoutPref() { try { return localStorage.getItem('mg_layout') || 'grid'; } catch (e) { return 'grid'; } }
+        function mgSetLayout(v) {
+            try { localStorage.setItem('mg_layout', v); } catch (e) {}
+            document.documentElement.setAttribute('data-layout', v);
+            mgRenderLayoutPref();
+        }
+        function mgRenderLayoutPref() {
+            const v = mgLayoutPref();
+            const g = document.getElementById('sLayoutGrid'), l = document.getElementById('sLayoutList');
+            if (g) g.classList.toggle('active', v !== 'list');
+            if (l) l.classList.toggle('active', v === 'list');
+            const cols = document.getElementById('sColsRow');
+            if (cols) { cols.style.opacity = v === 'list' ? '.4' : '1'; cols.style.pointerEvents = v === 'list' ? 'none' : 'auto'; }
+            mgRenderGridPref();
+        }
+        try { document.documentElement.setAttribute('data-layout', localStorage.getItem('mg_layout') || 'grid'); } catch (e) {}
+        // --- content filter ---
+        function mgHiddenCats() { try { return JSON.parse(localStorage.getItem('mg_hidden_cats') || '[]'); } catch (e) { return []; } }
+        function mgWorkVisible(item) {
+            const h = mgHiddenCats();
+            if (!h.length || !item) return true;
+            const cats = item.categories || [];
+            return !cats.some(c => h.indexOf(c) !== -1);
+        }
+        function mgToggleHiddenCat(name, hidden) {
+            let h = mgHiddenCats();
+            if (hidden && h.indexOf(name) === -1) h.push(name);
+            if (!hidden) h = h.filter(c => c !== name);
+            try { localStorage.setItem('mg_hidden_cats', JSON.stringify(h)); } catch (e) {}
+            _lastGridSig = ''; _lastGridSetSig = '';
+            try { renderActiveMainGrid(); } catch (e) {}
+        }
+        async function mgRenderContentFilter() {
+            const list = document.getElementById('sContentFilterList');
+            if (!list) return;
+            if (!db) { list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">غير متاح حالياً.</div>'; return; }
+            if (!window._mgCatsList) {
+                list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">جارٍ التحميل...</div>';
+                try {
+                    const { data, error } = await db.from('categories').select('name');
+                    if (error) throw error;
+                    window._mgCatsList = (data || []).map(r => r.name).filter(Boolean);
+                } catch (e) {
+                    list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">تعذر تحميل التصنيفات. <a href="#" onclick="window._mgCatsList=null; mgRenderContentFilter(); return false;" style="color:var(--accent);">إعادة المحاولة</a></div>';
+                    return;
+                }
+            }
+            const hidden = mgHiddenCats();
+            if (!window._mgCatsList.length) { list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">لا توجد تصنيفات.</div>'; return; }
+            list.innerHTML = window._mgCatsList.map(name => {
+                const on = hidden.indexOf(name) !== -1;
+                return '<div class="pf-priv-row"><div class="pf-priv-ic"><i class="fa-solid fa-tag"></i></div><div class="pf-priv-tx"><div class="pf-priv-t">' + pfEsc(name) + '</div><div class="pf-priv-d">إخفاء أعمال هذا التصنيف من الرئيسية والتصفح</div></div><label class="pf-switch"><input type="checkbox" data-cat="' + pfEsc(name) + '" onchange="mgToggleHiddenCat(this.dataset.cat, this.checked)"' + (on ? ' checked' : '') + '><span></span></label></div>';
+            }).join('');
+        }
+        // --- user blocks ---
+        let mgBlockedIds = new Set();
+        async function mgLoadBlockedIds() {
+            if (!currentUser || !db) { mgBlockedIds = new Set(); return; }
+            try {
+                const { data, error } = await db.from('user_blocks').select('blocked_id').eq('blocker_id', currentUser.id);
+                if (error) throw error;
+                mgBlockedIds = new Set((data || []).map(r => r.blocked_id));
+            } catch (e) { mgBlockedIds = new Set(); }
+        }
+        function mgBlockUser(uid, uname) {
+            closeOptionsModal();
+            if (!uid || !currentUser || !db) return;
+            showConfirmationSheet('حظر المستخدم', 'سيتم إخفاء تعليقات «' + (uname || 'هذا المستخدم') + '» عنك نهائياً، ويمكنك إلغاء الحظر من الإعدادات في أي وقت.', 'حظر', async () => {
+                try {
+                    const { error } = await db.from('user_blocks').insert({ blocker_id: currentUser.id, blocked_id: uid });
+                    if (error) throw error;
+                    mgBlockedIds.add(uid);
+                    currentWorkComments = currentWorkComments.filter(c => c.user_id !== uid);
+                    pfRefreshCommentsViews();
+                } catch (e) {}
+            });
+        }
+        async function mgUnblockUser(uid) {
+            if (!currentUser || !db) return;
+            try {
+                const { error } = await db.from('user_blocks').delete().eq('blocker_id', currentUser.id).eq('blocked_id', uid);
+                if (error) throw error;
+                mgBlockedIds.delete(uid);
+                mgRenderBlockedUsers();
+            } catch (e) {}
+        }
+        async function mgRenderBlockedUsers() {
+            const list = document.getElementById('sBlockedList');
+            if (!list) return;
+            if (!currentUser || !db) {
+                list.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض المحظورين</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>';
+                return;
+            }
+            list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">جارٍ التحميل...</div>';
+            try {
+                const { data, error } = await db.from('user_blocks').select('blocked_id, created_at').eq('blocker_id', currentUser.id).order('created_at', { ascending: false });
+                if (error) throw error;
+                const rows = data || [];
+                mgBlockedIds = new Set(rows.map(r => r.blocked_id));
+                if (!rows.length) { list.innerHTML = '<div style="padding:14px 0; text-align:center; color:var(--text-secondary); font-size:0.82rem;">لا يوجد مستخدمون محظورون.</div>'; return; }
+                const profs = await Promise.all(rows.map(async r => {
+                    try { const res = await db.rpc('get_public_profile', { p_user_id: r.blocked_id }); const p = Array.isArray(res.data) ? res.data[0] : res.data; return p || {}; } catch (e) { return {}; }
+                }));
+                list.innerHTML = rows.map((r, i) => {
+                    const p = profs[i] || {};
+                    const name = p.display_name || p.username || 'مستخدم';
+                    const av = p.avatar_url ? '<img src="' + pfEsc(p.avatar_url) + '" style="width:100%; height:100%; object-fit:cover;" alt="">' : '<i class="fa-solid fa-user"></i>';
+                    return '<div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="width:38px; height:38px; border-radius:50%; overflow:hidden; background:var(--surface-2); display:inline-flex; align-items:center; justify-content:center; flex:none;">' + av + '</span><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(name) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">@' + pfEsc(p.username || '') + '</div></div><button class="pf-equip-btn ghost" data-uid="' + r.blocked_id + '" onclick="mgUnblockUser(this.dataset.uid)">إلغاء الحظر</button></div>';
+                }).join('');
+            } catch (e) {
+                list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">تعذر تحميل القائمة. <a href="#" onclick="mgRenderBlockedUsers(); return false;" style="color:var(--accent);">إعادة المحاولة</a></div>';
+            }
+        }
+        // --- updates page ---
+        const MG_CHANGELOG = [
+            { v: '1.204.0', t: 'طريقة عرض موحدة: أوضاع ونمط شبكة/قائمة وأعمدة، مقتنياتي، فلترة المحتوى، حظر المستخدمين، وإصلاحات التجهيز والأداء' },
+            { v: '1.203.0', t: 'المظهر والثيمات: الوضع الفاتح والتلقائي وتوفير البطارية وثيمات مجانية' },
+            { v: '1.202.0', t: 'صفحة المظهر، إعدادات الخصوصية داخل الإعدادات، ونسبة مساحة التخزين' },
+            { v: '1.201.0', t: 'الإعدادات في صناديق منظمة، استعادة إذن الإشعارات، والتنزيل عبر Wi-Fi فقط' },
+            { v: '1.200.0', t: 'صفحة إعدادات جديدة بأقسام فرعية ومزامنة مع الحساب' },
+            { v: '1.199.0', t: 'تنظيف داخلي وتحسين الاستقرار' }
+        ];
+        async function mgRenderUpdatesPage() {
+            const wv = document.getElementById('sUpdWebVer');
+            if (wv) wv.textContent = MG_WEB_VERSION;
+            const nv = document.getElementById('sUpdNativeVer');
+            if (nv) {
+                nv.textContent = '—';
+                try {
+                    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+                    if (App) { const info = await App.getInfo(); nv.textContent = info.version + ' (' + info.build + ')'; }
+                } catch (e) {}
+            }
+            const bs = document.getElementById('sUpdBundleState');
+            if (bs) {
+                bs.textContent = MG_WEB_VERSION;
+                try {
+                    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BundleUpdate;
+                    if (P) { const st = await P.getState(); bs.textContent = st.appliedVersion || st.activeVersion || MG_WEB_VERSION; }
+                } catch (e) {}
+            }
+            const log = document.getElementById('sUpdLog');
+            if (log) log.innerHTML = MG_CHANGELOG.map((e, i) => '<div style="padding:10px 0;' + (i < MG_CHANGELOG.length - 1 ? ' border-bottom:1px solid rgba(255,255,255,0.05);' : '') + '"><div style="font-weight:700; font-size:0.85rem;" dir="ltr">v' + e.v + '</div><div style="font-size:0.75rem; color:var(--text-secondary); line-height:1.7; margin-top:2px;">' + e.t + '</div></div>').join('');
+        }
+        async function mgCheckWebUpdate() {
+            const msg = document.getElementById('sUpdMsg');
+            if (msg) msg.textContent = 'جارٍ التحقق...';
+            try { await mgBundleUpdateCheck(); } catch (e) {}
+            setTimeout(async () => {
+                let staged = null;
+                try {
+                    const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BundleUpdate;
+                    if (P) { const st = await P.getState(); staged = st.nextVersion || null; }
+                } catch (e) {}
+                if (msg) msg.textContent = staged ? ('تم تنزيل تحديث الويب ' + staged + ' وسيُطبق عند إعادة فتح التطبيق.') : 'أنت على أحدث نسخة من الويب.';
+                mgRenderUpdatesPage();
+            }, 3000);
+        }
+        // --- my items ---
+        async function mgRenderMyItems() {
+            const box = document.getElementById('myItemsList');
+            if (!box) return;
+            if (!currentUser || !db) {
+                box.innerHTML = '<div class="set-box"><div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض مقتنياتك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div></div>';
+                return;
+            }
+            box.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.4rem;"></i></div>';
+            try {
+                const [catRes, myRes] = await Promise.all([
+                    db.from('items_catalog').select('*').order('sort_order', { ascending: true }),
+                    db.rpc('get_my_items')
+                ]);
+                if (catRes.error) throw catRes.error;
+                if (myRes.error) throw myRes.error;
+                _storeState = { catalog: catRes.data || [], mine: myRes.data || {} };
+                _storeLoaded = true;
+                const catalog = _storeState.catalog, mine = _storeState.mine;
+                const owned = new Set(mine.owned || []);
+                const equipped = mine.equipped || {};
+                let html = '';
+                const v = mine.verification || {};
+                const vit = catalog.find(i => i.key === 'verification_badge');
+                if (mine.is_admin || v.owned || v.active) {
+                    html += '<h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">توثيق الحساب</h4><div class="set-box" style="margin-bottom: 20px;">';
+                    if (mine.is_admin) html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
+                    else if (v.active) { const d = new Date(v.expires_at).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' }); html += '<div class="pf-verif-block">توثيقك نشط حتى ' + d + '.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً' + (vit ? ' · ' + storePriceHtml(vit) : '') + '</button></div>'; }
+                    else html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
+                    html += '</div>';
+                }
+                let any = false;
+                ITEM_TYPES.forEach(([type, label]) => {
+                    const rows = catalog.filter(i => i.type === type && owned.has(i.key));
+                    if (!rows.length) return;
+                    any = true;
+                    html += '<h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">' + label + '</h4><div class="set-box" style="margin-bottom: 20px;">';
+                    rows.forEach(it => {
+                        const isEquipped = equipped[it.type] === it.key;
+                        const action = isEquipped ? '<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" data-slot="' + it.type + '" onclick="pfUnequip(this.dataset.slot)">إزالة</button>' : '<button class="pf-equip-btn" data-key="' + it.key + '" onclick="pfEquip(this.dataset.key)">تجهيز</button>';
+                        html += '<div class="pf-item-row"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div class="pf-item-mid"><div class="pf-item-name">' + pfEsc(it.name_ar) + '</div><div class="pf-item-sub"><span class="pf-rarity ' + it.rarity + '">' + (RARITY_AR[it.rarity] || '') + '</span><span>في ملكيتك</span></div></div><div>' + action + '</div></div>';
+                    });
+                    html += '</div>';
+                });
+                if (!any && !html) html = '<div class="set-box"><div style="padding:14px 0; text-align:center; color:var(--text-secondary); font-size:0.85rem; line-height:1.9;">لا تملك أي عناصر بعد.<br><button class="pf-equip-btn" style="margin-top:10px;" onclick="navigateTo(\'store\')">تصفح المتجر</button></div></div>';
+                box.innerHTML = html;
+            } catch (e) {
+                box.innerHTML = '<div class="set-box"><div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">تعذر تحميل مقتنياتك. <a href="#" onclick="mgRenderMyItems(); return false;" style="color:var(--accent);">إعادة المحاولة</a></div></div>';
+            }
+        }
 
         // Account sync for settings (user_settings table; silently inert until the table exists).
         let _mgSyncTimer = null;
@@ -6153,6 +6488,7 @@
         }
 
         function renderGridIntoContainer(items, container, forceList = false) {
+            items = (items || []).filter(mgWorkVisible);
             if (items.length === 0) { container.innerHTML = '<p class="empty-state-text">لا توجد نتائج.</p>'; return; }
             if (currentViewMode === 'grid' && !forceList) {
                 let html = '<div class="manhwa-grid">';
@@ -6385,6 +6721,8 @@ await loadRecommendationsView();
                 document.getElementById('navProfile').classList.add('active'); updateProfileUI(); renderProfilePage();
             } else if (viewName === 'public-profile') {
                 document.getElementById('publicProfileView').classList.add('active');
+                const ppRoot = document.getElementById('publicProfileRoot');
+                if (ppRoot && !ppRoot.innerHTML.trim()) ppRoot.innerHTML = '<div style="text-align:center; padding:60px 20px; color:var(--text-secondary); font-size:0.85rem; line-height:1.9;">افتح ملف أي مستخدم من التعليقات أو قائمة المتصدرين لعرضه هنا.</div>';
             } else if (viewName === 'achievements') {
                 document.getElementById('achievementsView').classList.add('active'); window.scrollTo(0, 0); loadAchievementsPanel();
             } else if (viewName === 'store') {
@@ -6399,6 +6737,11 @@ await loadRecommendationsView();
                 document.getElementById('walletView').classList.add('active'); window.scrollTo(0, 0); loadWalletView();
             } else if (viewName === 'profile-edit') {
                 document.getElementById('profileEditView').classList.add('active'); window.scrollTo(0, 0);
+                const peRoot = document.getElementById('profileEditRoot');
+                if (peRoot && !peRoot.innerHTML.trim()) {
+                    if (currentProfile) { try { openProfileEdit(); } catch (e) {} }
+                    else peRoot.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لتعديل ملفك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>';
+                }
             } else if (viewName === 'settings') {
                 document.getElementById('settingsView').classList.add('active');
                 try { mgRenderSettingsHub(); } catch (e) {}
@@ -6408,6 +6751,19 @@ await loadRecommendationsView();
                 try { mgRenderFreeThemes(); } catch (e) {}
                 try { mgApplyMode(); } catch (e) {}
                 try { mgRenderGridPref(); } catch (e) {}
+                try { mgRenderLayoutPref(); } catch (e) {}
+            } else if (viewName === 'settings-content') {
+                document.getElementById('settingsContentView').classList.add('active'); window.scrollTo(0, 0);
+                try { mgRenderContentFilter(); } catch (e) {}
+            } else if (viewName === 'settings-blocks') {
+                document.getElementById('settingsBlocksView').classList.add('active'); window.scrollTo(0, 0);
+                try { mgRenderBlockedUsers(); } catch (e) {}
+            } else if (viewName === 'settings-updates') {
+                document.getElementById('settingsUpdatesView').classList.add('active'); window.scrollTo(0, 0);
+                try { mgRenderUpdatesPage(); } catch (e) {}
+            } else if (viewName === 'my-items') {
+                document.getElementById('myItemsView').classList.add('active'); window.scrollTo(0, 0);
+                try { mgRenderMyItems(); } catch (e) {}
             } else if (viewName === 'settings-reader') {
                 document.getElementById('settingsReaderView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsReader(); } catch (e) {}
@@ -6537,6 +6893,8 @@ await loadRecommendationsView();
             const badge = document.getElementById('notifBadge');
             const unreadCount = appNotifications.filter(n => n.unread).length;
             if (badge) { badge.innerText = unreadCount; badge.style.display = unreadCount > 0 ? 'block' : 'none'; }
+            const _nv = document.getElementById('notificationsView');
+            if (!_nv || !_nv.classList.contains('active')) return;
             const isGuest = !currentUser;
             if (isGuest) activeNotifTab = 'announce';
             const tabsEl = document.getElementById('notifTabs');
@@ -6555,6 +6913,7 @@ await loadRecommendationsView();
             });
             const items = appNotifications.filter(n => notifCat(n) === activeNotifTab);
             container.innerHTML = items.length === 0 ? '<p class="empty-state-text">لا توجد إشعارات.</p>' : '';
+            let _nHtml = '';
             items.forEach(n => {
                 let icon = 'fa-bell';
                 if (n.type === 'welcome') icon = 'fa-hand-sparkles';
@@ -6563,8 +6922,9 @@ await loadRecommendationsView();
                 else if (n.type === 'reply') icon = 'fa-reply';
                 else if (n.type === 'chapter') icon = 'fa-book-open';
 
-                container.innerHTML += `<div class="notification-item ${n.unread ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.manhwaId || ''}', ${n.chNum || null})"><div class="notification-icon"><i class="fa-solid ${icon}"></i></div><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem; color:#fff;">${escapeHtml(n.title)}</div><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px; white-space:pre-line;">${escapeHtml(n.desc)}</div><div style="font-size:0.65rem; color:var(--accent); margin-top:4px;">${n.time}</div></div><button class="notif-delete-btn" onclick="deleteSingleNotification('${n.id}', event)"><i class="fa-solid fa-trash-can"></i></button></div>`;
+                _nHtml += `<div class="notification-item ${n.unread ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.manhwaId || ''}', ${n.chNum || null})"><div class="notification-icon"><i class="fa-solid ${icon}"></i></div><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem; color:#fff;">${escapeHtml(n.title)}</div><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px; white-space:pre-line;">${escapeHtml(n.desc)}</div><div style="font-size:0.65rem; color:var(--accent); margin-top:4px;">${n.time}</div></div><button class="notif-delete-btn" onclick="deleteSingleNotification('${n.id}', event)"><i class="fa-solid fa-trash-can"></i></button></div>`;
             });
+            if (items.length) container.innerHTML = _nHtml;
         }
 
         async function handleNotificationClick(notifId, manhwaId, chNum) {
@@ -6675,7 +7035,7 @@ await loadRecommendationsView();
                     const { data: likesData } = await db.from('comment_likes').select('comment_id').eq('user_id', currentUser.id).in('comment_id', data.map(c => c.id));
                     if (likesData) userLikes = likesData.map(l => l.comment_id);
                 }
-                currentWorkComments = data.map(c => ({ ...c, is_liked: userLikes.includes(c.id) }));
+                currentWorkComments = data.map(c => ({ ...c, is_liked: userLikes.includes(c.id) })).filter(c => !(typeof mgBlockedIds !== 'undefined' && mgBlockedIds.has(c.user_id)));
                 sortAndRenderIndependentComments();
             } catch (err) {
                 if (currentOpenManhwaId === manhwaId && currentCommentTargetChapterNum === chNum) container.innerHTML = '<p class="empty-state-text">تعذر تحميل التعليقات.</p>';
@@ -6759,7 +7119,7 @@ await loadRecommendationsView();
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
                                 <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
-                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}" data-author-id="${comm.user_id || ''}" data-author-name="${pfEsc(comm.username || '')}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
@@ -6804,7 +7164,7 @@ await loadRecommendationsView();
             });
 
             container.querySelectorAll('.comment-options-trigger').forEach(btn => {
-                btn.addEventListener('click', () => openCommentOptionsModal(btn.getAttribute('data-comment-id'), btn.getAttribute('data-ismine') === 'true'));
+                btn.addEventListener('click', () => openCommentOptionsModal(btn.getAttribute('data-comment-id'), btn.getAttribute('data-ismine') === 'true', btn.getAttribute('data-author-id'), btn.getAttribute('data-author-name')));
             });
             container.querySelectorAll('.comment-replies-open').forEach(btn => {
                 btn.addEventListener('click', () => openCommentReplies(btn.getAttribute('data-replies-id'), btn.getAttribute('data-replies-user'), false));
@@ -6820,7 +7180,8 @@ await loadRecommendationsView();
                 const { data, error } = await db.rpc('toggle_comment_like', { p_comment_id: commentId });
                 if (error) throw error;
                 let comm = currentWorkComments.find(c => c.id == commentId);
-                if (comm) { comm.likes = data.count; comm.is_liked = data.liked; pfRefreshCommentsViews(); }
+                if (comm) { comm.likes = data.count; comm.is_liked = data.liked; }
+                mgUpdateLikeUI(commentId, data.count, data.liked);
             } catch (err) { showToast("خطأ في الإعجاب", "error"); }
         }
 
@@ -6894,7 +7255,7 @@ await loadRecommendationsView();
                             <div class="comment-name-line">
                                 <span class="comment-username" data-uid="${comm.user_id}" onclick="openUserProfile('${comm.user_id}')">${userName}</span>
                                 <span class="comment-time">${formatRelativeArabicTime(comm.created_at)}</span>
-                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                                <button class="comment-action-btn comment-options-trigger" data-comment-id="${comm.id}" data-ismine="${isMyComment}" data-author-id="${comm.user_id || ''}" data-author-name="${pfEsc(comm.username || '')}"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                             </div>
                             <div class="comment-text" id="commText_${comm.id}">${displaySafeText}</div>
                         </div>
@@ -6940,7 +7301,7 @@ await loadRecommendationsView();
 
         function pfWireCommentItems(container) {
             container.querySelectorAll('.comment-options-trigger').forEach(btn => {
-                btn.addEventListener('click', () => openCommentOptionsModal(btn.getAttribute('data-comment-id'), btn.getAttribute('data-ismine') === 'true'));
+                btn.addEventListener('click', () => openCommentOptionsModal(btn.getAttribute('data-comment-id'), btn.getAttribute('data-ismine') === 'true', btn.getAttribute('data-author-id'), btn.getAttribute('data-author-name')));
             });
             container.querySelectorAll('.comment-reply-trigger').forEach(btn => {
                 btn.addEventListener('click', () => prepareIndepReply(btn.getAttribute('data-reply-id'), btn.getAttribute('data-reply-user')));
@@ -7048,7 +7409,7 @@ await loadRecommendationsView();
             if(spoilerBtn) spoilerBtn.classList.remove('active-spoiler');
         }
 
-        function openCommentOptionsModal(commentId, isMyComment) {
+        function openCommentOptionsModal(commentId, isMyComment, authorId, authorName) {
             const overlay = document.getElementById('optionsModalOverlay');
             const box = document.getElementById('optionsModalContentBox');
             if (!overlay || !box) return;
@@ -7065,9 +7426,12 @@ await loadRecommendationsView();
             } else {
                 box.innerHTML = `<button class="option-item-btn" id="optCopy"><i class="fa-solid fa-copy"></i> نسخ النص</button>
                     <button class="option-item-btn danger" id="optReport"><i class="fa-solid fa-flag"></i> الإبلاغ عن التعليق</button>
+                    ${(authorId && currentUser) ? '<button class="option-item-btn danger" id="optBlock"><i class="fa-solid fa-user-slash"></i> حظر المستخدم</button>' : ''}
                     <button class="btn-reset" onclick="closeOptionsModal()" style="width:100%;">إلغاء</button>`;
                 document.getElementById('optCopy').onclick = () => copyCommentText(commentText);
                 document.getElementById('optReport').onclick = () => openReportModal(commentId);
+                const _bb = document.getElementById('optBlock');
+                if (_bb) _bb.onclick = () => mgBlockUser(authorId, authorName);
             }
             overlay.style.display = 'flex';
         }
@@ -8279,7 +8643,7 @@ await loadRecommendationsView();
             }
         }
 
-        setInterval(checkNetworkStatus, 5000);
+        setInterval(checkNetworkStatus, 30000);
         window.addEventListener('online', () => { _netFailCount = 0; checkNetworkStatus(); });
         window.addEventListener('offline', async () => { if (!(await _netProbe()) && !isAppOffline) { isAppOffline = true; showNetworkBanner(false); } });
         document.addEventListener('visibilitychange', () => {
