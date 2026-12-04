@@ -808,8 +808,8 @@
         .about-ver-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--acc-12); color: var(--accent); font-size: 0.78rem; font-weight: 700; padding: 5px 14px; border-radius: 999px; }
         .about-sec { display: flex; flex-direction: column; }
         .about-sec-title { font-size: 0.76rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 2px; }
-        .about-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 2px; border-bottom: 1px solid var(--border); cursor: pointer; }
-        .about-row:last-child { border-bottom: none; }
+        .about-boxes { display: flex; flex-direction: column; gap: 10px; }
+        .about-box { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; cursor: pointer; }
         html[data-mode="light"] .legal-wrapper { color: var(--text-primary); }
         .legal-content h2 { color: var(--accent); font-size: 1.05rem; margin-bottom: 8px; font-weight: 700; margin-top: 10px; }
         .legal-content h3 { color: #fff; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700; margin-top: 8px; }
@@ -1785,13 +1785,12 @@
                 <p style="font-size:0.88rem; line-height:2; margin:0;">Manhwa Gerx مكتبة عربية متجددة للمانهوا والمانغا: تابع أعمالك المفضلة فصلاً بفصل، أنشئ مكتبتك الخاصة، نزّل الفصول واقرأها دون اتصال، واجمع النقاط والإنجازات أثناء قراءتك.</p>
                 <div class="about-sec">
                     <div class="about-sec-title">روابط سريعة</div>
-                    <div class="about-row" onclick="navigateTo('faq')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-circle-question"></i></span> الأسئلة الشائعة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                    <div class="about-row" onclick="navigateTo('privacy')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-shield-halved"></i></span> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                    <div class="about-row" onclick="navigateTo('terms')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-file-lines"></i></span> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
-                </div>
-                <div class="about-sec">
-                    <div class="about-sec-title">تواصل معنا</div>
-                    <a class="about-row" href="mailto:manhwagerx@gmail.com" style="text-decoration:none; color:inherit;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-envelope"></i></span> البريد الرسمي: <span dir="ltr">manhwagerx@gmail.com</span></div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></a>
+                    <div class="about-boxes">
+                        <div class="about-box" onclick="navigateTo('faq')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-circle-question"></i></span> الأسئلة الشائعة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                        <div class="about-box" onclick="navigateTo('privacy')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-shield-halved"></i></span> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                        <div class="about-box" onclick="navigateTo('terms')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-file-lines"></i></span> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                        <a class="about-box" href="mailto:manhwagerx@gmail.com" style="text-decoration:none; color:inherit;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-envelope"></i></span> البريد الإلكتروني</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></a>
+                    </div>
                 </div>
                 <button class="btn-reset" id="checkUpdateBtn" style="width:100%; padding:12px; flex:none;" onclick="mgCheckForUpdate(true)">التحقق من وجود تحديث</button>
                 <div id="socialLinksAboutContainer"></div>
@@ -2467,7 +2466,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.212.0';
+        const MG_WEB_VERSION = '1.213.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6276,6 +6275,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.213.0', t: 'روابط حول التطبيق في صناديق مستقلة والبريد داخلها' },
             { v: '1.212.0', t: 'تنظيم وتنسيق صفحة حول التطبيق' },
             { v: '1.211.0', t: 'صفحة حول التطبيق بتصميم جديد ثابت + الإصدار موحّد من لوحة الإدارة' },
             { v: '1.210.0', t: 'إصلاح فعلي لرجوع الثيم الافتراضي عند تسجيل الخروج' },
