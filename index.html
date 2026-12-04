@@ -4469,7 +4469,11 @@
         }
         
         async function fetchUserLibrary() {
-            if (!currentUser) { renderGridSimple([], 'favGrid'); return; }
+            if (!currentUser) {
+                ['libStatFav', 'libStatReading', 'libStatWant', 'libStatCompleted'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = '0'; });
+                document.getElementById('favGrid').innerHTML = '<p class="empty-state-text" style="grid-column:1/-1;">يرجى تسجيل الدخول لعرض مكتبتك.</p>';
+                return;
+            }
             await fetchManhwaFromDB(); // ensure the catalog is loaded before filtering
             try {
                 const { data, error } = await db.from('user_library').select('manhwa_id, list_type').eq('user_id', currentUser.id);
@@ -4478,7 +4482,9 @@
                 const libStats = { favorite: 0, reading: 0, want_to_read: 0, completed: 0, not_interested: 0 };
                 const listData = { favorite: [], reading: [], want_to_read: [], completed: [], not_interested: [] };
                 
+                const catalogIds = new Set(currentManhwaList.map(m => m.id));
                 data.forEach(item => {
+                    if (!catalogIds.has(item.manhwa_id)) return;
                     if (libStats[item.list_type] !== undefined) libStats[item.list_type]++;
                     if (listData[item.list_type]) listData[item.list_type].push(item.manhwa_id);
                 });
@@ -4490,14 +4496,13 @@
 
                 const items = currentManhwaList.filter(m => listData[currentLibraryTab].includes(m.id));
                 renderGridSimple(items, 'favGrid');
-            } catch (err) { console.error(err); }
+            } catch (err) { console.error(err); document.getElementById('favGrid').innerHTML = '<p class="empty-state-text" style="grid-column:1/-1;">حدث خطأ أثناء جلب مكتبتك.</p>'; }
         }
 
         function switchLibraryTab(tab) {
             currentLibraryTab = tab;
             document.querySelectorAll('#libraryTabs .lib-tab').forEach(el => el.classList.toggle('active', el.getAttribute('data-ltab') === tab));
-            if (isUserLoggedIn()) fetchUserLibrary();
-            else renderGridSimple([], 'favGrid');
+            fetchUserLibrary();
         }
 
         async function openAddToLibraryModal(manhwaId) {
