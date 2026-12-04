@@ -145,61 +145,6 @@ a:hover {
   border: 1px solid #383838;
 }
 
-/* SEARCH */
-
-.search-box {
-  position: relative;
-  margin-bottom: 20px;
-}
-
-.search-box input {
-  width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 46px 14px 16px;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 14px;
-  outline: none;
-  transition: border-color .25s;
-}
-
-.search-box input:focus {
-  border-color: var(--red);
-}
-
-.search-box input::placeholder {
-  color: var(--muted);
-}
-
-.search-box .search-icon {
-  position: absolute;
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
-  pointer-events: none;
-}
-
-.no-results {
-  display: none;
-  text-align: center;
-  color: var(--muted);
-  font-size: 14px;
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-  padding: 26px 18px;
-  margin-bottom: 20px;
-}
-
-.no-results.show {
-  display: block;
-}
-
 /* NAVIGATION */
 
 .navigation {
@@ -559,15 +504,10 @@ a:hover {
     </p>
 
     <span class="update">
-      آخر تحديث: 2 ديسمبر 2026
+      آخر تحديث: 4 ديسمبر 2026
     </span>
 
   </header>
-
-  <div class="search-box">
-    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line></svg>
-    <input type="text" id="faqSearch" placeholder="ابحث في الأسئلة... مثال: كلمة المرور، الطلبات، التعليقات">
-  </div>
 
   <nav class="navigation">
 
@@ -580,13 +520,10 @@ a:hover {
     <a href="#notifications">الإشعارات</a>
     <a href="#content">المحتوى</a>
     <a href="#technical">مشاكل تقنية</a>
+    <a href="#rewards">النقاط والمهام والمحفظة</a>
     <a href="#contact-sec">التواصل</a>
 
   </nav>
-
-  <div class="no-results" id="noResults">
-    لا توجد أسئلة مطابقة لبحثك. جرّب كلمات أخرى، أو تواصل معنا عبر قسم التواصل أسفل الصفحة.
-  </div>
 
   <section class="faq-section" id="account">
     <div class="faq-section-head">
@@ -623,7 +560,7 @@ a:hover {
   <section class="faq-section" id="reading">
     <div class="faq-section-head">
       <h2>القراءة</h2>
-      <span class="faq-count">5 أسئلة</span>
+      <span class="faq-count">6 أسئلة</span>
     </div>
 
     <div class="faq-item">
@@ -637,13 +574,18 @@ a:hover {
     </div>
 
     <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف يُحتسب وقت قراءتي في المهام ولوحة المتصدرين؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">يُحتسب الوقت أثناء قراءتك الفعلية وتنقّلك بين صفحات الفصل فقط؛ ترك القارئ مفتوحًا دون قراءة لا يضيف أي وقت. ويُستخدم وقت القراءة هذا في لوحة المتصدرين وبعض المهام اليومية.</div></div>
+    </div>
+
+    <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>ماذا تعني نسبة التقدم بجانب الفصل؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
       <div class="faq-a"><div class="faq-a-inner">هي النسبة التي وصلت إليها من صفحات الفصل. عند إتمام الفصل يُسجَّل كمقروء بالكامل.</div></div>
     </div>
 
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>هل يمكنني القراءة دون اتصال بالإنترنت؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
-      <div class="faq-a"><div class="faq-a-inner">حاليًا تحتاج القراءة إلى اتصال بالإنترنت لأن صفحات الفصول تُحمَّل مباشرة عند فتحها.</div></div>
+      <div class="faq-a"><div class="faq-a-inner">نعم. نزّل أي فصل من صفحة العمل بزر التنزيل بجانبه، فتُحفظ صفحاته على جهازك داخل التطبيق، وتجده بعدها في صفحة «التنزيلات» لتقرأه في أي وقت دون اتصال. ويمكنك أيضًا تنزيل كل فصول العمل دفعة واحدة، وحذف أي فصل منزّل متى شئت لتوفير المساحة.</div></div>
     </div>
 
     <div class="faq-item">
@@ -746,7 +688,7 @@ a:hover {
 
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>كيف أطلب عملًا غير موجود أو فصلًا جديدًا؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
-      <div class="faq-a"><div class="faq-a-inner">من قسم «الطلبات» داخل التطبيق، املأ عنوان الطلب وتفاصيله، ويمكنك إرفاق صور توضيحية مع الطلب إن لزم.</div></div>
+      <div class="faq-a"><div class="faq-a-inner">من قسم «الطلبات» داخل التطبيق، اختر نوع الطلب واملأ عنوانه وتفاصيله، ويمكنك إرفاق صورة واحدة توضيحية (حتى 5 ميغابايت) إن لزم. ويمكنك إبقاء 3 طلبات قيد المراجعة كحد أقصى في الوقت نفسه.</div></div>
     </div>
 
     <div class="faq-item">
@@ -766,7 +708,7 @@ a:hover {
 
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>هل يمكنني حذف طلباتي؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
-      <div class="faq-a"><div class="faq-a-inner">يمكنك مسح طلباتك المنتهية (المقبولة أو المرفوضة أو المكتملة) من قائمتك. الطلبات التي ما زالت قيد المراجعة لا يمكن مسحها حتى يُبت فيها.</div></div>
+      <div class="faq-a"><div class="faq-a-inner">نعم. حذف الطلب من قائمتك يحذفه نهائيًا من قاعدة البيانات: الطلبات المنتهية تُمسح سجلاتها بالكامل، والطلب الذي ما زال قيد المراجعة يُسحب فورًا قبل أن يصل إلى الإدارة.</div></div>
     </div>
   </section>
 
@@ -838,6 +780,33 @@ a:hover {
     <div class="faq-item">
       <button class="faq-q" aria-expanded="false"><span>هل يعمل التطبيق على الهاتف والحاسوب؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
       <div class="faq-a"><div class="faq-a-inner">نعم، التطبيق مصمم ليعمل على الهواتف والأجهزة اللوحية التي تعمل بنظام أندرويد.</div></div>
+    </div>
+  </section>
+
+  <section class="faq-section" id="rewards">
+    <div class="faq-section-head">
+      <h2>النقاط والمهام والمحفظة</h2>
+      <span class="faq-count">4 أسئلة</span>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف أكسب العملات والجواهر؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">تكسبها من إكمال المهام اليومية والدائمة، وتحقيق الإنجازات، والارتقاء في المستويات، واستبدال أكواد المكافآت. وتُستخدم داخل متجر التطبيق لشراء الثيمات والعناصر التجميلية، وهي افتراضية لا قيمة نقدية لها.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما هي المهام اليومية؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">هي 5 مهام تتجدد كل يوم وتتغير بحسب يوم الأسبوع، مثل قراءة دقائق وفصول معينة وكتابة تعليقات وتقييم أعمال. أكمل المهمة ثم اضغط زر الاستلام في صفحة «المهام» لتحصل على مكافأتها.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>ما هي أكواد المكافآت وكيف أستبدلها؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">هي أكواد تنشرها الإدارة على صفحات التطبيق الرسمية وتمنح عملات أو جواهر. استبدلها من بطاقة «كود مكافأة» في صفحة المحفظة، وانتبه لصلاحيتها وعدد مرات استخدامها المحدود.</div></div>
+    </div>
+
+    <div class="faq-item">
+      <button class="faq-q" aria-expanded="false"><span>كيف تعمل لوحة المتصدرين؟</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg></span></button>
+      <div class="faq-a"><div class="faq-a-inner">ترتّب المستخدمين بحسب وقت القراءة الفعلي خلال الأسبوع أو الشهر أو كل الأوقات. تظهر اللوحة جميع الحسابات، أما إعدادات خصوصية ملفك فتُطبَّق عند فتح ملفك نفسه.</div></div>
     </div>
   </section>
 
@@ -922,24 +891,6 @@ faqBtns.forEach(function(btn) {
 // Open the very first question by default
 var firstItem = document.querySelector('.faq-item');
 if (firstItem) openItem(firstItem);
-
-// Live search filter
-var searchInput = document.getElementById('faqSearch');
-var noResults = document.getElementById('noResults');
-searchInput.addEventListener('input', function() {
-  var q = searchInput.value.trim();
-  var anyVisible = false;
-  document.querySelectorAll('.faq-section').forEach(function(sec) {
-    var secVisible = false;
-    sec.querySelectorAll('.faq-item').forEach(function(item) {
-      var match = q === '' || item.textContent.indexOf(q) !== -1;
-      item.style.display = match ? '' : 'none';
-      if (match) { secVisible = true; anyVisible = true; }
-    });
-    sec.style.display = secVisible ? '' : 'none';
-  });
-  noResults.classList.toggle('show', !anyVisible);
-});
 
 // Back-to-top button
 var toTopBtn = document.getElementById('toTop');
