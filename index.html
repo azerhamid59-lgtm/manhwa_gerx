@@ -3815,6 +3815,8 @@
                 if (loginTrigger) loginTrigger.style.display = 'none';
             } else {
                 pfClearDrawerShowcase();
+                const drawerAv = document.getElementById('drawerAvatar');
+                if (drawerAv) drawerAv.innerHTML = '<i class="fa-solid fa-user"></i>';
                 if (drawerName) { drawerName.innerText = 'زائر'; delete drawerName.dataset.scUser; }
                 if (profileName) profileName.innerText = 'زائر';
                 if (profileEmail) profileEmail.innerText = 'غير مسجل الدخول';
