@@ -2117,7 +2117,7 @@
         let ALL_CATEGORIES = [];
         
         let activeFilters = { type: 'all', status: 'all', chapRange: 'all', sort: 'popular', categories: [] };
-        let searchHistory = []; try { searchHistory = JSON.parse(localStorage.getItem('mg_search_history')) || []; } catch(e) {}
+        let searchHistory = []; try { searchHistory = JSON.parse(localStorage.getItem(mgIdKey('mg_search_history'))) || []; } catch(e) {}
 
         window._commentTexts = {};
 
@@ -2463,7 +2463,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.207.0';
+        const MG_WEB_VERSION = '1.209.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2553,9 +2553,10 @@
             return _pfLoadPromise;
         }
         async function loadCurrentProfileImpl() {
-            if (!currentUser || !db) { currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
+            if (!currentUser || !db) { if (_pfCacheUid) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} try { readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true, autoNext: false, _defaultsV2: true }; saveReaderSettings(); notifPreferences = { all: true, followed: true, fav: true, replies: true, news: true }; localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences)); syncReaderSettingsUI(); } catch (e) {} } currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
             if (window._pfLoadedUid !== currentUser.id) { window._pfLoadedUid = currentUser.id; _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear(); }
             if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
+            try { mgMigrateIdentityLocals(); } catch (e) {}
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
             let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
             if (res.error) {
@@ -2587,6 +2588,12 @@
             genFavoriteChapterNotifs();
             genFollowedChapterNotifs();
             applyIdentityToChrome();
+            try {
+                const _sv = localStorage.getItem('mg_free_theme_saved::' + currentUser.id);
+                const _ak = localStorage.getItem('mg_free_theme');
+                if (_sv && !_ak) localStorage.setItem('mg_free_theme', _sv);
+                else if (_ak && !_sv) localStorage.setItem('mg_free_theme_saved::' + currentUser.id, _ak);
+            } catch (e) {}
             pfApplyMyTheme();
             pfApplyDrawerShowcase(true);
             try { mgLoadBlockedIds(); } catch (e) {}
@@ -3575,12 +3582,12 @@
                     const _tk = _storeState.mine.equipped.theme;
                     if (!_tk) { pfApplyTheme(null); return; }
                     const _it = (_storeState.catalog || []).find(x => x.key === _tk);
-                    if (_it && _it.css) { pfApplyTheme(_it.css); return; }
+                    if (_it && _it.css) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} pfApplyTheme(_it.css); return; }
                 }
                 const eq = await db.from('user_equipped').select('item_key').eq('user_id', currentUser.id).eq('slot', 'theme').maybeSingle();
                 if (eq.error || !eq.data) { pfApplyTheme(null); return; }
                 const cat = await db.from('items_catalog').select('css').eq('key', eq.data.item_key).single();
-                pfApplyTheme(!cat.error && cat.data ? cat.data.css : null);
+                if (!cat.error && cat.data && cat.data.css) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} pfApplyTheme(cat.data.css); } else pfApplyTheme(null);
             } catch (e) { /* themes are cosmetic; defaults stay */ }
         }
 
@@ -4500,6 +4507,7 @@
                 currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
                 try { pfApplyTheme(null); } catch (e) {}
                 try { switchNotifIdentity(null); } catch (e) {}
+                try { mgReloadSearchHistory(); } catch (e) {}
                 updateProfileUI(); navigateTo('home');
             });
         }
@@ -4977,9 +4985,10 @@
 
         function mgWipeLocalReadingTraces() {
             try {
-                ['mg_history', 'mg_read_chapters', 'mg_read_timestamps', 'mg_last_read'].forEach(k => localStorage.removeItem(k));
+                ['mg_history', 'mg_read_chapters', 'mg_read_timestamps', 'mg_last_read'].forEach(k => { localStorage.removeItem(k); localStorage.removeItem(mgIdKey(k)); });
+                const idSuffix = '::' + (currentUser ? currentUser.id : 'guest');
                 const posKeys = [];
-                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('mg_reader_pos_') === 0) posKeys.push(k); }
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('mg_reader_pos_') === 0 && (k.indexOf('::') === -1 || k.endsWith(idSuffix))) posKeys.push(k); }
                 posKeys.forEach(k => localStorage.removeItem(k));
                 invalidateReadChaptersCache();
                 _pfHistoryRows = null; _pfHistoryOk = false;
@@ -5163,8 +5172,8 @@
         function getReadChapters() {
             const now = Date.now();
             if (_readChaptersCache && (now - _readCacheTime) < 5000) return _readChaptersCache;
-            let rawData = JSON.parse(localStorage.getItem('mg_read_chapters')) || {};
-            let timestampsData = JSON.parse(localStorage.getItem('mg_read_timestamps')) || {};
+            let rawData = JSON.parse(localStorage.getItem(mgIdKey('mg_read_chapters'))) || {};
+            let timestampsData = JSON.parse(localStorage.getItem(mgIdKey('mg_read_timestamps'))) || {};
             let cleanData = {}, cleanTimestamps = {};
             const twoMonthsMs = 60 * 24 * 60 * 60 * 1000;
             let changed = false;
@@ -5182,34 +5191,34 @@
                     else if (chList.length > 0) changed = true;
                 }
             });
-            if (changed) { try { localStorage.setItem('mg_read_chapters', JSON.stringify(cleanData)); localStorage.setItem('mg_read_timestamps', JSON.stringify(cleanTimestamps)); } catch (e) {} }
+            if (changed) { try { localStorage.setItem(mgIdKey('mg_read_chapters'), JSON.stringify(cleanData)); localStorage.setItem(mgIdKey('mg_read_timestamps'), JSON.stringify(cleanTimestamps)); } catch (e) {} }
             _readChaptersCache = cleanData; _readCacheTime = now;
             return cleanData;
         }
 
-        function getReadingHistory() { return JSON.parse(localStorage.getItem('mg_history')) || []; }
+        function getReadingHistory() { return JSON.parse(localStorage.getItem(mgIdKey('mg_history'))) || []; }
         function addToHistory(manhwaId, manhwaTitle, cover, chNum) {
             let history = getReadingHistory();
             history = history.filter(h => !(h.manhwaId === manhwaId && h.chNum === chNum));
             history.unshift({ manhwaId, manhwaTitle, cover, chNum, time: new Date().toLocaleDateString('en-GB') });
             if (history.length > 30) history.pop();
-            localStorage.setItem('mg_history', JSON.stringify(history));
+            localStorage.setItem(mgIdKey('mg_history'), JSON.stringify(history));
         }
 
         function markChapterAsRead(manhwaId, chNum) {
             let readData = getReadChapters();
-            let timestampsData = JSON.parse(localStorage.getItem('mg_read_timestamps')) || {};
+            let timestampsData = JSON.parse(localStorage.getItem(mgIdKey('mg_read_timestamps'))) || {};
             if (!readData[manhwaId]) readData[manhwaId] = [];
             if (!timestampsData[manhwaId]) timestampsData[manhwaId] = {};
             // [FIX] Only the chapter actually opened is marked as read.
             // (Previously every earlier chapter was marked read too, falsifying history/stats.)
             const currentNum = parseFloat(chNum);
             if (!readData[manhwaId].includes(currentNum)) { readData[manhwaId].push(currentNum); timestampsData[manhwaId][currentNum] = Date.now(); }
-            localStorage.setItem('mg_read_chapters', JSON.stringify(readData));
-            localStorage.setItem('mg_read_timestamps', JSON.stringify(timestampsData));
-            let lastReadMap = JSON.parse(localStorage.getItem('mg_last_read')) || {};
+            localStorage.setItem(mgIdKey('mg_read_chapters'), JSON.stringify(readData));
+            localStorage.setItem(mgIdKey('mg_read_timestamps'), JSON.stringify(timestampsData));
+            let lastReadMap = JSON.parse(localStorage.getItem(mgIdKey('mg_last_read'))) || {};
             lastReadMap[manhwaId] = currentNum;
-            localStorage.setItem('mg_last_read', JSON.stringify(lastReadMap));
+            localStorage.setItem(mgIdKey('mg_last_read'), JSON.stringify(lastReadMap));
             invalidateReadChaptersCache();
         }
 
@@ -5245,7 +5254,7 @@
             searchHistory = searchHistory.filter(item => item !== cleanQuery);
             searchHistory.unshift(cleanQuery);
             if (searchHistory.length > 15) searchHistory.pop();
-            localStorage.setItem('mg_search_history', JSON.stringify(searchHistory));
+            localStorage.setItem(mgIdKey('mg_search_history'), JSON.stringify(searchHistory));
             renderSearchHistoryUI();
         }
 
@@ -5268,7 +5277,7 @@
                 pill.querySelector('.del-item').addEventListener('click', (e) => {
                     e.stopPropagation();
                     searchHistory = searchHistory.filter(h => h !== item);
-                    localStorage.setItem('mg_search_history', JSON.stringify(searchHistory));
+                    localStorage.setItem(mgIdKey('mg_search_history'), JSON.stringify(searchHistory));
                     renderSearchHistoryUI();
                 });
                 listEl.appendChild(pill);
@@ -5276,7 +5285,7 @@
         }
         function clearAllSearchHistory() { 
             showConfirmationSheet('حذف سجل البحث', 'هل تريد مسح جميع عمليات البحث الأخيرة؟', 'حذف', () => {
-                searchHistory = []; localStorage.removeItem('mg_search_history'); renderSearchHistoryUI(); 
+                searchHistory = []; localStorage.removeItem(mgIdKey('mg_search_history')); renderSearchHistoryUI(); 
             });
         }
 
@@ -5922,7 +5931,7 @@
                     const keys = [];
                     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k) keys.push(k); }
                     keys.forEach(k => {
-                        if (k.startsWith('mg_pf_cache::') || k === 'mg_showcase_cache' || k === 'mg_theme_cache' || k === 'mg_search_history') { localStorage.removeItem(k); n++; }
+                        if (k.startsWith('mg_pf_cache::') || k === 'mg_showcase_cache' || k === 'mg_theme_cache' || (k === 'mg_search_history' || k.startsWith('mg_search_history::'))) { localStorage.removeItem(k); n++; }
                     });
                 } catch (e) {}
                 try { const fk = mgFreeThemeKey(); if (fk) { const t = MG_FREE_THEMES.find(x => x.key === fk); if (t) pfApplyTheme(t.css); } } catch (e) {}
@@ -6072,9 +6081,11 @@
                 const t = MG_FREE_THEMES.find(x => x.key === key);
                 if (!t) return;
                 try { localStorage.setItem('mg_free_theme', key); } catch (e) {}
+                try { if (currentUser) localStorage.setItem('mg_free_theme_saved::' + currentUser.id, key); } catch (e) {}
                 pfApplyTheme(t.css);
             } else {
                 try { localStorage.removeItem('mg_free_theme'); } catch (e) {}
+                try { if (currentUser) localStorage.removeItem('mg_free_theme_saved::' + currentUser.id); } catch (e) {}
                 pfApplyTheme(null);
             }
             mgApplyMode();
@@ -6162,7 +6173,7 @@
             mgRenderGridPref();
         }
         // --- content filter ---
-        function mgHiddenCats() { try { return JSON.parse(localStorage.getItem('mg_hidden_cats') || '[]'); } catch (e) { return []; } }
+        function mgHiddenCats() { try { return JSON.parse(localStorage.getItem(mgIdKey('mg_hidden_cats')) || '[]'); } catch (e) { return []; } }
         function mgWorkVisible(item) {
             const h = mgHiddenCats();
             if (!h.length || !item) return true;
@@ -6173,7 +6184,7 @@
             let h = mgHiddenCats();
             if (hidden && h.indexOf(name) === -1) h.push(name);
             if (!hidden) h = h.filter(c => c !== name);
-            try { localStorage.setItem('mg_hidden_cats', JSON.stringify(h)); } catch (e) {}
+            try { localStorage.setItem(mgIdKey('mg_hidden_cats'), JSON.stringify(h)); } catch (e) {}
             _lastGridSig = ''; _lastGridSetSig = '';
             try { renderActiveMainGrid(); } catch (e) {}
         }
@@ -6260,6 +6271,8 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.209.0', t: 'بيانات القراءة والبحث والفلترة صارت خاصة بكل حساب ولا تظهر لغيره' },
+            { v: '1.208.0', t: 'الثيم المجاني صار مرتبطاً بالحساب: يختفي عند تسجيل الخروج ويعود عند الدخول' },
             { v: '1.207.0', t: 'نمط القائمة عاد بشكل التطبيق الأصلي + إصلاح تكرار الشارات + محاذاة الأسماء من اليسار' },
             { v: '1.205.0', t: 'ضبط محاذاة أسماء الأعمال لتبدأ كلها من اليسار' },
             { v: '1.204.0', t: 'طريقة عرض موحدة: أوضاع ونمط شبكة/قائمة وأعمدة، مقتنياتي، فلترة المحتوى، حظر المستخدمين، وإصلاحات التجهيز والأداء' },
@@ -6354,6 +6367,32 @@
             } catch (e) {
                 box.innerHTML = '<div class="set-box"><div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">تعذر تحميل مقتنياتك. <a href="#" onclick="mgRenderMyItems(); return false;" style="color:var(--accent);">إعادة المحاولة</a></div></div>';
             }
+        }
+
+        function mgIdKey(base) { return base + '::' + (currentUser ? currentUser.id : 'guest'); }
+        function mgReloadSearchHistory() {
+            try { searchHistory = JSON.parse(localStorage.getItem(mgIdKey('mg_search_history')) || '[]'); if (!Array.isArray(searchHistory)) searchHistory = []; } catch (e) { searchHistory = []; }
+        }
+        function mgMigrateIdentityLocals() {
+            if (!currentUser) return;
+            try {
+                ['mg_history', 'mg_read_chapters', 'mg_read_timestamps', 'mg_last_read', 'mg_search_history', 'mg_hidden_cats'].forEach(b => {
+                    const legacy = localStorage.getItem(b);
+                    if (legacy !== null) {
+                        if (localStorage.getItem(mgIdKey(b)) === null) localStorage.setItem(mgIdKey(b), legacy);
+                        localStorage.removeItem(b);
+                    }
+                });
+                const pos = [];
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('mg_reader_pos_') === 0 && k.indexOf('::') === -1) pos.push(k); }
+                pos.forEach(k => {
+                    const nk = k + '::' + currentUser.id;
+                    if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+                    localStorage.removeItem(k);
+                });
+            } catch (e) {}
+            mgReloadSearchHistory();
+            _lastGridSig = ''; _lastGridSetSig = '';
         }
 
         // Account sync for settings (user_settings table; silently inert until the table exists).
@@ -7727,8 +7766,8 @@ await loadRecommendationsView();
             };
             const paintLocal = () => {
                 const readData = getReadChapters()[manhwaItem.id] || [];
-                const lastReadMap = JSON.parse(localStorage.getItem('mg_last_read')) || {};
-                const completedNums = chaps.filter(c => { const pc = c.pages_count || 0; if (!pc) return false; const pos = parseInt(localStorage.getItem(`mg_reader_pos_${manhwaItem.id}_${c.num}`) || '-1', 10); return pos >= pc - 1; }).map(c => Number(c.num));
+                const lastReadMap = JSON.parse(localStorage.getItem(mgIdKey('mg_last_read'))) || {};
+                const completedNums = chaps.filter(c => { const pc = c.pages_count || 0; if (!pc) return false; const pos = parseInt(localStorage.getItem(mgIdKey(`mg_reader_pos_${manhwaItem.id}_${c.num}`)) || '-1', 10); return pos >= pc - 1; }).map(c => Number(c.num));
                 paint(readData, lastReadMap[manhwaItem.id], completedNums);
             };
             if (currentUser && db) {
@@ -8154,7 +8193,7 @@ await loadRecommendationsView();
             document.getElementById('appHeaderElement').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'none';
 
-            const positionKey = `mg_reader_pos_${manhwaId}_${chapterNum}`;
+            const positionKey = mgIdKey(`mg_reader_pos_${manhwaId}_${chapterNum}`);
             let savedPos = parseInt(localStorage.getItem(positionKey) || '0', 10);
             const scrollBox = document.getElementById('pdfReaderScrollBox');
             const openGen = readerOpenGeneration;
@@ -8194,7 +8233,7 @@ await loadRecommendationsView();
             if (!pdfReaderState.manhwaId || !pdfReaderState.chapterNum) return;
             clearTimeout(window._savePosTimer);
             window._savePosTimer = setTimeout(() => {
-                try { localStorage.setItem(`mg_reader_pos_${pdfReaderState.manhwaId}_${pdfReaderState.chapterNum}`, idx.toString()); } catch (e) {}
+                try { localStorage.setItem(mgIdKey(`mg_reader_pos_${pdfReaderState.manhwaId}_${pdfReaderState.chapterNum}`), idx.toString()); } catch (e) {}
             }, 400);
         }
 
