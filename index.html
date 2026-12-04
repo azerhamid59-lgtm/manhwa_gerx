@@ -1145,7 +1145,7 @@
         <div id="searchPageView" class="view">
             <div class="search-page-header">
                 <button class="btn-back-arrow" onclick="navigateTo('home')"><i class="fa-solid fa-arrow-right"></i></button>
-                <div class="search-input-wrapper"><i class="fa-solid fa-magnifying-glass" style="color:var(--text-secondary); font-size:0.85rem;"></i><input type="text" id="liveSearchInput" class="search-main-input" placeholder="ابحث..." inputmode="search"><button class="clear-search-btn" id="clearSearchTextBtn"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="search-input-wrapper"><i class="fa-solid fa-magnifying-glass" style="color:var(--text-secondary); font-size:0.85rem;"></i><input type="text" id="liveSearchInput" class="search-main-input" placeholder="ابحث عن عملك المفضل..." inputmode="search"><button class="clear-search-btn" id="clearSearchTextBtn"><i class="fa-solid fa-xmark"></i></button></div>
                 <button class="header-action-icon" id="openAdvSearchFromPageBtn"><i class="fa-solid fa-sliders"></i></button>
             </div>
             <div class="search-history-section" id="searchHistorySection">
@@ -2284,7 +2284,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.193.0';
+        const MG_WEB_VERSION = '1.194.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
