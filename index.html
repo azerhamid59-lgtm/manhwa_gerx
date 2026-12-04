@@ -1771,28 +1771,22 @@
             </div>
             <div class="legal-wrapper">
                 <div class="legal-header">
-                    <div class="logo-image-style" style="font-size:2rem; margin-bottom: 10px;"><span class="part-white">Manhwa</span> <span class="part-pink">Gerx</span></div>
-                    <h1 id="aboutTitleText" style="display:none;">حول التطبيق</h1>
-                    <p id="aboutDateText" style="display:none;">جاري التحميل...</p>
+                    <div class="logo-image-style" style="font-size:2.1rem; margin-bottom: 8px;"><span class="part-white">Manhwa</span> <span class="part-pink">Gerx</span></div>
+                    <p style="color:var(--text-secondary); font-size:0.86rem; margin:0 0 10px;">منصّتك العربية لقراءة المانهوا والمانغا المترجمة</p>
+                    <div style="font-size:0.8rem; color:var(--text-secondary);">الإصدار <strong id="appVersionText" style="color:var(--accent);">1.0.0</strong></div>
                 </div>
-                <div class="legal-content" id="aboutContent"></div>
-                <div style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:right;">
-                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 0; border-bottom:1px solid var(--border);"><span style="color:var(--text-secondary);">الإصدار</span><strong style="color:var(--accent);" id="appVersionText">1.0.0</strong></div>
-                    <div style="display:flex; justify-content:space-between; font-size:0.8rem; padding:4px 0;"><span style="color:var(--text-secondary);">الحالة</span><strong>الإصدار الرسمي</strong></div>
+                <p style="font-size:0.88rem; line-height:2; margin:0;">Manhwa Gerx مكتبة عربية متجددة للمانهوا والمانغا: تابع أعمالك المفضلة فصلاً بفصل، أنشئ مكتبتك الخاصة، نزّل الفصول واقرأها دون اتصال، واجمع النقاط والإنجازات أثناء قراءتك.</p>
+                <div>
+                    <a href="mailto:manhwagerx@gmail.com" class="drawer-item" style="padding:12px 0; text-decoration:none; border-bottom:1px solid var(--border);"><div class="drawer-item-left"><i class="fa-solid fa-envelope" style="color:var(--accent);"></i> البريد الرسمي: <span dir="ltr">manhwagerx@gmail.com</span></div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></a>
+                    <div class="drawer-item" style="padding:12px 0; border-bottom:1px solid var(--border);" onclick="navigateTo('faq')"><div class="drawer-item-left"><i class="fa-solid fa-circle-question" style="color:var(--accent);"></i> الأسئلة الشائعة</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                    <div class="drawer-item" style="padding:12px 0; border-bottom:1px solid var(--border);" onclick="navigateTo('privacy')"><div class="drawer-item-left"><i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
+                    <div class="drawer-item" style="padding:12px 0;" onclick="navigateTo('terms')"><div class="drawer-item-left"><i class="fa-solid fa-file-lines" style="color:var(--accent);"></i> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 </div>
-                <button class="btn-reset" id="checkUpdateBtn" style="width:100%; padding:12px;" onclick="mgCheckForUpdate(true)">التحقق من وجود تحديث</button>
-                <a href="mailto:manhwagerx@gmail.com" class="drawer-item" style="padding:12px 0; text-decoration:none; border-top:1px solid var(--border); margin-top:14px;"><div class="drawer-item-left"><i class="fa-solid fa-envelope" style="color:var(--accent);"></i> تواصل معنا: <span dir="ltr">manhwagerx@gmail.com</span></div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></a>
-                <div id="bundleDiagBox" style="background:var(--bg-main); border:1px solid var(--border); border-radius:12px; padding:12px;">
-                    <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:6px;">حالة حزمة الويب (تشخيص)</div>
-                    <div id="bundleDiagText" dir="ltr" style="font-family:monospace; font-size:0.66rem; line-height:1.7; white-space:pre-line; text-align:left; color:var(--text-primary);">…</div>
-                    <button class="btn-reset" id="bundleRecheckBtn" style="width:100%; padding:9px; margin-top:8px; flex:none;" onclick="mgBundleRecheck()">إعادة فحص الحزمة الآن</button>
-                </div>
-                <div style="display:flex; gap:10px;"><button class="btn-apply" onclick="navigateTo('privacy')">سياسة الخصوصية</button><button class="btn-reset" onclick="navigateTo('terms')">شروط الاستخدام</button></div>
+                <button class="btn-reset" id="checkUpdateBtn" style="width:100%; padding:12px; flex:none;" onclick="mgCheckForUpdate(true)">التحقق من وجود تحديث</button>
                 <div id="socialLinksAboutContainer"></div>
                 <div style="font-size:0.72rem; color:var(--text-secondary); border-top:1px solid var(--border); padding-top:12px; text-align:center; margin-top: auto;">جميع الحقوق محفوظة © Manhwa Gerx 2026</div>
             </div>
         </div>
-
         <div id="detailsView" class="view">
             <div class="work-details-container">
                 <div class="banner-background"><img id="workBannerImg" src="" alt=""><div class="banner-overlay"></div></div>
@@ -2447,7 +2441,6 @@
             try {
                 const info = await AppP.getInfo();
                 const cur = parseInt(info.build, 10) || 0;
-                const vt = document.getElementById('appVersionText'); if (vt && info.version) vt.textContent = info.version;
                 const res = await fetch('https://azerhamid59-lgtm.github.io/manhwa_gerx/update.json?t=' + Date.now(), { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
@@ -2463,7 +2456,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.210.0';
+        const MG_WEB_VERSION = '1.211.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5382,6 +5375,7 @@
         }
 
         async function fetchAppSettings() {
+            try { const cv = localStorage.getItem('mg_app_version'); if (cv) mgApplyPanelVersion(cv); } catch (e) {}
             if (!db) return;
             try {
                 const { data, error } = await db.from('app_settings').select('*').eq('id', 1).single();
@@ -5394,10 +5388,7 @@
                         }
                     }
                     
-                    if (data.app_version) {
-                        document.getElementById('drawerVersionText').innerText = data.app_version;
-                        document.getElementById('appVersionText').innerText = data.app_version;
-                    }
+                    if (data.app_version) { mgApplyPanelVersion(data.app_version); }
                     
                     if (data.welcome_message) {
                         const lastWelcome = localStorage.getItem('mg_last_welcome_msg::' + _notifIdentity);
@@ -6274,6 +6265,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.211.0', t: 'صفحة حول التطبيق بتصميم جديد ثابت + الإصدار موحّد من لوحة الإدارة' },
             { v: '1.210.0', t: 'إصلاح فعلي لرجوع الثيم الافتراضي عند تسجيل الخروج' },
             { v: '1.209.0', t: 'بيانات القراءة والبحث والفلترة صارت خاصة بكل حساب ولا تظهر لغيره' },
             { v: '1.208.0', t: 'الثيم المجاني صار مرتبطاً بالحساب: يختفي عند تسجيل الخروج ويعود عند الدخول' },
@@ -6291,11 +6283,15 @@
             if (wv) wv.textContent = MG_WEB_VERSION;
             const nv = document.getElementById('sUpdNativeVer');
             if (nv) {
-                nv.textContent = '—';
-                try {
-                    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-                    if (App) { const info = await App.getInfo(); nv.textContent = info.version + ' (' + info.build + ')'; }
-                } catch (e) {}
+                const pv = window._mgPanelVersion || (function () { try { return localStorage.getItem('mg_app_version'); } catch (e) { return null; } })();
+                if (pv) nv.textContent = pv;
+                else {
+                    nv.textContent = '—';
+                    try {
+                        const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+                        if (App) { const info = await App.getInfo(); nv.textContent = info.version + ' (' + info.build + ')'; }
+                    } catch (e) {}
+                }
             }
             const bs = document.getElementById('sUpdBundleState');
             if (bs) {
@@ -6374,6 +6370,14 @@
         }
 
         function mgIdKey(base) { return base + '::' + (currentUser ? currentUser.id : 'guest'); }
+        function mgApplyPanelVersion(v) {
+            if (!v) return;
+            window._mgPanelVersion = v;
+            try { localStorage.setItem('mg_app_version', v); } catch (e) {}
+            const d = document.getElementById('drawerVersionText'); if (d) d.innerText = v;
+            const a = document.getElementById('appVersionText'); if (a) a.innerText = v;
+            const u = document.getElementById('sUpdNativeVer'); if (u) u.textContent = v;
+        }
         function mgAdoptAndClearFreeTheme(uid) {
             try {
                 const k = localStorage.getItem('mg_free_theme');
@@ -6641,58 +6645,6 @@
             renderGridIntoContainer(results, resultsContainer);
         }
 
-        async function loadPageContent(pageName) {
-            if (!db) return;
-            const titleEl = document.getElementById(pageName + 'TitleText');
-            const dateEl = document.getElementById(pageName + 'DateText');
-            const contentEl = document.getElementById(pageName + 'Content');
-            
-            if (!contentEl) return; 
-            
-            try {
-                const { data, error } = await db.from('app_pages').select('*').eq('page_name', pageName).single();
-                if (!error && data) {
-                    if (titleEl) titleEl.innerText = data.title;
-                    if (dateEl) {
-                        if (data.updated_at) {
-                            const dateObj = new Date(data.updated_at);
-                            const formattedDate = dateObj.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-                            dateEl.innerText = `آخر تحديث: ${formattedDate}`;
-                        } else {
-                            dateEl.innerText = 'آخر تحديث: غير معروف';
-                        }
-                        dateEl.style.display = 'block';
-                    }
-                    
-                    let contentHtml = '';
-                    try {
-                        const parsedContent = JSON.parse(data.content);
-                        if (Array.isArray(parsedContent)) {
-                            parsedContent.forEach(section => {
-                                contentHtml += `
-                                    <div style="margin-bottom: 20px;">
-                                        <h3 style="color: var(--accent); font-size: 1.05rem; margin-bottom: 10px; font-weight: 700;">${escapeHtml(section.title)}</h3>
-                                        <div style="color: #d1d1e0; font-size: 0.85rem; line-height: 1.6;">${sanitizeHtml(section.content)}</div>
-                                        ${section.date ? `<div style="margin-top: 10px; font-size: 0.7rem; color: var(--text-secondary); text-align: left;">${escapeHtml(section.date)}</div>` : ''}
-                                    </div>
-                                `;
-                            });
-                        } else {
-                            contentHtml = sanitizeHtml(data.content);
-                        }
-                    } catch (e) {
-                        contentHtml = sanitizeHtml(data.content);
-                    }
-                    
-                    contentEl.innerHTML = contentHtml || '<p style="text-align:center; color:var(--text-secondary);">لا يوجد محتوى.</p>';
-                } else {
-                    if (titleEl) titleEl.innerText = 'غير متوفر';
-                    if (contentEl) contentEl.innerHTML = '<p style="text-align:center; color:var(--text-secondary);">تعذر تحميل المحتوى.</p>';
-                }
-            } catch (err) {
-                if (contentEl) contentEl.innerHTML = '<p style="text-align:center; color:var(--text-secondary);">حدث خطأ.</p>';
-            }
-        }
 
 
         async function loadRecommendationsView() {
@@ -6843,8 +6795,7 @@ await loadRecommendationsView();
                 document.getElementById('settingsStorageView').classList.add('active'); window.scrollTo(0, 0);
                 try { mgRenderSettingsStorage(); } catch (e) {}
             } else if (viewName === 'about') {
-                document.getElementById('aboutView').classList.add('active'); window.scrollTo(0,0); try { mgRenderBundleDiag(); } catch (e) {}
-                await loadPageContent('about');
+                document.getElementById('aboutView').classList.add('active'); window.scrollTo(0,0);
             }
         }
 
