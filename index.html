@@ -12,7 +12,6 @@
     <meta name="theme-color" content="#060607">
     <link href="cairo.css" rel="stylesheet">
     <link rel="stylesheet" href="fontawesome.css">
-    <link rel="manifest" href="/manhwa_gerx/manifest.json">
     <script src="supabase.js"></script>
     <style>
         :root {
@@ -1540,53 +1539,8 @@
             <div id="socialLinksContainerApp"></div>
         </div>
 
-        <div id="privacyView" class="view">
-            <div class="notifications-top-bar">
-                <div>
-                    <button class="btn-back-arrow" onclick="goBackFromLegal()"><i class="fa-solid fa-arrow-right"></i></button>
-                    <h3 class="section-title" style="margin-bottom: 0;">سياسة الخصوصية</h3>
-                </div>
-            </div>
-            <div class="legal-wrapper">
-                <div class="legal-header">
-                    <h1 id="privacyTitleText">سياسة الخصوصية</h1>
-                    <p id="privacyDateText">آخر تحديث: جاري التحميل...</p>
-                </div>
-                <div class="legal-content" id="privacyContent"></div>
-            </div>
-        </div>
 
-        <div id="termsView" class="view">
-            <div class="notifications-top-bar">
-                <div>
-                    <button class="btn-back-arrow" onclick="goBackFromLegal()"><i class="fa-solid fa-arrow-right"></i></button>
-                    <h3 class="section-title" style="margin-bottom: 0;">شروط الاستخدام</h3>
-                </div>
-            </div>
-            <div class="legal-wrapper">
-                <div class="legal-header">
-                    <h1 id="termsTitleText">شروط الاستخدام</h1>
-                    <p id="termsDateText">آخر تحديث: جاري التحميل...</p>
-                </div>
-                <div class="legal-content" id="termsContent"></div>
-            </div>
-        </div>
 
-        <div id="faqView" class="view">
-            <div class="notifications-top-bar">
-                <div>
-                    <button class="btn-back-arrow" onclick="goBackFromLegal()"><i class="fa-solid fa-arrow-right"></i></button>
-                    <h3 class="section-title" style="margin-bottom: 0;">الأسئلة الشائعة</h3>
-                </div>
-            </div>
-            <div class="legal-wrapper">
-                <div class="legal-header">
-                    <h1 id="faqTitleText">الأسئلة الشائعة</h1>
-                    <p id="faqDateText">آخر تحديث: جاري التحميل...</p>
-                </div>
-                <div class="legal-content" id="faqContent"></div>
-            </div>
-        </div>
 
         <div id="aboutView" class="view">
             <div class="notifications-top-bar">
@@ -2164,7 +2118,6 @@
             const input = document.getElementById('indepCommentInput');
             const sendBtn = document.getElementById('indepSendCommentBtn');
             const hkBtn = document.getElementById('spoilerToggleBtn');
-            const emojiBtn = document.getElementById('emojiPickerToggleBtn');
 
             if (!input || !sendBtn) return;
 
@@ -2177,7 +2130,6 @@
                 sendBtn.style.opacity = '0.5';
                 sendBtn.style.cursor = 'not-allowed';
                 if(hkBtn) { hkBtn.disabled = true; hkBtn.style.opacity = '0.5'; }
-                if(emojiBtn) { emojiBtn.disabled = true; emojiBtn.style.opacity = '0.5'; }
             } else {
                 input.placeholder = "اكتب تعليقك هنا...";
                 input.disabled = false;
@@ -2187,7 +2139,6 @@
                 sendBtn.style.opacity = '1';
                 sendBtn.style.cursor = 'pointer';
                 if(hkBtn) { hkBtn.disabled = false; hkBtn.style.opacity = '1'; }
-                if(emojiBtn) { emojiBtn.disabled = false; emojiBtn.style.opacity = '1'; }
             }
         }
 
@@ -2289,7 +2240,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.198.0';
+        const MG_WEB_VERSION = '1.199.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3878,29 +3829,14 @@
         function updateProfileUI() {
             pfDrawerAuthBtn();
             const drawerName = document.getElementById('drawerUsername');
-            const profileName = document.getElementById('profileUsernameText');
-            const profileEmail = document.getElementById('profileEmailText');
-            const logoutBtn = document.getElementById('profileLogoutBtn');
-            const deleteBtn = document.getElementById('profileDeleteAccountBtn');
-            const loginTrigger = document.getElementById('profileLoginTriggerBtn');
             const username = currentUser ? (currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : null)) : null;
             if (isUserLoggedIn() && username) {
                 if (drawerName) { drawerName.textContent = currentProfile ? pfDisplayName(currentProfile) : username; delete drawerName.dataset.scUser; }
-                if (profileName) profileName.innerText = username;
-                if (profileEmail) profileEmail.innerText = currentUser ? currentUser.email : '';
-                if (logoutBtn) logoutBtn.style.display = 'block';
-                if (deleteBtn) deleteBtn.style.display = 'block';
-                if (loginTrigger) loginTrigger.style.display = 'none';
             } else {
                 pfClearDrawerShowcase();
                 const drawerAv = document.getElementById('drawerAvatar');
                 if (drawerAv) drawerAv.innerHTML = '<i class="fa-solid fa-user"></i>';
                 if (drawerName) { drawerName.innerText = 'زائر'; delete drawerName.dataset.scUser; }
-                if (profileName) profileName.innerText = 'زائر';
-                if (profileEmail) profileEmail.innerText = 'غير مسجل الدخول';
-                if (logoutBtn) logoutBtn.style.display = 'none';
-                if (deleteBtn) deleteBtn.style.display = 'none';
-                if (loginTrigger) loginTrigger.style.display = 'block';
             }
         }
 
@@ -3910,17 +3846,6 @@
         function closeAuthOverlay() {
             const overlay = document.getElementById('authOverlay');
             if (overlay) overlay.style.display = 'none';
-        }
-
-        function buildAuthCollage() {
-            const bg = document.getElementById('authBg');
-            if (!bg || bg.dataset.built === '1') return;
-            const covers = (typeof currentManhwaList !== 'undefined' ? currentManhwaList : [])
-                .map(m => m.cover).filter(Boolean).slice(0, 12);
-            if (covers.length >= 4) {
-                bg.innerHTML = '<div class="auth-bg-grid">' + covers.map(c => `<img src="${c}" alt="" loading="lazy" onerror="this.remove()">`).join('') + '</div>';
-                bg.dataset.built = '1';
-            }
         }
 
         function authErrorText(err) {
@@ -4539,14 +4464,6 @@
             if (icon) icon.className = currentViewMode === 'grid' ? 'fa-solid fa-grip' : 'fa-solid fa-list';
         }
 
-        function getFavorites() { return JSON.parse(localStorage.getItem('mg_favorites')) || []; }
-        function toggleFavorite(id) {
-            if (!checkGuestPermission('fav')) return;
-            let favs = getFavorites();
-            if (favs.includes(id)) favs = favs.filter(f => f !== id); else favs.push(id);
-            localStorage.setItem('mg_favorites', JSON.stringify(favs));
-            updateLibraryButtonState(id);
-        }
         
         async function fetchUserLibrary() {
             if (!currentUser) {
@@ -5887,15 +5804,6 @@ await loadRecommendationsView();
                 document.getElementById('profileEditView').classList.add('active'); window.scrollTo(0, 0);
             } else if (viewName === 'settings') {
                 document.getElementById('settingsView').classList.add('active');
-            } else if (viewName === 'privacy') {
-                document.getElementById('privacyView').classList.add('active'); window.scrollTo(0,0);
-                await loadPageContent('privacy');
-            } else if (viewName === 'terms') {
-                document.getElementById('termsView').classList.add('active'); window.scrollTo(0,0);
-                await loadPageContent('terms');
-            } else if (viewName === 'faq') {
-                document.getElementById('faqView').classList.add('active'); window.scrollTo(0,0);
-                await loadPageContent('faq');
             } else if (viewName === 'about') {
                 document.getElementById('aboutView').classList.add('active'); window.scrollTo(0,0); try { mgRenderBundleDiag(); } catch (e) {}
                 await loadPageContent('about');
@@ -6443,8 +6351,6 @@ await loadRecommendationsView();
                 .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
             const rhT = document.getElementById('repliesHeadTitle');
             if (rhT) rhT.textContent = 'الردود (' + replies.length + ')';
-            const subEl = document.getElementById('repliesPageSubtitle');
-            if (subEl) subEl.innerText = 'على تعليق ' + ((root._live && root._live.name) || root.username || 'قارئ');
             container.innerHTML = '';
             if (!replies.length) {
                 const sec = document.createElement('div');
@@ -7979,7 +7885,6 @@ await loadRecommendationsView();
 
                 document.getElementById('indepSendCommentBtn').onclick = sendIndependentComment;
                 document.getElementById('indepCommentInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('indepSendCommentBtn').click(); } });
-                document.getElementById('cancelReplyBtn')?.addEventListener('click', cancelReplyingMode);
 
                 document.getElementById('openRulesModalBtn')?.addEventListener('click', () => openCommunityRules());
 
@@ -8005,7 +7910,6 @@ await loadRecommendationsView();
                 document.getElementById('viewToggleBtn')?.addEventListener('click', toggleViewMode);
                 document.getElementById('headerSearchBtn')?.addEventListener('click', () => navigateTo('search'));
                 document.getElementById('drawerSearchBtn')?.addEventListener('click', () => { toggleDrawer(true); navigateTo('search'); });
-                document.getElementById('searchBackBtn')?.addEventListener('click', () => navigateTo(previousSearchQueryLocation));
                 document.getElementById('openAdvSearchFromPageBtn')?.addEventListener('click', openAdvancedSearch);
                 document.getElementById('closeAdvSearchBtn')?.addEventListener('click', closeAdvancedSearch);
 
@@ -8036,9 +7940,6 @@ await loadRecommendationsView();
                 document.querySelectorAll('[data-nav]').forEach(el => el.addEventListener('click', () => { toggleDrawer(true); navigateTo(el.getAttribute('data-nav')); }));
                 document.getElementById('drawerProfileLink')?.addEventListener('click', () => { toggleDrawer(true); navigateTo('profile'); });
                 document.getElementById('logoutDrawerBtn')?.addEventListener('click', () => { toggleDrawer(true); if (isUserLoggedIn()) handleLogout(); else renderAuthModalState('main'); });
-                document.getElementById('profileLoginTriggerBtn')?.addEventListener('click', () => renderAuthModalState('main'));
-                document.getElementById('profileLogoutBtn')?.addEventListener('click', handleLogout);
-                document.getElementById('profileDeleteAccountBtn')?.addEventListener('click', handleDeleteAccount);
                 
                 document.getElementById('headerNotifBtn')?.addEventListener('click', () => navigateTo('notifications'));
                 document.getElementById('markAllReadBtn')?.addEventListener('click', markAllNotificationsRead);
