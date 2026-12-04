@@ -5519,7 +5519,7 @@
                     const safeTitle = escapeHtml(item.title);
                     
                     html += `<div class="manhwa-card" data-mid="${item.id}" onclick="openDetails('${item.id}')">
-                        <div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><div class="badges-container"><span class="card-badge">${escapeHtml(item.status || 'مستمرة')}</span>${item.isNew ? '<span class="badge-new">جديد</span>' : ''}</div></div>
+                        <div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><div class="badges-container"><span class="card-badge">${escapeHtml(item.status || 'مستمرة')}</span>${isNewBadgeActive(item) ? '<span class="badge-new">جديد</span>' : ''}</div></div>
                         <div class="manhwa-info"><div class="manhwa-title" title="${safeTitle}">${safeTitle}</div><div class="manhwa-sub-info"><span class="manhwa-chap">${lastChap}</span><span><i class="fa-solid fa-star" style="color:#f1c40f; font-size:0.5rem;"></i> ${ratingDisplay}</span></div></div>
                     </div>`;
                 });
@@ -5535,7 +5535,7 @@
                     const safeTitle = escapeHtml(item.title);
                     
                     html += `<div class="manhwa-horizontal-card" data-mid="${item.id}" onclick="openDetails('${item.id}')">
-                        <div class="horiz-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><div class="badges-container"><span class="card-badge">${escapeHtml(item.status || 'مستمرة')}</span>${item.isNew ? '<span class="badge-new">جديد</span>' : ''}</div></div>
+                        <div class="horiz-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><div class="badges-container"><span class="card-badge">${escapeHtml(item.status || 'مستمرة')}</span>${isNewBadgeActive(item) ? '<span class="badge-new">جديد</span>' : ''}</div></div>
                         <div class="horiz-details"><div><div class="horiz-title">${safeTitle}</div><div class="horiz-categories">${cats}</div></div><div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${lastChap}</span><span>${escapeHtml(item.type || 'مانهوا كورية')}</span><span><i class="fa-solid fa-star" style="color:#f1c40f;"></i> ${ratingDisplay}</span></div></div>
                     </div>`;
                 });
@@ -5562,7 +5562,7 @@
                 if (query && !(item.title || '').toLowerCase().includes(query)) return false;
                 if (activeFilters.type !== 'all' && item.type !== activeFilters.type) return false;
                 if (activeFilters.status !== 'all') {
-                    if (activeFilters.status === 'جديد') { if (!item.isNew) return false; }
+                    if (activeFilters.status === 'جديد') { if (!isNewBadgeActive(item)) return false; }
                     else { if (item.status !== activeFilters.status) return false; }
                 }
                 if (activeFilters.categories.length > 0 && !activeFilters.categories.some(cat => (item.categories || []).includes(cat))) return false;
@@ -5832,6 +5832,11 @@ await loadRecommendationsView();
         }
 
         function goBackFromLegal() { navigateTo(lastLegalSourceView || 'home'); }
+        function isNewBadgeActive(item) {
+            if (!item || !item.isNew) return false;
+            if (!item.new_badge_at) return false;
+            return (Date.now() - new Date(item.new_badge_at).getTime()) < 30 * 3600 * 1000;
+        }
         function renderGridSimple(items, elementId) {
             const grid = document.getElementById(elementId); if (!grid) return;
             grid.innerHTML = items.length === 0 ? '<p class="empty-state-text" style="grid-column:1/-1;">لا توجد أعمال.</p>' : '';
@@ -5840,7 +5845,7 @@ await loadRecommendationsView();
                 const chaps = item.chapters || [];
                 const rawLastNum = chaps.length ? Math.max(...chaps.map(c => parseFloat(c.num) || 0)) : 0;
                 const lastChap = rawLastNum > 0 ? `الفصل ${formatChapterNum(rawLastNum)}` : 'قريباً';
-                grid.innerHTML += `<div class="manhwa-card" data-mid="${item.id}" onclick="openDetails('${item.id}')"><div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><span class="card-badge" style="position:absolute; top:3px; right:3px;">${escapeHtml(item.status || 'مستمرة')}</span></div><div class="manhwa-info"><div class="manhwa-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div><div class="manhwa-sub-info"><span class="manhwa-chap">${lastChap}</span><span><i class="fa-solid fa-star" style="color:#f1c40f; font-size:0.5rem;"></i> ${ratingDisplay}</span></div></div></div>`; 
+                grid.innerHTML += `<div class="manhwa-card" data-mid="${item.id}" onclick="openDetails('${item.id}')"><div class="manhwa-img-wrap"><img src="${escapeHtml(item.cover)}" loading="lazy" decoding="async"><span class="card-badge" style="position:absolute; top:3px; right:3px;">${escapeHtml(item.status || 'مستمرة')}</span>${isNewBadgeActive(item) ? '<span class="badge-new" style="position:absolute; top:3px; left:3px;">جديد</span>' : ''}</div><div class="manhwa-info"><div class="manhwa-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div><div class="manhwa-sub-info"><span class="manhwa-chap">${lastChap}</span><span><i class="fa-solid fa-star" style="color:#f1c40f; font-size:0.5rem;"></i> ${ratingDisplay}</span></div></div></div>`; 
             });
         }
 
