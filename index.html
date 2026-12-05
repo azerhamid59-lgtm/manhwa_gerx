@@ -843,8 +843,8 @@
         .rec-dice-meta { color: var(--text-secondary); font-size: 0.78rem; margin-top: 4px; }
         .rec-dice-rate { color: #f5c518; font-weight: 800; font-size: 0.85rem; margin-top: 7px; }
         .rec-dice-btns { display: flex; gap: 10px; margin-top: 12px; }
-        .rec-dice-btn { flex: 1; padding: 12px 8px; border-radius: 999px; font-family: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
-        .rec-dice-btn.main { background: var(--accent); color: #fff; border: none; }
+        .rec-dice-btn { flex: 1; padding: 10px 6px; border-radius: 999px; font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .rec-dice-btn.main { background: var(--accent); color: #fff; border: none; flex: 1.25; }
         .rec-dice-btn.ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text-primary); }
         .rec-ucard { flex: 0 0 262px; width: 262px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
         .rec-ucard-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
@@ -862,7 +862,7 @@
         .rec-random-btn { display: block; width: calc(100% - 24px); margin: 18px 12px 6px; padding: 13px; background: transparent; border: 1.5px dashed var(--accent); color: var(--accent); border-radius: 14px; font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
         .rec-slide-desc { font-size: 0.8rem; color: rgba(255,255,255,0.88); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 12px; }
         .rec-slide-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
-        .rec-dots { display: flex; justify-content: center; gap: 6px; padding: 10px 0 2px; }
+        .rec-dots { display: flex; justify-content: center; gap: 6px; padding: 10px 0 2px; direction: ltr; }
         .rec-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--border); border: none; padding: 0; cursor: pointer; transition: all 0.3s; }
         .rec-dot.active { width: 20px; background: var(--accent); }
         .maintenance-timer-box { direction: ltr; display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
@@ -2524,7 +2524,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.220.0';
+        const MG_WEB_VERSION = '1.221.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6333,6 +6333,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.221.0', t: 'اتجاه نقاط البانر مع اتجاه الصور، وأزرار اكتشاف طبيعية، وصياغة عربية صحيحة لعدد الفصول' },
             { v: '1.220.0', t: 'توصيات المستخدمين قبل اكتشف عشوائياً، وقسم الاكتشاف في صندوق بعنوانه، والتقييم يعرض تقييم العمل الحقيقي' },
             { v: '1.219.0', t: 'زيادة عرض البانر المتحرك قليلاً لعرض الصورة بشكل أوسع' },
             { v: '1.218.0', t: 'بانر أطول، اكتشاف عشوائي مصمم، وتوصيات المستخدمين مع مشاركة توصيتك من صفحة العمل' },
@@ -6729,7 +6730,7 @@
         let _recAnim = null;
         function mgRecAnimateTo(target, dur) { const s = document.getElementById('recSlider'); if (!s) return; if (_recAnim) cancelAnimationFrame(_recAnim); const start = s.scrollLeft; const dist = target - start; if (!dist) { mgRecSyncDots(); return; } const t0 = performance.now(); s.style.scrollSnapType = 'none'; const step = (t) => { const p = Math.min(1, (t - t0) / dur); const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; s.scrollLeft = start + dist * e; if (p < 1) { _recAnim = requestAnimationFrame(step); } else { _recAnim = null; s.style.scrollSnapType = ''; mgRecSyncDots(); } }; _recAnim = requestAnimationFrame(step); }
         function mgRecGoTo(idx, slow) { const s = document.getElementById('recSlider'); if (!s) return; mgRecAnimateTo(idx * s.clientWidth, slow ? 1500 : 650); }
-        function mgRecPaintDice(m) { window._recDiceId = m.id; const img = document.getElementById('recDiceImg'); if (img) img.src = m.cover || ''; const n = document.getElementById('recDiceName'); if (n) n.textContent = m.title || ''; const cats = (m.categories || []).slice(0, 3).join(' • '); const chCount = (m.chapters || []).length; const meta = document.getElementById('recDiceMeta'); if (meta) meta.textContent = [cats, chCount ? chCount + ' فصلاً' : ''].filter(Boolean).join(' • '); const r = document.getElementById('recDiceRate'); if (r) r.innerHTML = '<i class="fa-solid fa-star"></i> ' + (m.rating_count > 0 ? (parseFloat(m.rating_average) || 0).toFixed(1) : '0.0') + '/10'; }
+        function mgRecPaintDice(m) { window._recDiceId = m.id; const img = document.getElementById('recDiceImg'); if (img) img.src = m.cover || ''; const n = document.getElementById('recDiceName'); if (n) n.textContent = m.title || ''; const cats = (m.categories || []).slice(0, 3).join(' • '); const chCount = (m.chapters || []).length; const chTxt = chCount === 2 ? 'فصلان' : (chCount ? chCount + ' ' + (chCount === 1 ? 'فصل' : (chCount >= 3 && chCount <= 10 ? 'فصول' : 'فصلاً')) : ''); const meta = document.getElementById('recDiceMeta'); if (meta) meta.textContent = [cats, chTxt].filter(Boolean).join(' • '); const r = document.getElementById('recDiceRate'); if (r) r.innerHTML = '<i class="fa-solid fa-star"></i> ' + (m.rating_count > 0 ? (parseFloat(m.rating_average) || 0).toFixed(1) : '0.0') + '/10'; }
         function mgRecRoll() { const pool = (currentManhwaList || []).filter(m => { try { return mgWorkVisible(m); } catch (e) { return true; } }); if (!pool.length) return; let pick = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && pick.id === window._recDiceId) pick = pool[(pool.indexOf(pick) + 1) % pool.length]; mgRecPaintDice(pick); }
         function mgOpenDice() { if (window._recDiceId) openDetails(window._recDiceId); }
         let _recSheetRating = 0, _recSheetExisting = null;
