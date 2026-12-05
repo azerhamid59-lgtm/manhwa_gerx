@@ -2539,21 +2539,21 @@
             _mgUpdateBusy = true;
             try {
                 const info = await AppP.getInfo();
-                const cur = parseInt(info.build, 10) || 0;
+                const curVer = String(info.version || '0.0.0');
                 let upd = window._mgApkUpdate;
                 if (!upd && db) {
-                    try { const { data, error } = await db.from('app_settings').select('apk_version_code, apk_size, apk_date, apk_notes, apk_url').eq('id', 1).single();
-                        if (!error && data) { upd = { code: data.apk_version_code || 0, size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' }; window._mgApkUpdate = upd; } } catch (e) {}
+                    try { const { data, error } = await db.from('app_settings').select('apk_update_enabled, apk_version, apk_size, apk_date, apk_notes, apk_url').eq('id', 1).single();
+                        if (!error && data) { upd = { enabled: data.apk_update_enabled === true, version: data.apk_version || '', size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' }; window._mgApkUpdate = upd; } } catch (e) {}
                 }
                 if (!upd) { flashBtn('تعذر التحقق، حاول لاحقاً'); return; }
-                if ((parseInt(upd.code, 10) || 0) > cur && upd.url) { mgShowApkUpdate(upd); }
+                if (upd.enabled && upd.version && upd.url && mgVerCmp(upd.version, curVer) > 0) { mgShowApkUpdate(upd); }
                 else if (manual) { flashBtn('أنت على أحدث نسخة ✓'); }
             } catch (e) { flashBtn('تعذر التحقق، حاول لاحقاً'); }
             finally { _mgUpdateBusy = false; }
         }
         function mgShowApkUpdate(upd) {
             const o = document.getElementById('apkUpdateOverlay'); if (!o) return;
-            document.getElementById('apkUpdVersion').textContent = upd.code;
+            document.getElementById('apkUpdVersion').textContent = upd.version;
             const sizeRow = document.getElementById('apkUpdSizeRow');
             if (upd.size) { document.getElementById('apkUpdSize').textContent = upd.size; sizeRow.style.display = ''; } else sizeRow.style.display = 'none';
             const dateRow = document.getElementById('apkUpdDateRow');
@@ -2570,7 +2570,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.223.0';
+        const MG_WEB_VERSION = '1.224.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5504,7 +5504,7 @@
                     }
                     
                     if (data.app_version) { mgApplyPanelVersion(data.app_version); }
-                    window._mgApkUpdate = { code: data.apk_version_code || 0, size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' };
+                    window._mgApkUpdate = { enabled: data.apk_update_enabled === true, version: data.apk_version || '', size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' };
                     
                     if (data.welcome_message) {
                         const lastWelcome = localStorage.getItem('mg_last_welcome_msg::' + _notifIdentity);
@@ -6381,6 +6381,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.224.0', t: 'إصدار التحديث بصيغة 1.0.1 وقسم تحديثات مستقل في اللوحة مع مفتاح تشغيل وإيقاف' },
             { v: '1.223.0', t: 'واجهة تحديث التطبيق المصممة بتحكم كامل من لوحة الإدارة' },
             { v: '1.222.0', t: 'زخارف الأعضاء في التوصيات، وقسم أعمال مشابهة، والتحديثات للإدارة فقط' },
             { v: '1.221.0', t: 'اتجاه نقاط البانر مع اتجاه الصور، وأزرار اكتشاف طبيعية، وصياغة عربية صحيحة لعدد الفصول' },
