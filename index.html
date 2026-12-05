@@ -279,6 +279,7 @@
         .pf-daily .ss { color: var(--text-secondary); font-size: 0.76rem; margin-top: 2px; line-height: 1.55; }
         .pf-claim-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 7px 16px; font-family: inherit; font-weight: 800; font-size: 0.8rem; cursor: pointer; flex: 0 0 auto; }
         .pf-claim-btn:disabled { background: var(--surface-2); color: var(--text-secondary); cursor: default; }
+        .ad-msg-line { min-height: 20px; margin: 8px 2px 2px; font-size: 0.8rem; line-height: 1.7; color: var(--text-secondary); text-align: center; }
         .pf-task-card { background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 16px; padding: 13px 14px; margin-top: 10px; }
         .pf-task-card.ready { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
         .pf-task-card .top { display: flex; align-items: center; gap: 10px; }
@@ -1608,12 +1609,6 @@
                 </div>
                 <div class="wlt-promo-msg" id="promoMsg"></div>
             </div>
-            <div class="wlt-promo" id="adRewardCard" style="display:none;">
-                <div class="wlt-promo-t"><i class="fa-solid fa-circle-play"></i>اكسب عملات مجانية</div>
-                <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.7; margin-bottom:10px;">شاهد إعلاناً قصيراً واكسب <b style="color:var(--text-primary);">10 عملات</b> تُضاف إلى رصيدك تلقائياً بعد اكتمال المشاهدة.</div>
-                <button class="wlt-promo-btn" id="adRewardBtn" onclick="mgWatchAdForCoins()" style="width:100%;">شاهد إعلاناً واكسب 10 عملات</button>
-                <div class="wlt-promo-msg" id="adRewardMsg"></div>
-            </div>
             <div class="wlt-sec-row"><span class="wlt-sec-t">سجل العمليات</span><button class="wlt-clear-btn" id="walletClearBtn" style="display:none;" onclick="pfClearPurchaseLog()"><i class="fa-solid fa-trash-can"></i> حذف السجل</button></div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletMoreWrap"></div>
@@ -2576,7 +2571,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.226.0';
+        const MG_WEB_VERSION = '1.227.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3099,7 +3094,6 @@
         function pfRelTime(iso) { try { return formatRelativeArabicTime(iso); } catch (e) { return ''; } }
 
         async function loadWalletView() {
-            try { mgAdRenderState(); } catch (e) {}
             const balEl = document.getElementById('walletBalances');
             const noteEl = document.getElementById('walletAdminNote');
             const ledEl = document.getElementById('walletLedger');
@@ -3137,44 +3131,126 @@
 
         const MG_ADMOB_REWARDED_UNIT = 'ca-app-pub-1712180047616153/4901183209';
         const MG_ADMOB_TEST_UNIT = 'ca-app-pub-3940256099942544/5224354917';
-        const MG_ADMOB_TESTING = true;
+        const MG_ADMOB_TESTING = false;
         const MG_AD_COINS = 10, MG_AD_DAILY_CAP = 5;
-        let mgAdBusy = false, mgAdListenerSet = false, mgAdFlash = '';
-        function mgAdDayKey() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
-        function mgAdCountToday() { try { const o = JSON.parse(localStorage.getItem('mg_ad_rewards::' + (currentUser ? currentUser.id : 'guest')) || '{}'); return o.day === mgAdDayKey() ? (o.count || 0) : 0; } catch (e) { return 0; } }
-        function mgAdBumpCount() { try { localStorage.setItem('mg_ad_rewards::' + (currentUser ? currentUser.id : 'guest'), JSON.stringify({ day: mgAdDayKey(), count: mgAdCountToday() + 1 })); } catch (e) {} }
-        function mgAdRenderState() {
-            const btn = document.getElementById('adRewardBtn'), msg = document.getElementById('adRewardMsg');
-            if (!btn) return;
-            const card = document.getElementById('adRewardCard');
-            const hasPlugin = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob);
-            if (card) card.style.display = hasPlugin ? '' : 'none';
-            if (!hasPlugin) return;
-            const left = MG_AD_DAILY_CAP - mgAdCountToday();
-            if (!currentUser) { btn.disabled = false; btn.textContent = 'سجل الدخول لتكسب العملات'; if (msg) msg.textContent = ''; }
-            else if (left <= 0) { btn.disabled = true; btn.textContent = 'وصلت للحد اليومي'; if (msg) msg.textContent = 'شاهدت 5 إعلانات اليوم — عد غداً للمزيد.'; }
-            else if (!mgAdBusy) { btn.disabled = false; btn.textContent = 'شاهد إعلاناً واكسب 10 عملات'; if (msg) msg.textContent = mgAdFlash || ('المتبقي اليوم: ' + left + ' من ' + MG_AD_DAILY_CAP); }
+        const MG_AD_MILESTONES = [
+            { t: 10, gems: 0, title: 'شاهد 10 إعلانات' },
+            { t: 15, gems: 0, title: 'شاهد 15 إعلاناً' },
+            { t: 25, gems: 0, title: 'شاهد 25 إعلاناً' },
+            { t: 40, gems: 10, title: 'شاهد 40 إعلاناً' },
+            { t: 50, gems: 20, title: 'شاهد 50 إعلاناً' }
+        ];
+        let _mgAdState = null, _mgAdBusy = false, _mgAdListenerSet = false, _mgAdRewardHandled = false, _mgAdFlash = '';
+
+        function mgAdsDailyCardHtml() {
+            const st = _mgAdState;
+            if (!st) return '<div class="wlt-empty">تعذر تحميل مهام الإعلانات.<br><button class="wlt-more" style="margin-top:12px;" onclick="loadTasksPage()">إعادة المحاولة</button></div>';
+            const today = st.today_count || 0;
+            const pct = Math.min(100, Math.round((today / MG_AD_DAILY_CAP) * 100));
+            const isAdmin = !!(_pfTasksState && _pfTasksState.is_admin);
+            let end;
+            if (isAdmin) end = '<span class="pf-task-pct">' + pct + '%</span>';
+            else if (today >= MG_AD_DAILY_CAP) end = '<span class="pf-task-done-wrap"><i class="fa-solid fa-circle-check"></i> اكتملت اليوم</span>';
+            else if (_mgAdBusy) end = '<button class="pf-claim-btn" disabled>جارٍ التحميل…</button>';
+            else end = '<button class="pf-claim-btn" onclick="mgWatchAdForCoins()">مشاهدة إعلان</button>';
+            return '<div class="pf-task-card' + (today >= MG_AD_DAILY_CAP ? ' claimed' : '') + '"><div class="top"><div class="pf-task-ic"><i class="fa-solid fa-circle-play"></i></div><span class="tt">شاهد الإعلانات</span><span class="pf-task-chip">' + today + ' / ' + MG_AD_DAILY_CAP + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bot"><div class="rw"><span><i class="fa-solid fa-coins"></i> ' + MG_AD_COINS + ' لكل إعلان</span></div><div class="end">' + end + '</div></div></div>'
+                + '<div class="ad-msg-line" id="adMsgLine">' + (_mgAdFlash || 'شاهد إعلاناً قصيراً حتى النهاية وتُضاف مكافأتك إلى رصيدك فوراً.') + '</div>';
         }
-        async function mgWatchAdForCoins() {
-            const msg = document.getElementById('adRewardMsg'), btn = document.getElementById('adRewardBtn');
-            if (!currentUser) { navigateTo('profile'); return; }
-            if (mgAdBusy) return;
-            if (mgAdCountToday() >= MG_AD_DAILY_CAP) { mgAdRenderState(); return; }
-            const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-            if (!P) { if (msg) msg.textContent = 'الإعلانات متاحة داخل التطبيق فقط.'; return; }
-            mgAdBusy = true; mgAdFlash = '';
-            if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تحميل الإعلان…'; }
-            if (msg) msg.textContent = '';
+
+        function mgAdsMilestonesHtml() {
+            const st = _mgAdState;
+            if (!st) return '';
+            const life = st.lifetime_count || 0;
+            const claimed = st.claimed_milestones || [];
+            const isAdmin = !!(_pfTasksState && _pfTasksState.is_admin);
+            let html = '<div class="pf-items-sec">مهام الإعلانات · ' + claimed.length + ' / ' + MG_AD_MILESTONES.length + '</div>';
+            html += MG_AD_MILESTONES.map(m => {
+                const pct = Math.min(100, Math.round((life / m.t) * 100));
+                const done = claimed.includes(m.t);
+                const ready = !isAdmin && !done && life >= m.t;
+                const rw = '<span><i class="fa-solid fa-coins"></i> ' + m.t + '</span>' + (m.gems ? '<span class="gm"><i class="fa-solid fa-gem"></i> ' + m.gems + '</span>' : '');
+                const end = done
+                    ? '<span class="pf-task-done-wrap"><i class="fa-solid fa-circle-check"></i> تم الاستلام</span>'
+                    : ready
+                        ? '<button class="pf-claim-btn" onclick="mgClaimAdMilestone(' + m.t + ', this)">استلام</button>'
+                        : '<span class="pf-task-pct">' + pct + '%</span>';
+                return '<div class="pf-task-card' + (done ? ' claimed' : '') + (ready ? ' ready' : '') + '"><div class="top"><div class="pf-task-ic"><i class="fa-solid fa-clapperboard"></i></div><span class="tt">' + m.title + '</span><span class="pf-task-chip">' + life.toLocaleString('en-US') + ' / ' + m.t + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bot"><div class="rw">' + rw + '</div><div class="end">' + end + '</div></div></div>';
+            }).join('');
+            return html;
+        }
+
+        async function mgAdClaimReward() {
+            _mgAdRewardHandled = true;
             try {
-                if (!mgAdListenerSet) { mgAdListenerSet = true;
-                    P.addListener('rewardedEarned', () => { mgAdBumpCount(); mgAdFlash = 'أحسنت! ستضاف 10 عملات إلى رصيدك خلال لحظات.'; mgAdBusy = false; mgAdRenderState(); setTimeout(() => { try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); if (document.getElementById('walletView').classList.contains('active')) loadWalletView(); } catch (e) {} }, 5000); });
-                    P.addListener('rewardedClosed', (d) => { if (d && d.result === 'show_failed') mgAdFlash = 'تعذر عرض الإعلان، حاول لاحقاً.'; mgAdBusy = false; mgAdRenderState(); });
+                const { data, error } = await db.rpc('claim_ad_reward');
+                if (error) throw error;
+                if (data && data.applied) {
+                    if (_mgAdState) { _mgAdState.today_count = data.today_count; _mgAdState.lifetime_count = data.lifetime_count; }
+                    _mgAdFlash = data.today_count >= MG_AD_DAILY_CAP
+                        ? 'رائع! أكملتَ إعلانات اليوم الخمسة — أُضيفت 10 عملات إلى رصيدك. عد غداً للمزيد.'
+                        : 'أحسنت! أُضيفت 10 عملات إلى رصيدك — إعلانات اليوم: ' + data.today_count + ' من ' + MG_AD_DAILY_CAP + '.';
+                    try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); } catch (e) {}
+                } else if (data && data.cap_reached) {
+                    if (_mgAdState) _mgAdState.today_count = data.today_count;
+                    _mgAdFlash = 'بلغتَ حدّ اليوم: 5 إعلانات — تتجدد المكافآت غداً.';
+                } else if (data && data.too_fast) {
+                    _mgAdFlash = 'تمهّل قليلاً بين كل إعلان والذي يليه.';
+                } else if (data && data.is_admin) {
+                    _mgAdFlash = 'حساب الإدارة لا يجمع مكافآت الإعلانات.';
+                } else {
+                    _mgAdFlash = 'تعذّرت إضافة المكافأة — حاول مجدداً.';
+                }
+            } catch (e) { _mgAdFlash = 'تعذّرت إضافة المكافأة — تحقق من الاتصال وحاول مجدداً.'; }
+            _mgAdBusy = false;
+            pfRenderTasks();
+        }
+
+        async function mgWatchAdForCoins() {
+            if (!currentUser) { navigateTo('profile'); return; }
+            if (_mgAdBusy) return;
+            const st = _mgAdState || { today_count: 0 };
+            if ((st.today_count || 0) >= MG_AD_DAILY_CAP) { _mgAdFlash = 'أكملتَ إعلانات اليوم الخمسة — تتجدد المكافآت غداً.'; pfRenderTasks(); return; }
+            const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+            if (!P) { _mgAdFlash = 'الإعلانات متاحة داخل تطبيق الهاتف فقط.'; pfRenderTasks(); return; }
+            _mgAdBusy = true; _mgAdRewardHandled = false; _mgAdFlash = 'جارٍ تحميل الإعلان…';
+            pfRenderTasks();
+            try {
+                if (!_mgAdListenerSet) { _mgAdListenerSet = true;
+                    P.addListener('rewardedEarned', () => { mgAdClaimReward(); });
+                    P.addListener('rewardedClosed', (d) => {
+                        if (_mgAdRewardHandled) return;
+                        _mgAdBusy = false;
+                        _mgAdFlash = (d && d.result === 'show_failed')
+                            ? 'تعذّر عرض الإعلان — حاول بعد قليل.'
+                            : 'أُغلق الإعلان قبل اكتماله — شاهد الإعلان حتى النهاية لتحصل على المكافأة.';
+                        pfRenderTasks();
+                    });
                 }
                 await P.initialize();
                 await P.loadRewarded({ adUnitId: MG_ADMOB_TESTING ? MG_ADMOB_TEST_UNIT : MG_ADMOB_REWARDED_UNIT, userId: currentUser.id, customData: 'mg_coins_v1' });
                 await P.showRewarded();
-            } catch (e) { mgAdFlash = 'لا توجد إعلانات متاحة الآن، حاول بعد قليل.'; mgAdBusy = false; mgAdRenderState(); }
+            } catch (e) {
+                if (!_mgAdRewardHandled) { _mgAdBusy = false; _mgAdFlash = 'لا توجد إعلانات متاحة الآن — حاول بعد قليل.'; pfRenderTasks(); }
+            }
         }
+
+        async function mgClaimAdMilestone(t, btn) {
+            if (btn) { btn.disabled = true; btn.textContent = '…'; }
+            try {
+                const { data, error } = await db.rpc('claim_ad_milestone', { p_threshold: t });
+                if (error) throw error;
+                if (data && data.applied) {
+                    if (_mgAdState) _mgAdState.claimed_milestones = (_mgAdState.claimed_milestones || []).concat([t]);
+                    _mgAdFlash = 'استلمتَ ' + data.coins + ' عملة' + (data.gems ? ' و' + data.gems + ' جوهرة' : '') + ' — أُضيفت إلى رصيدك.';
+                    try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); } catch (e) {}
+                } else if (data && data.already_claimed) _mgAdFlash = 'استلمتَ مكافأة هذه المهمة من قبل.';
+                else if (data && data.not_reached) _mgAdFlash = 'لم تبلغ هذا العدد من الإعلانات بعد.';
+                else if (data && data.is_admin) _mgAdFlash = 'حساب الإدارة لا يجمع مكافآت الإعلانات.';
+                else _mgAdFlash = 'تعذّر الاستلام — حاول مجدداً.';
+            } catch (e) { _mgAdFlash = 'تعذّر الاستلام — حاول مجدداً.'; }
+            pfRenderTasks();
+        }
+
         async function pfRedeemPromo() {
             const inp = document.getElementById('promoInput');
             const msg = document.getElementById('promoMsg');
@@ -3410,12 +3486,15 @@
             if (!currentUser) { root.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لعرض المهام.</div>'; return; }
             root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
             try {
-                const [mainRes, dailyRes] = await Promise.all([
+                const [mainRes, dailyRes, adRes] = await Promise.all([
                     db.rpc('get_tasks_state'),
-                    db.rpc('get_daily_tasks_state')
+                    db.rpc('get_daily_tasks_state'),
+                    db.rpc('get_ad_state')
                 ]);
                 if (mainRes.error) throw mainRes.error;
                 _pfTasksState = mainRes.data;
+                _mgAdState = (!adRes.error && adRes.data && !adRes.data.error) ? adRes.data : null;
+                _mgAdFlash = '';
                 _pfDailyTasksState = (!dailyRes.error && dailyRes.data && dailyRes.data.ok) ? dailyRes.data : { ok: false };
                 pfRenderTasks();
             } catch (e) { root.innerHTML = '<div class="wlt-empty">تعذر تحميل المهام.<br><button class="wlt-more" style="margin-top:14px;" onclick="loadTasksPage()">إعادة المحاولة</button></div>'; }
@@ -3465,6 +3544,7 @@
                     return `<div class="pf-task-card${tk.claimed ? ' claimed' : ''}${ready ? ' ready' : ''}"><div class="top"><div class="pf-task-ic"><i class="fa-solid ${pfEsc(tk.icon || 'fa-gift')}"></i></div><span class="tt">${pfEsc(tk.title_ar)}</span><span class="pf-task-chip">${cur.toLocaleString('en-US')} / ${tgt.toLocaleString('en-US')}${isMin ? ' د' : ''}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="bot"><div class="rw">${rw}</div><div class="end">${end}</div></div></div>`;
                 }).join('');
             }
+            html += mgAdsDailyCardHtml();
             html += `<div class="pf-items-sec">مهام الإنجاز · ${claimedCount} / ${tasks.length}</div>`;
             html += tasks.map(tk => {
                 const pct = Math.min(100, Math.round(((tk.value || 0) / Math.max(1, tk.target)) * 100));
@@ -3477,6 +3557,7 @@
                         : `<span class="pf-task-pct">${pct}%</span>`;
                 return `<div class="pf-task-card${tk.claimed ? ' claimed' : ''}${ready ? ' ready' : ''}"><div class="top"><div class="pf-task-ic"><i class="fa-solid ${pfTaskIcon(tk.key)}"></i></div><span class="tt">${pfEsc(tk.title)}</span><span class="pf-task-chip">${(tk.value || 0).toLocaleString('en-US')} / ${tk.target.toLocaleString('en-US')}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="bot"><div class="rw">${rw}</div><div class="end">${end}</div></div></div>`;
             }).join('');
+            html += mgAdsMilestonesHtml();
             root.innerHTML = html;
         }
 
@@ -6428,6 +6509,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.227.0', t: 'مهام الإعلانات في صفحة المهام: حتى 5 إعلانات يومياً بمكافأة 10 عملات عن كل إعلان تُضاف فوراً، ومهام دائمة حتى 50 إعلاناً بعملات وجواهر' },
             { v: '1.226.0', t: 'بطاقة الإعلانات تظهر فقط في البناءات التي تحمل مكوّن الإعلانات' },
             { v: '1.225.0', t: 'إعلانات بمكافأة في المحفظة: شاهد إعلاناً واكسب عملات (تتطلب البناء 33)' },
             { v: '1.224.0', t: 'إصدار التحديث بصيغة 1.0.1 وقسم تحديثات مستقل في اللوحة مع مفتاح تشغيل وإيقاف' },
