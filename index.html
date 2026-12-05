@@ -818,6 +818,22 @@
         .legal-content li { line-height: 1.6; }
         .legal-content div { white-space: pre-wrap; }
 
+        .rec-slider-wrap { margin-bottom: 4px; }
+        .rec-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; direction: ltr; }
+        .rec-slider::-webkit-scrollbar { display: none; }
+        .rec-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; height: 218px; overflow: hidden; direction: rtl; background: var(--bg-card); }
+        .rec-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+        .rec-slide-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,8,0.95) 0%, rgba(5,5,8,0.55) 42%, rgba(5,5,8,0.05) 68%, rgba(5,5,8,0.22) 100%); }
+        .rec-slide-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 14px 12px; color: #fff; }
+        .rec-slide-title { font-size: 1.18rem; font-weight: 800; margin-bottom: 5px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rec-slide-meta { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; margin-bottom: 6px; }
+        .rec-slide-cat { background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+        .rec-slide-rate { color: #f5c518; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+        .rec-slide-desc { font-size: 0.76rem; color: rgba(255,255,255,0.85); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 10px; }
+        .rec-slide-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+        .rec-dots { display: flex; justify-content: center; gap: 6px; padding: 10px 0 2px; }
+        .rec-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--border); border: none; padding: 0; cursor: pointer; transition: all 0.3s; }
+        .rec-dot.active { width: 20px; background: var(--accent); }
         .maintenance-timer-box { direction: ltr; display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
         .timer-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 15px; display: flex; flex-direction: column; align-items: center; min-width: 70px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         .timer-val { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
@@ -1178,7 +1194,7 @@
             <div id="searchResultsContainer"></div>
         </div>
         
-        <div id="recommendationsView" class="view"><div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:30px 20px; text-align:center;"><h3 style="font-size:1.1rem; margin-bottom:8px;">التوصيات</h3><p style="color:var(--text-secondary); font-size:0.8rem;">قريباً...</p></div></div>
+        <div id="recommendationsView" class="view"></div>
         
         <div id="favView" class="view">
             <h3 class="section-title"><i class="fa-solid fa-bookmark"></i> المفضلة ومكتبتي</h3>
@@ -2466,7 +2482,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.215.0';
+        const MG_WEB_VERSION = '1.216.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6275,6 +6291,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.216.0', t: 'صفحة توصيات جديدة: بانر متحرك بمختارات الإدارة وأقسام شخصية حسب قراءاتك' },
             { v: '1.215.0', t: 'تصحيح اتجاه قراءة مؤقت الصيانة (من اليسار إلى اليمين)' },
             { v: '1.214.0', t: 'تحديث الصفحات القانونية داخل التطبيق إلى أحدث نسخة' },
             { v: '1.213.0', t: 'روابط حول التطبيق في صناديق مستقلة والبريد داخلها' },
@@ -6661,24 +6678,81 @@
 
 
 
+        let _recAutoTimer = null, _recResumeTimer = null;
+        function mgRecStopAuto() { if (_recAutoTimer) { clearInterval(_recAutoTimer); _recAutoTimer = null; } if (_recResumeTimer) { clearTimeout(_recResumeTimer); _recResumeTimer = null; } }
+        function mgRecGoTo(idx) { const s = document.getElementById('recSlider'); if (!s) return; s.scrollTo({ left: idx * s.clientWidth, behavior: 'smooth' }); }
+        function mgRecSyncDots() { const s = document.getElementById('recSlider'); if (!s) return; const idx = Math.round(Math.abs(s.scrollLeft) / Math.max(1, s.clientWidth)); document.querySelectorAll('.rec-dot').forEach((d, i) => d.classList.toggle('active', i === idx)); }
+        function mgRecStartAuto() {
+            if (_recAutoTimer) clearInterval(_recAutoTimer); _recAutoTimer = null;
+            if (document.documentElement.dataset.power === 'saver') return;
+            const s0 = document.getElementById('recSlider'); if (!s0 || s0.children.length < 2) return;
+            _recAutoTimer = setInterval(() => {
+                const sl = document.getElementById('recSlider');
+                if (!sl) { mgRecStopAuto(); return; }
+                if (!document.getElementById('recommendationsView').classList.contains('active') || document.hidden) return;
+                const idx = Math.round(Math.abs(sl.scrollLeft) / Math.max(1, sl.clientWidth));
+                mgRecGoTo((idx + 1) % sl.children.length);
+            }, 5000);
+        }
         async function loadRecommendationsView() {
-                const recContainer = document.getElementById('recommendationsView');
+            const recContainer = document.getElementById('recommendationsView');
+            mgRecStopAuto();
             recContainer.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التوصيات...</div>';
             try {
-                const { data: recData, error } = await db.from('recommendations').select('manhwa_id');
-                if (!error && recData) {
-                    await fetchManhwaFromDB();
-                    const recIds = recData.map(r => r.manhwa_id);
-                    const recommendedItems = currentManhwaList.filter(m => recIds.includes(m.id));
-                    
-                    if (recommendedItems.length === 0) {
-                        recContainer.innerHTML = '<p class="empty-state-text">لا توجد توصيات حالياً.</p>';
-                    } else {
-                        recContainer.innerHTML = '<h3 class="section-title" style="margin-bottom: 16px;"><i class="fa-solid fa-wand-magic-sparkles"></i> مقترحة لك</h3><div id="recGridContainer"></div>';
-                        renderGridIntoContainer(recommendedItems, document.getElementById('recGridContainer'), true); 
-                    }
-                } else {
-                    recContainer.innerHTML = '<p class="empty-state-text">تعذر تحميل التوصيات.</p>';
+                await fetchManhwaFromDB();
+                const catalog = (currentManhwaList || []).slice();
+                let adminPicks = [];
+                if (db) {
+                    const { data: recData, error: recErr } = await db.from('recommendations').select('manhwa_id');
+                    if (!recErr && recData) { const ids = recData.map(r => r.manhwa_id); adminPicks = ids.map(id => catalog.find(m => m.id === id)).filter(Boolean); }
+                }
+                let libRows = []; const histIds = new Set();
+                if (currentUser && db) {
+                    const [libRes, histRes] = await Promise.all([
+                        db.from('user_library').select('manhwa_id, list_type').eq('user_id', currentUser.id),
+                        db.from('reading_history').select('manhwa_id').eq('user_id', currentUser.id).limit(300)
+                    ]);
+                    if (libRes && !libRes.error && libRes.data) libRows = libRes.data;
+                    if (histRes && !histRes.error && histRes.data) histRes.data.forEach(r => histIds.add(r.manhwa_id));
+                }
+                const inLib = new Set(libRows.map(r => r.manhwa_id));
+                const catScore = {};
+                const weights = { favorite: 3, completed: 3, reading: 2, want_to_read: 1 };
+                libRows.forEach(r => { const w = catalog.find(m => m.id === r.manhwa_id); const wt = weights[r.list_type] || 0; if (w && wt) (w.categories || []).forEach(c => { catScore[c] = (catScore[c] || 0) + wt; }); });
+                histIds.forEach(id => { const w = catalog.find(m => m.id === id); if (w) (w.categories || []).forEach(c => { catScore[c] = (catScore[c] || 0) + 1; }); });
+                const topCats = Object.entries(catScore).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => e[0]);
+                const byRating = (a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
+                const byViews = (a, b) => (parseInt(b.views, 10) || 0) - (parseInt(a.views, 10) || 0);
+                const used = new Set(adminPicks.map(m => m.id));
+                const sections = [];
+                topCats.forEach(cat => {
+                    const items = catalog.filter(m => !used.has(m.id) && !inLib.has(m.id) && !histIds.has(m.id) && (m.categories || []).includes(cat)).sort(byRating).slice(0, 12);
+                    if (items.length >= 2) { items.forEach(m => used.add(m.id)); sections.push({ icon: 'fa-solid fa-heart', title: 'لأنك تقرأ ' + cat, items }); }
+                });
+                const topRated = catalog.filter(m => !used.has(m.id)).sort(byRating).slice(0, 12);
+                if (topRated.length) { sections.push({ icon: 'fa-solid fa-star', title: 'الأعلى تقييماً', items: topRated }); }
+                const mostViewed = catalog.filter(m => !used.has(m.id)).sort(byViews).slice(0, 12);
+                if (mostViewed.length) { sections.push({ icon: 'fa-solid fa-fire', title: 'الأكثر مشاهدة', items: mostViewed }); }
+                let html = '';
+                if (adminPicks.length) {
+                    html += '<div class="rec-slider-wrap"><div class="rec-slider" id="recSlider">' + adminPicks.map(m => {
+                        const cat = (m.categories && m.categories[0]) || '';
+                        const rate = (m.rating !== null && m.rating !== undefined && m.rating !== '') ? String(m.rating) : '';
+                        return '<div class="rec-slide"><img src="' + pfEsc(m.cover || '') + '" alt="" loading="lazy"><div class="rec-slide-shade"></div><div class="rec-slide-body"><div class="rec-slide-title">' + pfEsc(m.title || '') + '</div><div class="rec-slide-meta">' + (cat ? '<span class="rec-slide-cat">' + pfEsc(cat) + '</span>' : '') + (rate ? '<span class="rec-slide-rate"><i class="fa-solid fa-star"></i> ' + pfEsc(rate) + '</span>' : '') + '</div>' + (m.description ? '<p class="rec-slide-desc">' + pfEsc(m.description) + '</p>' : '') + '<button class="rec-slide-btn" onclick="openDetails(\'' + m.id + '\')">اكتشف العمل</button></div></div>';
+                    }).join('') + '</div><div class="rec-dots">' + adminPicks.map((m, i) => '<button class="rec-dot' + (i === 0 ? ' active' : '') + '" data-rec-dot="' + i + '" aria-label="شريحة ' + (i + 1) + '"></button>').join('') + '</div></div>';
+                }
+                if (!currentUser) html += '<div style="padding: 12px 14px 0; text-align: center; color: var(--text-secondary); font-size: 0.8rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent);"></i> سجّل الدخول لتفعيل التوصيات الشخصية المبنية على قراءاتك</div>';
+                sections.forEach((sec, i) => { html += '<div style="padding: 14px 12px 0;"><h3 class="section-title" style="margin-bottom: 12px;"><i class="' + sec.icon + '"></i> ' + pfEsc(sec.title) + '</h3><div id="recSec_' + i + '"></div></div>'; });
+                if (!adminPicks.length && !sections.length) { recContainer.innerHTML = '<p class="empty-state-text">لا توجد توصيات حالياً.</p>'; return; }
+                recContainer.innerHTML = html;
+                sections.forEach((sec, i) => { const el = document.getElementById('recSec_' + i); if (el) renderGridIntoContainer(sec.items, el); });
+                const slider = document.getElementById('recSlider');
+                if (slider) {
+                    slider.addEventListener('scroll', () => mgRecSyncDots(), { passive: true });
+                    slider.addEventListener('pointerdown', () => { mgRecStopAuto(); try { slider.scrollTo({ left: slider.scrollLeft, behavior: 'auto' }); } catch (e) {} }, { passive: true });
+                    slider.addEventListener('pointerup', () => { if (_recResumeTimer) clearTimeout(_recResumeTimer); _recResumeTimer = setTimeout(mgRecStartAuto, 6000); }, { passive: true });
+                    document.querySelectorAll('.rec-dot').forEach(d => d.addEventListener('click', () => { mgRecStopAuto(); mgRecGoTo(parseInt(d.dataset.recDot, 10) || 0); if (_recResumeTimer) clearTimeout(_recResumeTimer); _recResumeTimer = setTimeout(mgRecStartAuto, 6000); }));
+                    mgRecStartAuto();
                 }
             } catch (err) {
                 recContainer.innerHTML = '<p class="empty-state-text">حدث خطأ.</p>';
