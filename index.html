@@ -818,7 +818,7 @@
         .legal-content li { line-height: 1.6; }
         .legal-content div { white-space: pre-wrap; }
 
-        .maintenance-timer-box { display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
+        .maintenance-timer-box { direction: ltr; display: flex; gap: 15px; justify-content: center; margin-top: 20px; }
         .timer-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 15px; display: flex; flex-direction: column; align-items: center; min-width: 70px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
         .timer-val { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
         .timer-label { font-size: 0.7rem; color: var(--text-secondary); font-weight: 700; margin-top: 4px; }
@@ -2466,7 +2466,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.214.0';
+        const MG_WEB_VERSION = '1.215.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6275,6 +6275,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.215.0', t: 'تصحيح اتجاه قراءة مؤقت الصيانة (من اليسار إلى اليمين)' },
             { v: '1.214.0', t: 'تحديث الصفحات القانونية داخل التطبيق إلى أحدث نسخة' },
             { v: '1.213.0', t: 'روابط حول التطبيق في صناديق مستقلة والبريد داخلها' },
             { v: '1.212.0', t: 'تنظيم وتنسيق صفحة حول التطبيق' },
