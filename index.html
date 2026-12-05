@@ -821,19 +821,46 @@
         .rec-slider-wrap { padding: 12px 12px 0; margin-bottom: 4px; }
         .rec-slider { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; direction: ltr; border-radius: 18px; }
         .rec-slider::-webkit-scrollbar { display: none; }
-        .rec-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; height: 218px; overflow: hidden; direction: rtl; background: var(--bg-card); }
+        .rec-slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; height: 296px; overflow: hidden; direction: rtl; background: var(--bg-card); }
         .rec-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
         .rec-slide-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,8,0.95) 0%, rgba(5,5,8,0.55) 42%, rgba(5,5,8,0.05) 68%, rgba(5,5,8,0.22) 100%); }
-        .rec-slide-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 14px 12px; color: #fff; }
-        .rec-slide-title { font-size: 1.18rem; font-weight: 800; margin-bottom: 5px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .rec-slide-meta { display: flex; align-items: center; gap: 8px; font-size: 0.72rem; margin-bottom: 6px; }
+        .rec-slide-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 16px 16px; color: #fff; }
+        .rec-slide-title { font-size: 1.32rem; font-weight: 800; margin-bottom: 5px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rec-slide-meta { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; margin-bottom: 8px; }
         .rec-slide-cat { background: rgba(255,255,255,0.16); padding: 3px 10px; border-radius: 999px; font-weight: 700; }
         .rec-slide-rate { color: #f5c518; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; background: rgba(0,0,0,0.45); padding: 3px 10px; border-radius: 999px; }
         .rec-hrow { display: flex; gap: 10px; overflow-x: auto; padding: 2px 12px 10px; scrollbar-width: none; }
         .rec-hrow::-webkit-scrollbar { display: none; }
         .rec-hcard { flex: 0 0 122px; width: 122px; }
+        .rec-dice { margin: 20px 12px 0; }
+        .rec-dice-media { position: relative; height: 168px; border-radius: 16px; overflow: hidden; background: var(--bg-card); }
+        .rec-dice-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+        .rec-dice-chip { position: absolute; bottom: 10px; inset-inline-start: 10px; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
+        .rec-dice-head { font-size: 1.25rem; font-weight: 800; margin-top: 14px; }
+        .rec-dice-sub { color: var(--text-secondary); font-size: 0.82rem; margin: 4px 0 12px; }
+        .rec-dice-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+        .rec-dice-name { font-size: 1.05rem; font-weight: 800; }
+        .rec-dice-meta { color: var(--text-secondary); font-size: 0.78rem; margin-top: 4px; }
+        .rec-dice-rate { color: #f5c518; font-weight: 800; font-size: 0.85rem; margin-top: 7px; }
+        .rec-dice-btns { display: flex; gap: 10px; margin-top: 12px; }
+        .rec-dice-btn { flex: 1; padding: 12px 8px; border-radius: 999px; font-family: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+        .rec-dice-btn.main { background: var(--accent); color: #fff; border: none; }
+        .rec-dice-btn.ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text-primary); }
+        .rec-ucard { flex: 0 0 262px; width: 262px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; }
+        .rec-ucard-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
+        .rec-ucard-cover { width: 46px; height: 60px; border-radius: 8px; object-fit: cover; flex: none; background: var(--surface-2); }
+        .rec-ucard-htext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+        .rec-ucard-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .rec-ucard-rate { color: #f5c518; background: rgba(245,197,24,0.12); font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .rec-ucard-note { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+        .rec-ucard-user { display: flex; align-items: center; gap: 7px; }
+        .rec-ucard-user img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: var(--surface-2); }
+        .rec-ucard-user span { font-size: 0.75rem; font-weight: 700; }
+        .rec-rate-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+        .rec-rate-num { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); font-family: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+        .rec-rate-num.active { background: var(--accent); border-color: var(--accent); color: #fff; }
         .rec-random-btn { display: block; width: calc(100% - 24px); margin: 18px 12px 6px; padding: 13px; background: transparent; border: 1.5px dashed var(--accent); color: var(--accent); border-radius: 14px; font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
-        .rec-slide-desc { font-size: 0.76rem; color: rgba(255,255,255,0.85); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 10px; }
+        .rec-slide-desc { font-size: 0.8rem; color: rgba(255,255,255,0.88); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 12px; }
         .rec-slide-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
         .rec-dots { display: flex; justify-content: center; gap: 6px; padding: 10px 0 2px; }
         .rec-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--border); border: none; padding: 0; cursor: pointer; transition: all 0.3s; }
@@ -1015,6 +1042,16 @@
     <div class="guest-gate-overlay" id="guestGateOverlay"><div class="guest-gate-box"><h3 id="guestGateTitle">تنبيه</h3><p id="guestGateMessage">عذراً، يجب عليك تسجيل الدخول للاستمرار.</p><div class="guest-gate-actions"><button class="btn-gate-login" onclick="closeGuestGateModal(); renderAuthModalState('main');">تسجيل الدخول</button><button class="btn-gate-cancel" onclick="closeGuestGateModal();">إلغاء</button></div></div></div>
     
     <div class="options-modal-overlay" id="optionsModalOverlay"><div class="options-modal-box" id="optionsModalContentBox"></div></div>
+    <div class="options-modal-overlay" id="recSheetOverlay" style="display:none;" onclick="if(event.target===this) mgCloseRecSheet()"><div class="options-modal-box">
+        <h3 style="margin:0 0 4px; font-size:1rem;">شارك توصيتك</h3>
+        <p id="recSheetWork" style="margin:0 0 12px; color:var(--text-secondary); font-size:0.8rem;"></p>
+        <div style="font-size:0.82rem; font-weight:700;">تقييمك للعمل (من 10)</div>
+        <div class="rec-rate-row" id="recRateRow"></div>
+        <textarea id="recNoteInput" maxlength="200" placeholder="اكتب ملاحظتك عن العمل (اختياري)..." style="width:100%; min-height:74px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; color:var(--text-primary); font-family:inherit; font-size:0.85rem; padding:10px; resize:vertical; box-sizing:border-box;"></textarea>
+        <button class="btn-apply" id="recSubmitBtn" onclick="mgSubmitRec()" style="width:100%; margin-top:12px; flex:none;">نشر التوصية</button>
+        <button class="btn-reset" id="recDeleteBtn" onclick="mgDeleteRec()" style="width:100%; margin-top:8px; display:none; color:#e5484d; flex:none;">حذف توصيتي</button>
+        <button class="btn-reset" onclick="mgCloseRecSheet()" style="width:100%; margin-top:8px; flex:none;">إلغاء</button>
+    </div></div>
     
     <div class="report-modal-overlay" id="reportModalOverlay"><div class="options-modal-box"><h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 14px;">سبب الإبلاغ عن التعليق</h4><button class="option-item-btn" onclick="submitReportReason('السب والشتم')"><i class="fa-solid fa-triangle-exclamation"></i> السب والشتم</button><button class="option-item-btn" onclick="submitReportReason('التنمر والإهانة')"><i class="fa-solid fa-face-angry"></i> التنمر والإهانة</button><button class="option-item-btn" onclick="submitReportReason('التمييز والكراهية')"><i class="fa-solid fa-ban"></i> التمييز والكراهية</button><button class="option-item-btn" onclick="submitReportReason('التحرش')"><i class="fa-solid fa-user-slash"></i> التحرش</button><button class="option-item-btn" onclick="submitReportReason('التهديد')"><i class="fa-solid fa-skull"></i> التهديد</button><button class="option-item-btn" onclick="submitReportReason('سبام أو محتوى مزعج')"><i class="fa-solid fa-bullhorn"></i> سبام أو محتوى مزعج</button><button class="option-item-btn" onclick="submitReportReason('حرق أحداث')"><i class="fa-solid fa-eye-slash"></i> حرق أحداث (Spoiler)</button><button class="option-item-btn" onclick="submitReportReason('سبب آخر')"><i class="fa-solid fa-circle-question"></i> سبب آخر</button><button class="btn-reset" id="cancelReportBtn" style="width:100%; margin-top:6px; padding:10px;">إلغاء</button></div></div>
     
@@ -1846,6 +1883,7 @@
                         <button class="action-card-btn-new" id="btnRatingModalOpen"><i class="fa-solid fa-star"></i><span>تقييمك</span></button>
                         <button class="action-card-btn-new" id="btnOpenCommentsPage"><i class="fa-solid fa-comment-dots"></i><span>التعليقات</span></button>
                     </div>
+                    <button class="action-card-btn-new" id="btnShareRec" style="flex-direction: row; justify-content: center; width: calc(100% - 32px); margin: 0 16px 14px;"><i class="fa-solid fa-bullhorn"></i><span id="btnShareRecLabel">شارك توصيتك</span></button>
                     <div class="stats-box-new">
                         <div class="stat-col-new"><div class="stat-row-top"><i class="fa-solid fa-eye"></i><span class="stat-val-new" id="viewsCount">0</span></div><div class="stat-row-bottom"><span class="stat-label-new">مشاهدات</span></div></div>
                         <div class="stat-col-new"><div class="stat-row-top"><i class="fa-solid fa-book-open"></i><span class="stat-val-new" id="totalChaptersCount">0</span></div><div class="stat-row-bottom"><span class="stat-label-new">عدد الفصول</span></div></div>
@@ -2486,7 +2524,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.217.0';
+        const MG_WEB_VERSION = '1.218.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6295,6 +6333,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.218.0', t: 'بانر أطول، اكتشاف عشوائي مصمم، وتوصيات المستخدمين مع مشاركة توصيتك من صفحة العمل' },
             { v: '1.217.0', t: 'التوصيات بتصميمها الجديد: بانر مستدير وصفوف أفقية وأقسام مرتبة واكتشاف عشوائي' },
             { v: '1.216.0', t: 'صفحة توصيات جديدة: بانر متحرك بمختارات الإدارة وأقسام شخصية حسب قراءاتك' },
             { v: '1.215.0', t: 'تصحيح اتجاه قراءة مؤقت الصيانة (من اليسار إلى اليمين)' },
@@ -6688,7 +6727,43 @@
         let _recAnim = null;
         function mgRecAnimateTo(target, dur) { const s = document.getElementById('recSlider'); if (!s) return; if (_recAnim) cancelAnimationFrame(_recAnim); const start = s.scrollLeft; const dist = target - start; if (!dist) { mgRecSyncDots(); return; } const t0 = performance.now(); s.style.scrollSnapType = 'none'; const step = (t) => { const p = Math.min(1, (t - t0) / dur); const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; s.scrollLeft = start + dist * e; if (p < 1) { _recAnim = requestAnimationFrame(step); } else { _recAnim = null; s.style.scrollSnapType = ''; mgRecSyncDots(); } }; _recAnim = requestAnimationFrame(step); }
         function mgRecGoTo(idx, slow) { const s = document.getElementById('recSlider'); if (!s) return; mgRecAnimateTo(idx * s.clientWidth, slow ? 1500 : 650); }
-        function mgRecRandom() { const pool = (currentManhwaList || []).filter(m => { try { return mgWorkVisible(m); } catch (e) { return true; } }); if (!pool.length) return; openDetails(pool[Math.floor(Math.random() * pool.length)].id); }
+        function mgRecPaintDice(m) { window._recDiceId = m.id; const img = document.getElementById('recDiceImg'); if (img) img.src = m.cover || ''; const n = document.getElementById('recDiceName'); if (n) n.textContent = m.title || ''; const cats = (m.categories || []).slice(0, 3).join(' • '); const chCount = (m.chapters || []).length; const meta = document.getElementById('recDiceMeta'); if (meta) meta.textContent = [cats, chCount ? chCount + ' فصلاً' : ''].filter(Boolean).join(' • '); const r = document.getElementById('recDiceRate'); if (r) r.innerHTML = '<i class="fa-solid fa-star"></i> ' + (m.rating_count > 0 ? (parseFloat(m.rating_average) || 0).toFixed(1) : '0.0') + '/10'; }
+        function mgRecRoll() { const pool = (currentManhwaList || []).filter(m => { try { return mgWorkVisible(m); } catch (e) { return true; } }); if (!pool.length) return; let pick = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && pick.id === window._recDiceId) pick = pool[(pool.indexOf(pick) + 1) % pool.length]; mgRecPaintDice(pick); }
+        function mgOpenDice() { if (window._recDiceId) openDetails(window._recDiceId); }
+        let _recSheetRating = 0, _recSheetExisting = null;
+        function mgPaintRateRow() { const row = document.getElementById('recRateRow'); if (!row) return; row.innerHTML = ''; for (let n = 1; n <= 10; n++) { const b = document.createElement('button'); b.className = 'rec-rate-num' + (n === _recSheetRating ? ' active' : ''); b.textContent = n; b.onclick = () => { _recSheetRating = n; mgPaintRateRow(); }; row.appendChild(b); } }
+        function mgCloseRecSheet() { const o = document.getElementById('recSheetOverlay'); if (o) o.style.display = 'none'; }
+        async function mgOpenRecSheet() {
+            if (!currentUser) { navigateTo('profile'); return; }
+            const mid = currentOpenManhwaId; if (!mid || !db) return;
+            _recSheetRating = 0; _recSheetExisting = null;
+            const w = (currentManhwaList || []).find(m => m.id === mid);
+            document.getElementById('recSheetWork').textContent = w ? w.title : '';
+            document.getElementById('recNoteInput').value = '';
+            document.getElementById('recDeleteBtn').style.display = 'none';
+            document.getElementById('recSubmitBtn').textContent = 'نشر التوصية';
+            mgPaintRateRow();
+            document.getElementById('recSheetOverlay').style.display = 'flex';
+            try { const { data } = await db.from('user_recommendations').select('id, my_rating, note').eq('user_id', currentUser.id).eq('work_id', mid).maybeSingle();
+                if (data) { _recSheetExisting = data; _recSheetRating = data.my_rating || 0; document.getElementById('recNoteInput').value = data.note || ''; document.getElementById('recDeleteBtn').style.display = ''; document.getElementById('recSubmitBtn').textContent = 'حفظ التعديل'; mgPaintRateRow(); } } catch (e) {}
+        }
+        async function mgSubmitRec() {
+            const mid = currentOpenManhwaId; if (!mid || !currentUser || !db) return;
+            const btn = document.getElementById('recSubmitBtn');
+            if (!_recSheetRating) { const old = btn.textContent; btn.textContent = 'اختر تقييمك أولاً'; setTimeout(() => { btn.textContent = old; }, 1600); return; }
+            const note = (document.getElementById('recNoteInput').value || '').trim().slice(0, 200);
+            btn.disabled = true;
+            let err = null;
+            try {
+                if (_recSheetExisting) { const { error } = await db.from('user_recommendations').update({ my_rating: _recSheetRating, note, updated_at: new Date().toISOString() }).eq('id', _recSheetExisting.id); err = error; }
+                else { const { error } = await db.from('user_recommendations').insert({ user_id: currentUser.id, work_id: mid, my_rating: _recSheetRating, note }); err = error; }
+            } catch (e) { err = e; }
+            btn.disabled = false;
+            if (err) { const old = btn.textContent; btn.textContent = 'حدث خطأ، حاول مجدداً'; setTimeout(() => { btn.textContent = old; }, 1600); return; }
+            mgCloseRecSheet();
+            const lbl = document.getElementById('btnShareRecLabel'); if (lbl) { const old = lbl.textContent; lbl.textContent = 'تم نشر توصيتك ✓'; setTimeout(() => { lbl.textContent = old; }, 2200); }
+        }
+        async function mgDeleteRec() { if (!_recSheetExisting || !db) return; try { await db.from('user_recommendations').delete().eq('id', _recSheetExisting.id); } catch (e) {} _recSheetExisting = null; mgCloseRecSheet(); }
         function mgRecSyncDots() { const s = document.getElementById('recSlider'); if (!s) return; const idx = Math.round(Math.abs(s.scrollLeft) / Math.max(1, s.clientWidth)); document.querySelectorAll('.rec-dot').forEach((d, i) => d.classList.toggle('active', i === idx)); }
         function mgRecStartAuto() {
             if (_recAutoTimer) clearInterval(_recAutoTimer); _recAutoTimer = null;
@@ -6735,6 +6810,23 @@
                     if (libRes && !libRes.error && libRes.data) libRows = libRes.data;
                     if (histRes && !histRes.error && histRes.data) histRes.data.forEach(r => histIds.add(r.manhwa_id));
                 }
+                let userRecCards = '';
+                if (db) {
+                    try {
+                        const { data: ur, error: urErr } = await db.from('user_recommendations').select('id, user_id, work_id, my_rating, note, created_at').order('created_at', { ascending: false }).limit(12);
+                        if (!urErr && ur && ur.length) {
+                            const profMap = {};
+                            const uids = [...new Set(ur.map(r => r.user_id))];
+                            await Promise.all(uids.map(async uid => { try { const { data: p } = await db.rpc('get_public_profile', { p_user_id: uid }); const pr = Array.isArray(p) ? p[0] : p; if (pr) profMap[uid] = pr; } catch (e) {} }));
+                            userRecCards = ur.map(r => {
+                                const w = catalog.find(m => m.id === r.work_id); if (!w) return '';
+                                const pr = profMap[r.user_id] || {};
+                                const dname = pr.display_name || pr.username || 'مستخدم';
+                                return '<div class="rec-ucard" onclick="openDetails(\'' + w.id + '\')"><div class="rec-ucard-head"><img class="rec-ucard-cover" src="' + pfEsc(w.cover || '') + '" loading="lazy"><div class="rec-ucard-htext"><div class="rec-ucard-title">' + pfEsc(w.title || '') + '</div><span class="rec-ucard-rate"><i class="fa-solid fa-star"></i> ' + (parseInt(r.my_rating, 10) || 0) + '/10</span></div></div><p class="rec-ucard-note">' + pfEsc(r.note ? r.note : 'أوصى بهذا العمل') + '</p><div class="rec-ucard-user">' + (pr.avatar_url ? '<img src="' + pfEsc(pr.avatar_url) + '">' : '') + '<span>' + pfEsc(dname) + '</span></div></div>';
+                            }).join('');
+                        }
+                    } catch (e) {}
+                }
                 const inLib = new Set(libRows.map(r => r.manhwa_id));
                 const catScore = {};
                 const weights = { favorite: 3, completed: 3, reading: 2, want_to_read: 1 };
@@ -6766,10 +6858,12 @@
                 }
                 if (!currentUser) html += '<div style="padding: 12px 14px 0; text-align: center; color: var(--text-secondary); font-size: 0.8rem;"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent);"></i> سجّل الدخول لتفعيل التوصيات الشخصية المبنية على قراءاتك</div>';
                 sections.forEach((sec, i) => { html += '<div style="padding-top: 14px;"><h3 class="section-title" style="margin: 0 12px 12px;"><i class="' + sec.icon + '"></i> ' + pfEsc(sec.title) + '</h3><div class="rec-hrow" id="recSec_' + i + '"></div></div>'; });
-                html += '<button class="rec-random-btn" onclick="mgRecRandom()"><i class="fa-solid fa-dice"></i> اكتشف عشوائياً</button>';
+                if (catalog.length) html += '<div class="rec-dice"><div class="rec-dice-media"><img id="recDiceImg" alt=""><span class="rec-dice-chip"><i class="fa-solid fa-dice"></i> اقتراح عشوائي</span></div><div class="rec-dice-head">اكتشف عملك القادم</div><p class="rec-dice-sub">دعنا نختار لك عملاً جديداً من مكتبة Manhwa Gerx</p><div class="rec-dice-panel"><div class="rec-dice-name" id="recDiceName">—</div><div class="rec-dice-meta" id="recDiceMeta">—</div><div class="rec-dice-rate" id="recDiceRate"></div></div><div class="rec-dice-btns"><button class="rec-dice-btn main" onclick="mgRecRoll()"><i class="fa-solid fa-shuffle"></i> اكتشف عملاً آخر</button><button class="rec-dice-btn ghost" onclick="mgOpenDice()">عرض التفاصيل</button></div></div>';
+                if (userRecCards) html += '<div style="padding-top: 14px;"><h3 class="section-title" style="margin: 0 12px 12px;"><i class="fa-solid fa-users"></i> توصيات المستخدمين</h3><div class="rec-hrow">' + userRecCards + '</div></div>';
                 if (!adminPicks.length && !sections.length) { recContainer.innerHTML = '<p class="empty-state-text">لا توجد توصيات حالياً.</p>'; return; }
                 recContainer.innerHTML = html;
                 sections.forEach((sec, i) => { const el = document.getElementById('recSec_' + i); if (el) mgRenderHRow(sec.items, el); });
+                if (catalog.length) mgRecRoll();
                 const slider = document.getElementById('recSlider');
                 if (slider) {
                     slider.addEventListener('scroll', () => mgRecSyncDots(), { passive: true });
@@ -7768,6 +7862,7 @@ await loadRecommendationsView();
 
             initChaptersSection(item);
             document.getElementById('btnOpenCommentsPage').onclick = () => openCommentsPageForWork(item.id);
+            document.getElementById('btnShareRec').onclick = () => mgOpenRecSheet();
             document.getElementById('btnReportWork').onclick = () => { document.getElementById('reportWorkModalOverlay').style.display = 'flex'; };
             window.scrollTo(0, 0);
         }
