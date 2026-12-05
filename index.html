@@ -1608,7 +1608,7 @@
                 </div>
                 <div class="wlt-promo-msg" id="promoMsg"></div>
             </div>
-            <div class="wlt-promo">
+            <div class="wlt-promo" id="adRewardCard" style="display:none;">
                 <div class="wlt-promo-t"><i class="fa-solid fa-circle-play"></i>اكسب عملات مجانية</div>
                 <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.7; margin-bottom:10px;">شاهد إعلاناً قصيراً واكسب <b style="color:var(--text-primary);">10 عملات</b> تُضاف إلى رصيدك تلقائياً بعد اكتمال المشاهدة.</div>
                 <button class="wlt-promo-btn" id="adRewardBtn" onclick="mgWatchAdForCoins()" style="width:100%;">شاهد إعلاناً واكسب 10 عملات</button>
@@ -2576,7 +2576,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.225.0';
+        const MG_WEB_VERSION = '1.226.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3146,6 +3146,10 @@
         function mgAdRenderState() {
             const btn = document.getElementById('adRewardBtn'), msg = document.getElementById('adRewardMsg');
             if (!btn) return;
+            const card = document.getElementById('adRewardCard');
+            const hasPlugin = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob);
+            if (card) card.style.display = hasPlugin ? '' : 'none';
+            if (!hasPlugin) return;
             const left = MG_AD_DAILY_CAP - mgAdCountToday();
             if (!currentUser) { btn.disabled = false; btn.textContent = 'سجل الدخول لتكسب العملات'; if (msg) msg.textContent = ''; }
             else if (left <= 0) { btn.disabled = true; btn.textContent = 'وصلت للحد اليومي'; if (msg) msg.textContent = 'شاهدت 5 إعلانات اليوم — عد غداً للمزيد.'; }
@@ -6424,6 +6428,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.226.0', t: 'بطاقة الإعلانات تظهر فقط في البناءات التي تحمل مكوّن الإعلانات' },
             { v: '1.225.0', t: 'إعلانات بمكافأة في المحفظة: شاهد إعلاناً واكسب عملات (تتطلب البناء 33)' },
             { v: '1.224.0', t: 'إصدار التحديث بصيغة 1.0.1 وقسم تحديثات مستقل في اللوحة مع مفتاح تشغيل وإيقاف' },
             { v: '1.223.0', t: 'واجهة تحديث التطبيق المصممة بتحكم كامل من لوحة الإدارة' },
