@@ -1608,6 +1608,12 @@
                 </div>
                 <div class="wlt-promo-msg" id="promoMsg"></div>
             </div>
+            <div class="wlt-promo">
+                <div class="wlt-promo-t"><i class="fa-solid fa-circle-play"></i>اكسب عملات مجانية</div>
+                <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.7; margin-bottom:10px;">شاهد إعلاناً قصيراً واكسب <b style="color:var(--text-primary);">10 عملات</b> تُضاف إلى رصيدك تلقائياً بعد اكتمال المشاهدة.</div>
+                <button class="wlt-promo-btn" id="adRewardBtn" onclick="mgWatchAdForCoins()" style="width:100%;">شاهد إعلاناً واكسب 10 عملات</button>
+                <div class="wlt-promo-msg" id="adRewardMsg"></div>
+            </div>
             <div class="wlt-sec-row"><span class="wlt-sec-t">سجل العمليات</span><button class="wlt-clear-btn" id="walletClearBtn" style="display:none;" onclick="pfClearPurchaseLog()"><i class="fa-solid fa-trash-can"></i> حذف السجل</button></div>
             <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletMoreWrap"></div>
@@ -2570,7 +2576,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.224.0';
+        const MG_WEB_VERSION = '1.225.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3093,6 +3099,7 @@
         function pfRelTime(iso) { try { return formatRelativeArabicTime(iso); } catch (e) { return ''; } }
 
         async function loadWalletView() {
+            try { mgAdRenderState(); } catch (e) {}
             const balEl = document.getElementById('walletBalances');
             const noteEl = document.getElementById('walletAdminNote');
             const ledEl = document.getElementById('walletLedger');
@@ -3128,6 +3135,42 @@
             await walletLoadLedger(true);
         }
 
+        const MG_ADMOB_REWARDED_UNIT = 'ca-app-pub-1712180047616153/4901183209';
+        const MG_ADMOB_TEST_UNIT = 'ca-app-pub-3940256099942544/5224354917';
+        const MG_ADMOB_TESTING = true;
+        const MG_AD_COINS = 10, MG_AD_DAILY_CAP = 5;
+        let mgAdBusy = false, mgAdListenerSet = false, mgAdFlash = '';
+        function mgAdDayKey() { try { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Algiers' }); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+        function mgAdCountToday() { try { const o = JSON.parse(localStorage.getItem('mg_ad_rewards::' + (currentUser ? currentUser.id : 'guest')) || '{}'); return o.day === mgAdDayKey() ? (o.count || 0) : 0; } catch (e) { return 0; } }
+        function mgAdBumpCount() { try { localStorage.setItem('mg_ad_rewards::' + (currentUser ? currentUser.id : 'guest'), JSON.stringify({ day: mgAdDayKey(), count: mgAdCountToday() + 1 })); } catch (e) {} }
+        function mgAdRenderState() {
+            const btn = document.getElementById('adRewardBtn'), msg = document.getElementById('adRewardMsg');
+            if (!btn) return;
+            const left = MG_AD_DAILY_CAP - mgAdCountToday();
+            if (!currentUser) { btn.disabled = false; btn.textContent = 'سجل الدخول لتكسب العملات'; if (msg) msg.textContent = ''; }
+            else if (left <= 0) { btn.disabled = true; btn.textContent = 'وصلت للحد اليومي'; if (msg) msg.textContent = 'شاهدت 5 إعلانات اليوم — عد غداً للمزيد.'; }
+            else if (!mgAdBusy) { btn.disabled = false; btn.textContent = 'شاهد إعلاناً واكسب 10 عملات'; if (msg) msg.textContent = mgAdFlash || ('المتبقي اليوم: ' + left + ' من ' + MG_AD_DAILY_CAP); }
+        }
+        async function mgWatchAdForCoins() {
+            const msg = document.getElementById('adRewardMsg'), btn = document.getElementById('adRewardBtn');
+            if (!currentUser) { navigateTo('profile'); return; }
+            if (mgAdBusy) return;
+            if (mgAdCountToday() >= MG_AD_DAILY_CAP) { mgAdRenderState(); return; }
+            const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+            if (!P) { if (msg) msg.textContent = 'الإعلانات متاحة داخل التطبيق فقط.'; return; }
+            mgAdBusy = true; mgAdFlash = '';
+            if (btn) { btn.disabled = true; btn.textContent = 'جارٍ تحميل الإعلان…'; }
+            if (msg) msg.textContent = '';
+            try {
+                if (!mgAdListenerSet) { mgAdListenerSet = true;
+                    P.addListener('rewardedEarned', () => { mgAdBumpCount(); mgAdFlash = 'أحسنت! ستضاف 10 عملات إلى رصيدك خلال لحظات.'; mgAdBusy = false; mgAdRenderState(); setTimeout(() => { try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); if (document.getElementById('walletView').classList.contains('active')) loadWalletView(); } catch (e) {} }, 5000); });
+                    P.addListener('rewardedClosed', (d) => { if (d && d.result === 'show_failed') mgAdFlash = 'تعذر عرض الإعلان، حاول لاحقاً.'; mgAdBusy = false; mgAdRenderState(); });
+                }
+                await P.initialize();
+                await P.loadRewarded({ adUnitId: MG_ADMOB_TESTING ? MG_ADMOB_TEST_UNIT : MG_ADMOB_REWARDED_UNIT, userId: currentUser.id, customData: 'mg_coins_v1' });
+                await P.showRewarded();
+            } catch (e) { mgAdFlash = 'لا توجد إعلانات متاحة الآن، حاول بعد قليل.'; mgAdBusy = false; mgAdRenderState(); }
+        }
         async function pfRedeemPromo() {
             const inp = document.getElementById('promoInput');
             const msg = document.getElementById('promoMsg');
@@ -6381,6 +6424,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.225.0', t: 'إعلانات بمكافأة في المحفظة: شاهد إعلاناً واكسب عملات (تتطلب البناء 33)' },
             { v: '1.224.0', t: 'إصدار التحديث بصيغة 1.0.1 وقسم تحديثات مستقل في اللوحة مع مفتاح تشغيل وإيقاف' },
             { v: '1.223.0', t: 'واجهة تحديث التطبيق المصممة بتحكم كامل من لوحة الإدارة' },
             { v: '1.222.0', t: 'زخارف الأعضاء في التوصيات، وقسم أعمال مشابهة، والتحديثات للإدارة فقط' },
