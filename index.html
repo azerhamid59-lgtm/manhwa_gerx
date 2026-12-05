@@ -2466,7 +2466,7 @@
             } catch (e) { /* فشل صامت */ }
             _mgUpdateBusy = false;
         }
-        const MG_WEB_VERSION = '1.213.0';
+        const MG_WEB_VERSION = '1.214.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6275,6 +6275,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.214.0', t: 'تحديث الصفحات القانونية داخل التطبيق إلى أحدث نسخة' },
             { v: '1.213.0', t: 'روابط حول التطبيق في صناديق مستقلة والبريد داخلها' },
             { v: '1.212.0', t: 'تنظيم وتنسيق صفحة حول التطبيق' },
             { v: '1.211.0', t: 'صفحة حول التطبيق بتصميم جديد ثابت + الإصدار موحّد من لوحة الإدارة' },
