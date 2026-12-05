@@ -861,6 +861,21 @@
         .rec-rate-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
         .rec-rate-num { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-primary); font-family: inherit; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
         .rec-rate-num.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .apk-upd-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 100000; display: flex; align-items: center; justify-content: center; padding: 18px; }
+        .apk-upd-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; width: 100%; max-width: 340px; padding: 24px 18px 18px; text-align: center; max-height: 88vh; overflow-y: auto; }
+        .apk-upd-icon { width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 8px; border: 1px solid var(--border); }
+        .apk-upd-name { font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; }
+        .apk-upd-meta { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 6px 12px; margin-bottom: 14px; }
+        .apk-upd-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 0.82rem; }
+        .apk-upd-row + .apk-upd-row { border-top: 1px solid var(--border); }
+        .apk-upd-row span { color: var(--text-secondary); }
+        .apk-upd-row b { font-weight: 800; }
+        .apk-upd-notes-title { font-size: 0.85rem; font-weight: 800; text-align: start; margin-bottom: 8px; }
+        .apk-upd-notes { list-style: none; margin: 0 0 16px; padding: 0; text-align: start; }
+        .apk-upd-notes li { display: flex; gap: 8px; align-items: flex-start; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; padding: 3px 0; }
+        .apk-upd-notes li i { color: var(--accent); margin-top: 4px; font-size: 0.7rem; }
+        .apk-upd-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 13px; border-radius: 12px; font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
+        .apk-upd-must { font-size: 0.74rem; color: var(--text-secondary); margin: 10px 0 0; }
         .rec-random-btn { display: block; width: calc(100% - 24px); margin: 18px 12px 6px; padding: 13px; background: transparent; border: 1.5px dashed var(--accent); color: var(--accent); border-radius: 14px; font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; }
         .rec-slide-desc { font-size: 0.8rem; color: rgba(255,255,255,0.88); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 12px; }
         .rec-slide-btn { background: var(--accent); color: #fff; border: none; padding: 8px 18px; border-radius: 999px; font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
@@ -1053,6 +1068,21 @@
         <button class="btn-apply" id="recSubmitBtn" onclick="mgSubmitRec()" style="width:100%; margin-top:12px; flex:none;">نشر التوصية</button>
         <button class="btn-reset" id="recDeleteBtn" onclick="mgDeleteRec()" style="width:100%; margin-top:8px; display:none; color:#e5484d; flex:none;">حذف توصيتي</button>
         <button class="btn-reset" onclick="mgCloseRecSheet()" style="width:100%; margin-top:8px; flex:none;">إلغاء</button>
+    </div></div>
+    <div id="apkUpdateOverlay" class="apk-upd-overlay" style="display:none;"><div class="apk-upd-box">
+        <img src="icon.png" alt="Manhwa Gerx" class="apk-upd-icon">
+        <div class="apk-upd-name">Manhwa Gerx</div>
+        <div class="apk-upd-meta">
+            <div class="apk-upd-row"><span>الإصدار الجديد</span><b id="apkUpdVersion">—</b></div>
+            <div class="apk-upd-row" id="apkUpdSizeRow"><span>حجم التحديث</span><b id="apkUpdSize">—</b></div>
+            <div class="apk-upd-row" id="apkUpdDateRow"><span>تاريخ التحديث</span><b id="apkUpdDate">—</b></div>
+        </div>
+        <div id="apkUpdNotesWrap">
+            <div class="apk-upd-notes-title">ما الجديد في هذا التحديث</div>
+            <ul class="apk-upd-notes" id="apkUpdNotes"></ul>
+        </div>
+        <button class="apk-upd-btn" id="apkUpdBtn">تحديث التطبيق الآن</button>
+        <p class="apk-upd-must">يجب تحديث التطبيق للمتابعة</p>
     </div></div>
     
     <div class="report-modal-overlay" id="reportModalOverlay"><div class="options-modal-box"><h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 14px;">سبب الإبلاغ عن التعليق</h4><button class="option-item-btn" onclick="submitReportReason('السب والشتم')"><i class="fa-solid fa-triangle-exclamation"></i> السب والشتم</button><button class="option-item-btn" onclick="submitReportReason('التنمر والإهانة')"><i class="fa-solid fa-face-angry"></i> التنمر والإهانة</button><button class="option-item-btn" onclick="submitReportReason('التمييز والكراهية')"><i class="fa-solid fa-ban"></i> التمييز والكراهية</button><button class="option-item-btn" onclick="submitReportReason('التحرش')"><i class="fa-solid fa-user-slash"></i> التحرش</button><button class="option-item-btn" onclick="submitReportReason('التهديد')"><i class="fa-solid fa-skull"></i> التهديد</button><button class="option-item-btn" onclick="submitReportReason('سبام أو محتوى مزعج')"><i class="fa-solid fa-bullhorn"></i> سبام أو محتوى مزعج</button><button class="option-item-btn" onclick="submitReportReason('حرق أحداث')"><i class="fa-solid fa-eye-slash"></i> حرق أحداث (Spoiler)</button><button class="option-item-btn" onclick="submitReportReason('سبب آخر')"><i class="fa-solid fa-circle-question"></i> سبب آخر</button><button class="btn-reset" id="cancelReportBtn" style="width:100%; margin-top:6px; padding:10px;">إلغاء</button></div></div>
@@ -2510,22 +2540,37 @@
             try {
                 const info = await AppP.getInfo();
                 const cur = parseInt(info.build, 10) || 0;
-                const res = await fetch('https://azerhamid59-lgtm.github.io/manhwa_gerx/update.json?t=' + Date.now(), { cache: 'no-store' });
-                if (!res.ok) { flashBtn('تعذر التحقق، حاول لاحقاً'); return; }
-                const data = await res.json();
-                const latest = parseInt(data.apkVersionCode, 10) || 0;
-                if (latest > cur && data.apkUrl) {
-                    showConfirmationSheet('يتوفر تحديث جديد', (data.apkNotes || 'نسخة أحدث من التطبيق متاحة الآن.') + ' — البناء الجديد: ' + latest + '، المثبّت عندك: ' + cur, 'تنزيل التحديث', async () => {
-                        try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (Br && Br.open) await Br.open({ url: data.apkUrl }); else window.open(data.apkUrl, '_blank'); }
-                        catch (e) { try { window.open(data.apkUrl, '_blank'); } catch (e2) {} }
-                    });
-                } else if (manual) {
-                    flashBtn('أنت على أحدث نسخة ✓');
+                let upd = window._mgApkUpdate;
+                if (!upd && db) {
+                    try { const { data, error } = await db.from('app_settings').select('apk_version_code, apk_size, apk_date, apk_notes, apk_url').eq('id', 1).single();
+                        if (!error && data) { upd = { code: data.apk_version_code || 0, size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' }; window._mgApkUpdate = upd; } } catch (e) {}
                 }
+                if (!upd) { flashBtn('تعذر التحقق، حاول لاحقاً'); return; }
+                if ((parseInt(upd.code, 10) || 0) > cur && upd.url) { mgShowApkUpdate(upd); }
+                else if (manual) { flashBtn('أنت على أحدث نسخة ✓'); }
             } catch (e) { flashBtn('تعذر التحقق، حاول لاحقاً'); }
             finally { _mgUpdateBusy = false; }
         }
-        const MG_WEB_VERSION = '1.222.0';
+        function mgShowApkUpdate(upd) {
+            const o = document.getElementById('apkUpdateOverlay'); if (!o) return;
+            document.getElementById('apkUpdVersion').textContent = upd.code;
+            const sizeRow = document.getElementById('apkUpdSizeRow');
+            if (upd.size) { document.getElementById('apkUpdSize').textContent = upd.size; sizeRow.style.display = ''; } else sizeRow.style.display = 'none';
+            const dateRow = document.getElementById('apkUpdDateRow');
+            let dateTxt = '';
+            if (upd.date) { try { dateTxt = new Date(String(upd.date).slice(0, 10) + 'T00:00:00').toLocaleDateString('ar-DZ', { year: 'numeric', month: 'long', day: 'numeric' }); } catch (e) { dateTxt = String(upd.date); } }
+            if (dateTxt) { document.getElementById('apkUpdDate').textContent = dateTxt; dateRow.style.display = ''; } else dateRow.style.display = 'none';
+            const lines = String(upd.notes || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const wrap = document.getElementById('apkUpdNotesWrap');
+            if (lines.length) { document.getElementById('apkUpdNotes').innerHTML = lines.map(l => '<li><i class="fa-solid fa-circle-check"></i><span>' + pfEsc(l) + '</span></li>').join(''); wrap.style.display = ''; }
+            else wrap.style.display = 'none';
+            document.getElementById('apkUpdBtn').onclick = async () => {
+                try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (Br && Br.open) await Br.open({ url: upd.url }); else window.open(upd.url, '_blank'); }
+                catch (e) { try { window.open(upd.url, '_blank'); } catch (e2) {} }
+            };
+            o.style.display = 'flex';
+        }
+        const MG_WEB_VERSION = '1.223.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5459,6 +5504,7 @@
                     }
                     
                     if (data.app_version) { mgApplyPanelVersion(data.app_version); }
+                    window._mgApkUpdate = { code: data.apk_version_code || 0, size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' };
                     
                     if (data.welcome_message) {
                         const lastWelcome = localStorage.getItem('mg_last_welcome_msg::' + _notifIdentity);
@@ -6335,6 +6381,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.223.0', t: 'واجهة تحديث التطبيق المصممة بتحكم كامل من لوحة الإدارة' },
             { v: '1.222.0', t: 'زخارف الأعضاء في التوصيات، وقسم أعمال مشابهة، والتحديثات للإدارة فقط' },
             { v: '1.221.0', t: 'اتجاه نقاط البانر مع اتجاه الصور، وأزرار اكتشاف طبيعية، وصياغة عربية صحيحة لعدد الفصول' },
             { v: '1.220.0', t: 'توصيات المستخدمين قبل اكتشف عشوائياً، وقسم الاكتشاف في صندوق بعنوانه، والتقييم يعرض تقييم العمل الحقيقي' },
