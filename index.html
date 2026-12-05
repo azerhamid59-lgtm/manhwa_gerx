@@ -1934,10 +1934,6 @@
                     <div class="chapters-stats-bar"><span id="chapCountStatsText">إجمالي الفصول: 0</span><span id="chapReadStatsText">المكتملة: 0</span></div>
                     <div id="chaptersListInner" style="display: flex; flex-direction: column; gap: 8px;"></div>
                 </div>
-                <div id="similarWorksSection" style="display:none; padding: 6px 0 18px;">
-                    <h3 class="section-title" style="margin: 0 12px 12px;"><i class="fa-solid fa-layer-group"></i> أعمال مشابهة</h3>
-                    <div class="rec-hrow" id="similarWorksRow"></div>
-                </div>
             </div>
         </div>
 
@@ -2571,7 +2567,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.227.0';
+        const MG_WEB_VERSION = '1.228.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3146,14 +3142,16 @@
             const st = _mgAdState;
             if (!st) return '<div class="wlt-empty">تعذر تحميل مهام الإعلانات.<br><button class="wlt-more" style="margin-top:12px;" onclick="loadTasksPage()">إعادة المحاولة</button></div>';
             const today = st.today_count || 0;
-            const pct = Math.min(100, Math.round((today / MG_AD_DAILY_CAP) * 100));
+            const cap = st.today_cap || MG_AD_DAILY_CAP;
+            const per = st.today_coins || MG_AD_COINS;
+            const pct = Math.min(100, Math.round((today / cap) * 100));
             const isAdmin = !!(_pfTasksState && _pfTasksState.is_admin);
             let end;
             if (isAdmin) end = '<span class="pf-task-pct">' + pct + '%</span>';
-            else if (today >= MG_AD_DAILY_CAP) end = '<span class="pf-task-done-wrap"><i class="fa-solid fa-circle-check"></i> اكتملت اليوم</span>';
+            else if (today >= cap) end = '<span class="pf-task-done-wrap"><i class="fa-solid fa-circle-check"></i> اكتملت اليوم</span>';
             else if (_mgAdBusy) end = '<button class="pf-claim-btn" disabled>جارٍ التحميل…</button>';
             else end = '<button class="pf-claim-btn" onclick="mgWatchAdForCoins()">مشاهدة إعلان</button>';
-            return '<div class="pf-task-card' + (today >= MG_AD_DAILY_CAP ? ' claimed' : '') + '"><div class="top"><div class="pf-task-ic"><i class="fa-solid fa-circle-play"></i></div><span class="tt">شاهد الإعلانات</span><span class="pf-task-chip">' + today + ' / ' + MG_AD_DAILY_CAP + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bot"><div class="rw"><span><i class="fa-solid fa-coins"></i> ' + MG_AD_COINS + ' لكل إعلان</span></div><div class="end">' + end + '</div></div></div>'
+            return '<div class="pf-task-card' + (today >= cap ? ' claimed' : '') + '"><div class="top"><div class="pf-task-ic"><i class="fa-solid fa-circle-play"></i></div><span class="tt">شاهد الإعلانات</span><span class="pf-task-chip">' + today + ' / ' + cap + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bot"><div class="rw"><span><i class="fa-solid fa-coins"></i> ' + per + ' لكل إعلان</span></div><div class="end">' + end + '</div></div></div>'
                 + '<div class="ad-msg-line" id="adMsgLine">' + (_mgAdFlash || 'شاهد إعلاناً قصيراً حتى النهاية وتُضاف مكافأتك إلى رصيدك فوراً.') + '</div>';
         }
 
@@ -3185,14 +3183,16 @@
                 const { data, error } = await db.rpc('claim_ad_reward');
                 if (error) throw error;
                 if (data && data.applied) {
-                    if (_mgAdState) { _mgAdState.today_count = data.today_count; _mgAdState.lifetime_count = data.lifetime_count; }
-                    _mgAdFlash = data.today_count >= MG_AD_DAILY_CAP
-                        ? 'رائع! أكملتَ إعلانات اليوم الخمسة — أُضيفت 10 عملات إلى رصيدك. عد غداً للمزيد.'
-                        : 'أحسنت! أُضيفت 10 عملات إلى رصيدك — إعلانات اليوم: ' + data.today_count + ' من ' + MG_AD_DAILY_CAP + '.';
+                    const cap2 = data.today_cap || (_mgAdState && _mgAdState.today_cap) || MG_AD_DAILY_CAP;
+                    const amt = data.amount || MG_AD_COINS;
+                    if (_mgAdState) { _mgAdState.today_count = data.today_count; _mgAdState.lifetime_count = data.lifetime_count; if (data.today_cap) _mgAdState.today_cap = data.today_cap; if (data.today_coins) _mgAdState.today_coins = data.today_coins; }
+                    _mgAdFlash = data.today_count >= cap2
+                        ? 'رائع! أكملتَ إعلانات اليوم كلها — أُضيفت ' + amt + ' عملة إلى رصيدك. عد غداً للمزيد.'
+                        : 'أحسنت! أُضيفت ' + amt + ' عملة إلى رصيدك — إعلانات اليوم: ' + data.today_count + ' من ' + cap2 + '.';
                     try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); } catch (e) {}
                 } else if (data && data.cap_reached) {
                     if (_mgAdState) _mgAdState.today_count = data.today_count;
-                    _mgAdFlash = 'بلغتَ حدّ اليوم: 5 إعلانات — تتجدد المكافآت غداً.';
+                    _mgAdFlash = 'بلغتَ حدّ إعلانات اليوم — تتجدد المكافآت غداً.';
                 } else if (data && data.too_fast) {
                     _mgAdFlash = 'تمهّل قليلاً بين كل إعلان والذي يليه.';
                 } else if (data && data.is_admin) {
@@ -3209,7 +3209,7 @@
             if (!currentUser) { navigateTo('profile'); return; }
             if (_mgAdBusy) return;
             const st = _mgAdState || { today_count: 0 };
-            if ((st.today_count || 0) >= MG_AD_DAILY_CAP) { _mgAdFlash = 'أكملتَ إعلانات اليوم الخمسة — تتجدد المكافآت غداً.'; pfRenderTasks(); return; }
+            if ((st.today_count || 0) >= (st.today_cap || MG_AD_DAILY_CAP)) { _mgAdFlash = 'أكملتَ إعلانات اليوم كلها — تتجدد المكافآت غداً.'; pfRenderTasks(); return; }
             const P = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
             if (!P) { _mgAdFlash = 'الإعلانات متاحة داخل تطبيق الهاتف فقط.'; pfRenderTasks(); return; }
             _mgAdBusy = true; _mgAdRewardHandled = false; _mgAdFlash = 'جارٍ تحميل الإعلان…';
@@ -3230,7 +3230,7 @@
                 await P.loadRewarded({ adUnitId: MG_ADMOB_TESTING ? MG_ADMOB_TEST_UNIT : MG_ADMOB_REWARDED_UNIT, userId: currentUser.id, customData: 'mg_coins_v1' });
                 await P.showRewarded();
             } catch (e) {
-                if (!_mgAdRewardHandled) { _mgAdBusy = false; _mgAdFlash = 'لا توجد إعلانات متاحة الآن — حاول بعد قليل.'; pfRenderTasks(); }
+                if (!_mgAdRewardHandled) { _mgAdBusy = false; _mgAdFlash = 'تعذّر تحميل الإعلان — ' + ((e && e.message) ? e.message : 'خطأ غير معروف'); pfRenderTasks(); }
             }
         }
 
@@ -6509,6 +6509,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.228.0', t: 'مهام الإعلانات بجدول أسبوعي: عدد الإعلانات وقيمة كل إعلان يختلفان من يوم لآخر، وإزالة قسم أعمال مشابهة من صفحة العمل' },
             { v: '1.227.0', t: 'مهام الإعلانات في صفحة المهام: حتى 5 إعلانات يومياً بمكافأة 10 عملات عن كل إعلان تُضاف فوراً، ومهام دائمة حتى 50 إعلاناً بعملات وجواهر' },
             { v: '1.226.0', t: 'بطاقة الإعلانات تظهر فقط في البناءات التي تحمل مكوّن الإعلانات' },
             { v: '1.225.0', t: 'إعلانات بمكافأة في المحفظة: شاهد إعلاناً واكسب عملات (تتطلب البناء 33)' },
@@ -6915,20 +6916,6 @@
         function mgRecPaintDice(m) { window._recDiceId = m.id; const img = document.getElementById('recDiceImg'); if (img) img.src = m.cover || ''; const n = document.getElementById('recDiceName'); if (n) n.textContent = m.title || ''; const cats = (m.categories || []).slice(0, 3).join(' • '); const chCount = (m.chapters || []).length; const chTxt = chCount === 2 ? 'فصلان' : (chCount ? chCount + ' ' + (chCount === 1 ? 'فصل' : (chCount >= 3 && chCount <= 10 ? 'فصول' : 'فصلاً')) : ''); const meta = document.getElementById('recDiceMeta'); if (meta) meta.textContent = [cats, chTxt].filter(Boolean).join(' • '); const r = document.getElementById('recDiceRate'); if (r) r.innerHTML = '<i class="fa-solid fa-star"></i> ' + (m.rating_count > 0 ? (parseFloat(m.rating_average) || 0).toFixed(1) : '0.0') + '/10'; }
         function mgRecRoll() { const pool = (currentManhwaList || []).filter(m => { try { return mgWorkVisible(m); } catch (e) { return true; } }); if (!pool.length) return; let pick = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && pick.id === window._recDiceId) pick = pool[(pool.indexOf(pick) + 1) % pool.length]; mgRecPaintDice(pick); }
         function mgOpenDice() { if (window._recDiceId) openDetails(window._recDiceId); }
-        async function mgRenderSimilarWorks(item) {
-            const sec = document.getElementById('similarWorksSection'); const row = document.getElementById('similarWorksRow');
-            if (!sec || !row || !item) return;
-            sec.style.display = 'none'; row.innerHTML = '';
-            try {
-                const catalog = await fetchManhwaFromDB();
-                const myCats = new Set(item.categories || []);
-                if (!myCats.size) return;
-                const scored = (catalog || []).filter(m => m.id !== item.id).map(m => ({ m, shared: (m.categories || []).filter(c => myCats.has(c)).length })).filter(x => x.shared > 0 && mgWorkVisible(x.m)).sort((a, b) => b.shared - a.shared || (parseFloat(b.m.rating_average) || 0) - (parseFloat(a.m.rating_average) || 0)).slice(0, 12);
-                if (!scored.length) return;
-                mgRenderHRow(scored.map(x => x.m), row);
-                sec.style.display = '';
-            } catch (e) {}
-        }
         let _recSheetRating = 0, _recSheetExisting = null;
         function mgPaintRateRow() { const row = document.getElementById('recRateRow'); if (!row) return; row.innerHTML = ''; for (let n = 1; n <= 10; n++) { const b = document.createElement('button'); b.className = 'rec-rate-num' + (n === _recSheetRating ? ' active' : ''); b.textContent = n; b.onclick = () => { _recSheetRating = n; mgPaintRateRow(); }; row.appendChild(b); } }
         function mgCloseRecSheet() { const o = document.getElementById('recSheetOverlay'); if (o) o.style.display = 'none'; }
@@ -8063,7 +8050,6 @@ await loadRecommendationsView();
             initChaptersSection(item);
             document.getElementById('btnOpenCommentsPage').onclick = () => openCommentsPageForWork(item.id);
             document.getElementById('btnShareRec').onclick = () => mgOpenRecSheet();
-            mgRenderSimilarWorks(item);
             document.getElementById('btnReportWork').onclick = () => { document.getElementById('reportWorkModalOverlay').style.display = 'flex'; };
             window.scrollTo(0, 0);
         }
