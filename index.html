@@ -2587,7 +2587,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.229.0';
+        const MG_WEB_VERSION = '1.230.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3401,7 +3401,7 @@
         const _pfShowcaseCache = new Map();
         const ITEM_TYPES = [
             ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'],
-            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['title', 'الألقاب'], ['theme', 'الثيمات']
+            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['theme', 'الثيمات']
         ];
         const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
 
@@ -3435,7 +3435,7 @@
             if (nameEl0) nameEl0.dataset.scDone = '1';
             // Idempotent re-apply: scrub decorations from any previous application
             // so a forced refresh never duplicates badges or the verified icon.
-            if (nameEl0) nameEl0.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic, .pf-title-line').forEach(el => el.remove());
+            if (nameEl0) nameEl0.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
             const _avC = container.querySelector('.pf-avatar');
             if (_avC && _avC.classList.contains('pf-avatar-framed')) { _avC.classList.remove('pf-avatar-framed'); _avC.style.background = ''; _avC.style.boxShadow = ''; }
             const _dnC = container.querySelector('.pf-dname');
@@ -3464,9 +3464,6 @@
                     }
                     if (show.verified && show.role !== 'admin') {
                         nameEl.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check pf-verified-ic" title="حساب موثق"></i>');
-                    }
-                    if (show.title) {
-                        nameEl.insertAdjacentHTML('beforeend', '<span class="pf-title-line" style="display:block">' + pfEsc(show.title) + '</span>');
                     }
                 }
             } catch (e) { /* cosmetics are optional */ }
@@ -3770,7 +3767,7 @@
         function pfClearDrawerShowcase() {
             const dn = document.getElementById('drawerUsername');
             if (dn) {
-                dn.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic, .pf-title-line').forEach(el => el.remove());
+                dn.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
                 dn.style.backgroundImage = '';
                 dn.style.webkitBackgroundClip = '';
                 dn.style.backgroundClip = '';
@@ -3809,7 +3806,6 @@
                 if (show.badge && show.badge.icon) dn.insertAdjacentHTML('beforeend', ` <i class="${pfEsc(show.badge.icon)} pf-item-badge-ic" style="color:${pfEsc(show.badge.color || '#fff')}"></i>`);
                 if (show.verified && show.role !== 'admin') dn.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check pf-verified-ic"></i>');
                 if (show.role === 'admin') dn.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check" style="color:#4ade80; font-size:0.85rem;"></i>');
-                if (show.title) dn.insertAdjacentHTML('beforeend', '<span class="pf-title-line" style="display:block">' + pfEsc(show.title) + '</span>');
             }
         }
 
@@ -6532,6 +6528,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.230.0', t: 'إبقاء الألقاب محذوفة من التطبيق كما هو مقرر سابقاً' },
             { v: '1.229.0', t: 'فحص شامل: تحديث رصيد المحفظة بعد الاستلام، إظهار الألقاب في المتجر والملفات، إصلاح الإشعارات مكررة النص، زر الرجوع يغلق النوافذ المفتوحة أولاً، انتهاء الصيانة يرفع الحظر تلقائياً، وإصلاحات دقيقة أخرى' },
             { v: '1.228.0', t: 'مهام الإعلانات بجدول أسبوعي: عدد الإعلانات وقيمة كل إعلان يختلفان من يوم لآخر، وإزالة قسم أعمال مشابهة من صفحة العمل' },
             { v: '1.227.0', t: 'مهام الإعلانات في صفحة المهام: حتى 5 إعلانات يومياً بمكافأة 10 عملات عن كل إعلان تُضاف فوراً، ومهام دائمة حتى 50 إعلاناً بعملات وجواهر' },
