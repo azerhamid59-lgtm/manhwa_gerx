@@ -1086,7 +1086,7 @@
         <p class="apk-upd-must">يجب تحديث التطبيق للمتابعة</p>
     </div></div>
     
-    <div class="report-modal-overlay" id="reportModalOverlay"><div class="options-modal-box"><h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 14px;">سبب الإبلاغ عن التعليق</h4><button class="option-item-btn" onclick="submitReportReason('السب والشتم')"><i class="fa-solid fa-triangle-exclamation"></i> السب والشتم</button><button class="option-item-btn" onclick="submitReportReason('التنمر والإهانة')"><i class="fa-solid fa-face-angry"></i> التنمر والإهانة</button><button class="option-item-btn" onclick="submitReportReason('التمييز والكراهية')"><i class="fa-solid fa-ban"></i> التمييز والكراهية</button><button class="option-item-btn" onclick="submitReportReason('التحرش')"><i class="fa-solid fa-user-slash"></i> التحرش</button><button class="option-item-btn" onclick="submitReportReason('التهديد')"><i class="fa-solid fa-skull"></i> التهديد</button><button class="option-item-btn" onclick="submitReportReason('سبام أو محتوى مزعج')"><i class="fa-solid fa-bullhorn"></i> سبام أو محتوى مزعج</button><button class="option-item-btn" onclick="submitReportReason('حرق أحداث')"><i class="fa-solid fa-eye-slash"></i> حرق أحداث (Spoiler)</button><button class="option-item-btn" onclick="submitReportReason('سبب آخر')"><i class="fa-solid fa-circle-question"></i> سبب آخر</button><button class="btn-reset" id="cancelReportBtn" style="width:100%; margin-top:6px; padding:10px;">إلغاء</button></div></div>
+    <div class="report-modal-overlay" id="reportModalOverlay"><div class="options-modal-box"><h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 14px;">سبب الإبلاغ عن التعليق</h4><button class="option-item-btn" onclick="submitReportReason('السب والشتم')"><i class="fa-solid fa-triangle-exclamation"></i> السب والشتم</button><button class="option-item-btn" onclick="submitReportReason('التنمر والإهانة')"><i class="fa-solid fa-face-angry"></i> التنمر والإهانة</button><button class="option-item-btn" onclick="submitReportReason('التمييز والكراهية')"><i class="fa-solid fa-ban"></i> التمييز والكراهية</button><button class="option-item-btn" onclick="submitReportReason('التحرش')"><i class="fa-solid fa-user-slash"></i> التحرش</button><button class="option-item-btn" onclick="submitReportReason('التهديد')"><i class="fa-solid fa-skull"></i> التهديد</button><button class="option-item-btn" onclick="submitReportReason('سبام أو محتوى مزعج')"><i class="fa-solid fa-bullhorn"></i> سبام أو محتوى مزعج</button><button class="option-item-btn" onclick="submitReportReason('حرق أحداث')"><i class="fa-solid fa-eye-slash"></i> حرق أحداث (Spoiler)</button><button class="option-item-btn" onclick="submitReportReason('سبب آخر')"><i class="fa-solid fa-circle-question"></i> سبب آخر</button><div id="reportModalError" style="color:#ff5b5b; font-size:0.78rem; min-height:18px; margin-top:8px; text-align:center;"></div><button class="btn-reset" id="cancelReportBtn" style="width:100%; margin-top:6px; padding:10px;">إلغاء</button></div></div>
     
     <div class="report-modal-overlay" id="reportWorkModalOverlay">
         <div class="options-modal-box">
@@ -2220,12 +2220,31 @@
 
         // Hardware Back Button Logic
         let backButtonPressed = false;
+        function mgCloseTopOverlay() {
+            const cm = document.getElementById('confirmationBottomSheetModal');
+            if (cm && cm.classList.contains('show')) { closeConfirmationSheet(); return true; }
+            const rm = document.getElementById('reportModalOverlay');
+            if (rm && rm.style.display === 'flex') { rm.style.display = 'none'; return true; }
+            const rw = document.getElementById('reportWorkModalOverlay');
+            if (rw && rw.style.display === 'flex') { rw.style.display = 'none'; return true; }
+            const rs = document.getElementById('recSheetOverlay');
+            if (rs && rs.style.display === 'flex') { mgCloseRecSheet(); return true; }
+            const lm = document.getElementById('addToLibraryModal');
+            if (lm && lm.classList.contains('show')) { closeAddToLibraryModal(); return true; }
+            const nm = document.getElementById('newRequestModal');
+            if (nm && nm.classList.contains('show')) { nm.classList.remove('show'); setTimeout(() => { nm.style.display = 'none'; }, 300); return true; }
+            const dr = document.getElementById('sideDrawer');
+            if (dr && dr.classList.contains('open')) { toggleDrawer(true); return true; }
+            return false;
+        }
         history.pushState(null, null, location.href);
         window.onpopstate = function () {
             if (window._mgNativeBack) return;
             // Re-arm the trap WITHOUT traversing: history.go(1) triggers a second popstate,
             // which would run this handler twice per back press and break the exit logic.
             history.pushState(null, null, location.href);
+
+            if (mgCloseTopOverlay()) return;
 
             // The reader overlay is not a .view, so it must be checked before the views
             // underneath it (otherwise back while reading navigated home and left the reader open).
@@ -2269,6 +2288,7 @@
             App.addListener('backButton', () => {
                 const auth = document.getElementById('authOverlay');
                 if (auth && getComputedStyle(auth).display !== 'none') { closeAuthOverlay(); return; }
+                if (mgCloseTopOverlay()) return;
                 if (document.getElementById('readerView').classList.contains('active')) { closePdfReader(); return; }
                 const activeView = document.querySelector('.view.active');
                 if (activeView && activeView.id !== 'homeView') { navigateTo('home'); return; }
@@ -2567,7 +2587,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.228.0';
+        const MG_WEB_VERSION = '1.229.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2692,6 +2712,7 @@
             genFavoriteChapterNotifs();
             genFollowedChapterNotifs();
             applyIdentityToChrome();
+            try { updateProfileUI(); } catch (e) {}
             try {
                 const _sv = localStorage.getItem('mg_free_theme_saved::' + currentUser.id);
                 const _ak = localStorage.getItem('mg_free_theme');
@@ -2711,7 +2732,7 @@
                 av.innerHTML = src ? `<img src="${pfEsc(src)}" alt="" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">` : '<i class="fa-solid fa-user"></i>';
             }
             const dn = document.getElementById('drawerUsername');
-            if (dn && currentProfile) dn.innerText = pfDisplayName(currentProfile);
+            if (dn && currentProfile) { dn.innerText = pfDisplayName(currentProfile); delete dn.dataset.scUser; try { pfApplyDrawerShowcase(true); } catch (e) {} }
         }
 
         let _pfAchLoaded = false, _pfActLoaded = false, _pfEvaluated = false, _pfHistoryRows = null;
@@ -3187,8 +3208,8 @@
                     const amt = data.amount || MG_AD_COINS;
                     if (_mgAdState) { _mgAdState.today_count = data.today_count; _mgAdState.lifetime_count = data.lifetime_count; if (data.today_cap) _mgAdState.today_cap = data.today_cap; if (data.today_coins) _mgAdState.today_coins = data.today_coins; }
                     _mgAdFlash = data.today_count >= cap2
-                        ? 'رائع! أكملتَ إعلانات اليوم كلها — أُضيفت ' + amt + ' عملة إلى رصيدك. عد غداً للمزيد.'
-                        : 'أحسنت! أُضيفت ' + amt + ' عملة إلى رصيدك — إعلانات اليوم: ' + data.today_count + ' من ' + cap2 + '.';
+                        ? 'رائع! أكملتَ إعلانات اليوم كلها — أُضيفت ' + amt + ' ' + mgCoinWord(amt) + ' إلى رصيدك. عد غداً للمزيد.'
+                        : 'أحسنت! أُضيفت ' + amt + ' ' + mgCoinWord(amt) + ' إلى رصيدك — إعلانات اليوم: ' + data.today_count + ' من ' + cap2 + '.';
                     try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); } catch (e) {}
                 } else if (data && data.cap_reached) {
                     if (_mgAdState) _mgAdState.today_count = data.today_count;
@@ -3241,7 +3262,7 @@
                 if (error) throw error;
                 if (data && data.applied) {
                     if (_mgAdState) _mgAdState.claimed_milestones = (_mgAdState.claimed_milestones || []).concat([t]);
-                    _mgAdFlash = 'استلمتَ ' + data.coins + ' عملة' + (data.gems ? ' و' + data.gems + ' جوهرة' : '') + ' — أُضيفت إلى رصيدك.';
+                    _mgAdFlash = 'استلمتَ ' + data.coins + ' ' + mgCoinWord(data.coins) + (data.gems ? ' و' + data.gems + ' ' + mgGemWord(data.gems) : '') + ' — أُضيفت إلى رصيدك.';
                     try { _pfWalletCache = null; _pfWalletCacheAt = 0; pfLoadWalletChips(); } catch (e) {}
                 } else if (data && data.already_claimed) _mgAdFlash = 'استلمتَ مكافأة هذه المهمة من قبل.';
                 else if (data && data.not_reached) _mgAdFlash = 'لم تبلغ هذا العدد من الإعلانات بعد.';
@@ -3356,10 +3377,10 @@
         let _pfWalletCache = null;
         let _pfStatsCache = null;
 
-        async function pfLoadWalletChips() {
+        async function pfLoadWalletChips(force) {
             const el = document.getElementById('pfChipCoins');
-            if (_pfWalletCache) { if (el) el.textContent = _pfWalletCache.is_admin ? '∞' : (_pfWalletCache.coins || 0).toLocaleString('en-US'); if (Date.now() - _pfWalletCacheAt < 60000) return; }
-            else if (_pfWalletChipsLoaded || !currentUser || !db) return;
+            if (!currentUser || !db) return;
+            if (!force && _pfWalletCache) { if (el) el.textContent = _pfWalletCache.is_admin ? '∞' : (_pfWalletCache.coins || 0).toLocaleString('en-US'); if (Date.now() - _pfWalletCacheAt < 60000) return; }
             if (!el) return;
             try {
                 const { data, error } = await db.rpc('get_my_wallet');
@@ -3380,7 +3401,7 @@
         const _pfShowcaseCache = new Map();
         const ITEM_TYPES = [
             ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'],
-            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['theme', 'الثيمات']
+            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['title', 'الألقاب'], ['theme', 'الثيمات']
         ];
         const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
 
@@ -3414,7 +3435,7 @@
             if (nameEl0) nameEl0.dataset.scDone = '1';
             // Idempotent re-apply: scrub decorations from any previous application
             // so a forced refresh never duplicates badges or the verified icon.
-            if (nameEl0) nameEl0.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
+            if (nameEl0) nameEl0.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic, .pf-title-line').forEach(el => el.remove());
             const _avC = container.querySelector('.pf-avatar');
             if (_avC && _avC.classList.contains('pf-avatar-framed')) { _avC.classList.remove('pf-avatar-framed'); _avC.style.background = ''; _avC.style.boxShadow = ''; }
             const _dnC = container.querySelector('.pf-dname');
@@ -3443,6 +3464,9 @@
                     }
                     if (show.verified && show.role !== 'admin') {
                         nameEl.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check pf-verified-ic" title="حساب موثق"></i>');
+                    }
+                    if (show.title) {
+                        nameEl.insertAdjacentHTML('beforeend', '<span class="pf-title-line" style="display:block">' + pfEsc(show.title) + '</span>');
                     }
                 }
             } catch (e) { /* cosmetics are optional */ }
@@ -3480,6 +3504,12 @@
         let _pfTasksState = null;
         let _pfDailyTasksState = null;
 
+        function mgCountWord(n, one, two, few, many) { n = Math.abs(Math.trunc(n || 0)); if (n === 1) return one; if (n === 2) return two; if (n >= 3 && n <= 10) return few; return many; }
+        function mgChapWord(n) { return mgCountWord(n, 'فصل', 'فصلان', 'فصول', 'فصلاً'); }
+        function mgPageWord(n) { return mgCountWord(n, 'صفحة', 'صفحتان', 'صفحات', 'صفحةً'); }
+        function mgCoinWord(n) { return mgCountWord(n, 'عملة', 'عملتان', 'عملات', 'عملة'); }
+        function mgGemWord(n) { return mgCountWord(n, 'جوهرة', 'جوهرتان', 'جواهر', 'جوهرة'); }
+
         async function loadTasksPage() {
             const root = document.getElementById('tasksRoot');
             if (!root) return;
@@ -3491,7 +3521,7 @@
                     db.rpc('get_daily_tasks_state'),
                     db.rpc('get_ad_state')
                 ]);
-                if (mainRes.error) throw mainRes.error;
+                if (mainRes.error || !mainRes.data) throw (mainRes.error || new Error('empty tasks state'));
                 _pfTasksState = mainRes.data;
                 _mgAdState = (!adRes.error && adRes.data && !adRes.data.error) ? adRes.data : null;
                 _mgAdFlash = '';
@@ -3740,7 +3770,7 @@
         function pfClearDrawerShowcase() {
             const dn = document.getElementById('drawerUsername');
             if (dn) {
-                dn.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
+                dn.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic, .pf-title-line').forEach(el => el.remove());
                 dn.style.backgroundImage = '';
                 dn.style.webkitBackgroundClip = '';
                 dn.style.backgroundClip = '';
@@ -3779,6 +3809,7 @@
                 if (show.badge && show.badge.icon) dn.insertAdjacentHTML('beforeend', ` <i class="${pfEsc(show.badge.icon)} pf-item-badge-ic" style="color:${pfEsc(show.badge.color || '#fff')}"></i>`);
                 if (show.verified && show.role !== 'admin') dn.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check pf-verified-ic"></i>');
                 if (show.role === 'admin') dn.insertAdjacentHTML('beforeend', ' <i class="fa-solid fa-circle-check" style="color:#4ade80; font-size:0.85rem;"></i>');
+                if (show.title) dn.insertAdjacentHTML('beforeend', '<span class="pf-title-line" style="display:block">' + pfEsc(show.title) + '</span>');
             }
         }
 
@@ -3868,6 +3899,7 @@
                     _storeState.mine.verification = { owned: true, active: true, expires_at: data.expires_at, activated_at: (_storeState.mine.verification && _storeState.mine.verification.activated_at) || new Date().toISOString() };
                 }
                 _pfShowcaseCache.delete(currentUser.id); pfPersistShowcase(currentUser.id, null);
+                try { const wr = await db.rpc('get_my_wallet'); if (!wr.error && wr.data) { _pfWalletCache = wr.data; _pfWalletCacheAt = Date.now(); const sb = document.getElementById('storeBalances'); if (sb) sb.innerHTML = storeBalancesHtml(wr.data); const chip2 = document.getElementById('pfChipCoins'); if (chip2) chip2.textContent = wr.data.is_admin ? '∞' : (wr.data.coins || 0).toLocaleString('en-US'); } } catch (e) {}
                 pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
@@ -4278,7 +4310,7 @@
                 const { data: { session } } = await db.auth.getSession();
                 if (session && session.user) {
                     currentUser = session.user;
-                    localStorage.setItem('mg_username', currentUser.user_metadata?.username || currentUser.email.split('@')[0]);
+                    localStorage.setItem('mg_username', currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : ''));
                     localStorage.setItem('mg_user_identifier', currentUser.id);
                     
                     await checkUserBanStatus(); loadCurrentProfile(); 
@@ -4293,11 +4325,11 @@
                     if (event === 'SIGNED_IN') { try { closeAuthOverlay(); } catch (e) {} }
                     if (session && session.user) {
                         currentUser = session.user;
-                        localStorage.setItem('mg_username', currentUser.user_metadata?.username || currentUser.email.split('@')[0]);
+                        localStorage.setItem('mg_username', currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : ''));
                         localStorage.setItem('mg_user_identifier', currentUser.id);
                         
                         await checkUserBanStatus(); loadCurrentProfile(); setupUserNotificationsRealtime();
-                    } else { try { const _pid = localStorage.getItem('mg_user_identifier'); if (_pid) { mgAdoptAndClearFreeTheme(_pid); mgResetLocalPrefsOnLogout(); pfApplyTheme(null); } } catch (e) {} currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
+                    } else { try { const _pid = localStorage.getItem('mg_user_identifier'); if (_pid) { mgAdoptAndClearFreeTheme(_pid); mgResetLocalPrefsOnLogout(); pfApplyTheme(null); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} try { localStorage.removeItem('mg_pf_cache::' + _pid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } } catch (e) {} currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
                     updateProfileUI();
                     if (document.getElementById('commentsPageView').classList.contains('active')) {
                         fetchIndependentComments(currentOpenManhwaId, currentCommentContextType === 'chapter' ? currentCommentTargetChapterNum : null);
@@ -4753,21 +4785,7 @@
 
         async function handleDeleteAccount() {
             if (!checkGuestPermission('request')) return;
-            showConfirmationSheet('حذف الحساب', 'هل أنت متأكد من رغبتك في حذف حسابك نهائياً؟ سيتم إرسال طلب للإدارة للمراجعة.', 'إرسال الطلب', async () => {
-                try {
-                    const username = localStorage.getItem('mg_username') || 'مستخدم';
-                    const { error } = await db.from('requests').insert([{
-                        user_id: currentUser.id,
-                        username: username,
-                        type: 'طلب حذف حساب',
-                        title: 'طلب حذف حساب نهائي',
-                        description: 'المستخدم طلب حذف حسابه نهائياً من التطبيق.',
-                        status: 'pending'
-                    }]);
-                    if (error) throw error;
-                    showToast("تم إرسال طلب الحذف للإدارة بنجاح.", "success", 5000);
-                } catch (err) { showToast("حدث خطأ أثناء إرسال الطلب.", "error"); }
-            });
+            mgSettingsDeleteAccount();
         }
 
         function toggleDrawer(forceClose = false) {
@@ -5344,7 +5362,7 @@
                     _myRequestsCache = _myRequestsCache.filter(r => r.id !== id);
                     updateRequestStats();
                     renderRequestsList();
-                } catch (e) { console.error(e); }
+                } catch (e) { console.error(e); showConfirmationSheet('تعذر حذف الطلب', 'حدث خطأ أثناء الحذف وبقي طلبك كما هو. تحقق من الاتصال وحاول مجدداً.', 'حسناً', () => {}); }
             });
         }
 
@@ -5591,6 +5609,7 @@
             container.style.display = 'flex';
             
             if (maintenanceTimerInterval) clearInterval(maintenanceTimerInterval);
+            window._mgMaintExpiredRefetch = false;
             
             maintenanceTimerInterval = setInterval(() => {
                 const now = new Date().getTime();
@@ -5602,6 +5621,10 @@
                     document.getElementById('timerHours').innerText = '00';
                     document.getElementById('timerMinutes').innerText = '00';
                     document.getElementById('timerSeconds').innerText = '00';
+                    const _mov = document.getElementById('maintenanceOverlay');
+                    if (_mov) _mov.style.display = 'none';
+                    document.body.style.overflow = '';
+                    if (!window._mgMaintExpiredRefetch) { window._mgMaintExpiredRefetch = true; try { fetchAppSettings(); } catch (e) {} }
                     return;
                 }
                 
@@ -5623,7 +5646,7 @@
             try {
                 const { data, error } = await db.from('app_settings').select('*').eq('id', 1).single();
                 if (!error && data) {
-                    if (data.maintenance_mode) {
+                    if (data.maintenance_mode && !(data.maintenance_end_time && new Date(data.maintenance_end_time).getTime() <= Date.now())) {
                         document.getElementById('maintenanceOverlay').style.display = 'flex';
                         document.body.style.overflow = 'hidden'; 
                         if (data.maintenance_end_time) {
@@ -5878,7 +5901,7 @@
                         if (cleanTitle.includes('رد جديد') && !mgNotifAllowed('replies')) return;
                         
                         // Deduplication check
-                        const exists = appNotifications.some(n => n.desc === cleanMsg && n.title === cleanTitle);
+                        const exists = appNotifications.some(n => n.id === notif.id);
                         if (!exists) {
                             const isReply = cleanTitle.includes('رد جديد');
                             const pm = isReply ? parseReplyMarker(cleanMsg) : null;
@@ -6468,17 +6491,17 @@
                     mgBlockedIds.add(uid);
                     currentWorkComments = currentWorkComments.filter(c => c.user_id !== uid);
                     pfRefreshCommentsViews();
-                } catch (e) {}
+                } catch (e) { showConfirmationSheet('تعذر الحظر', 'حدث خطأ ولم يتم حظر المستخدم. تحقق من الاتصال وحاول مجدداً.', 'حسناً', () => {}); }
             });
         }
-        async function mgUnblockUser(uid) {
+        async function mgUnblockUser(uid, btn) {
             if (!currentUser || !db) return;
             try {
                 const { error } = await db.from('user_blocks').delete().eq('blocker_id', currentUser.id).eq('blocked_id', uid);
                 if (error) throw error;
                 mgBlockedIds.delete(uid);
                 mgRenderBlockedUsers();
-            } catch (e) {}
+            } catch (e) { if (btn) { const _o = btn.textContent; btn.textContent = 'فشل — أعد المحاولة'; btn.disabled = true; setTimeout(() => { btn.textContent = _o; btn.disabled = false; }, 1800); } }
         }
         async function mgRenderBlockedUsers() {
             const list = document.getElementById('sBlockedList');
@@ -6501,7 +6524,7 @@
                     const p = profs[i] || {};
                     const name = p.display_name || p.username || 'مستخدم';
                     const av = p.avatar_url ? '<img src="' + pfEsc(p.avatar_url) + '" style="width:100%; height:100%; object-fit:cover;" alt="">' : '<i class="fa-solid fa-user"></i>';
-                    return '<div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="width:38px; height:38px; border-radius:50%; overflow:hidden; background:var(--surface-2); display:inline-flex; align-items:center; justify-content:center; flex:none;">' + av + '</span><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(name) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">@' + pfEsc(p.username || '') + '</div></div><button class="pf-equip-btn ghost" data-uid="' + r.blocked_id + '" onclick="mgUnblockUser(this.dataset.uid)">إلغاء الحظر</button></div>';
+                    return '<div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="width:38px; height:38px; border-radius:50%; overflow:hidden; background:var(--surface-2); display:inline-flex; align-items:center; justify-content:center; flex:none;">' + av + '</span><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(name) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">@' + pfEsc(p.username || '') + '</div></div><button class="pf-equip-btn ghost" data-uid="' + r.blocked_id + '" onclick="mgUnblockUser(this.dataset.uid, this)">إلغاء الحظر</button></div>';
                 }).join('');
             } catch (e) {
                 list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">تعذر تحميل القائمة. <a href="#" onclick="mgRenderBlockedUsers(); return false;" style="color:var(--accent);">إعادة المحاولة</a></div>';
@@ -6509,6 +6532,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.229.0', t: 'فحص شامل: تحديث رصيد المحفظة بعد الاستلام، إظهار الألقاب في المتجر والملفات، إصلاح الإشعارات مكررة النص، زر الرجوع يغلق النوافذ المفتوحة أولاً، انتهاء الصيانة يرفع الحظر تلقائياً، وإصلاحات دقيقة أخرى' },
             { v: '1.228.0', t: 'مهام الإعلانات بجدول أسبوعي: عدد الإعلانات وقيمة كل إعلان يختلفان من يوم لآخر، وإزالة قسم أعمال مشابهة من صفحة العمل' },
             { v: '1.227.0', t: 'مهام الإعلانات في صفحة المهام: حتى 5 إعلانات يومياً بمكافأة 10 عملات عن كل إعلان تُضاف فوراً، ومهام دائمة حتى 50 إعلاناً بعملات وجواهر' },
             { v: '1.226.0', t: 'بطاقة الإعلانات تظهر فقط في البناءات التي تحمل مكوّن الإعلانات' },
@@ -6741,7 +6765,7 @@
                     if (notifPreferences.all === false) return;
                     if (cleanTitle.includes('رد جديد') && !mgNotifAllowed('replies')) return;
                     
-                    const exists = appNotifications.some(n => n.desc === cleanMsg && n.title === cleanTitle);
+                    const exists = appNotifications.some(n => n.id === payload.new.id);
                     if (!exists) {
                         const isReply = cleanTitle.includes('رد جديد');
                         const pm = isReply ? parseReplyMarker(cleanMsg) : null;
@@ -7019,7 +7043,7 @@
                 libRows.forEach(r => { const w = catalog.find(m => m.id === r.manhwa_id); const wt = weights[r.list_type] || 0; if (w && wt) (w.categories || []).forEach(c => { catScore[c] = (catScore[c] || 0) + wt; }); });
                 histIds.forEach(id => { const w = catalog.find(m => m.id === id); if (w) (w.categories || []).forEach(c => { catScore[c] = (catScore[c] || 0) + 1; }); });
                 const topCats = Object.entries(catScore).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => e[0]);
-                const byRating = (a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0);
+                const byRating = (a, b) => ((b.rating_count > 0 ? (parseFloat(b.rating_average) || 0) : 0) - (a.rating_count > 0 ? (parseFloat(a.rating_average) || 0) : 0));
                 const byViews = (a, b) => (parseInt(b.views, 10) || 0) - (parseInt(a.views, 10) || 0);
                 const sections = [];
                 if (adminPicks.length) sections.push({ icon: 'fa-solid fa-crown', title: 'مختارات الإدارة', items: adminPicks });
@@ -7203,7 +7227,7 @@ await loadRecommendationsView();
             const totalSize = metas.reduce((a, m) => a + (m.size || 0), 0);
             const byWork = {};
             metas.forEach(m => { (byWork[m.mid] = byWork[m.mid] || []).push(m); });
-            let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(totalSize)}</span> · ${metas.length} فصل</p>`;
+            let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(totalSize)}</span> · ${metas.length} ${mgChapWord(metas.length)}</p>`;
             for (const mid of Object.keys(byWork)) {
                 const list = byWork[mid].slice().sort((a, b) => Number(a.num) - Number(b.num));
                 const manhwa = currentManhwaList.find(m => m.id === mid) || { id: mid, title: list[0].wtitle || 'عمل منزّل', cover: list[0].wcover || '' };
@@ -7214,7 +7238,7 @@ await loadRecommendationsView();
                     <div class="horiz-img-wrap"><img src="${escapeHtml(coverSrc)}" onerror="this.style.display='none'"></div>
                     <div class="horiz-details">
                         <div class="horiz-title">${escapeHtml(manhwa.title)}</div>
-                        <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} فصل محمل · <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(wSize)}</span></span></div>
+                        <div class="horiz-meta-row"><span style="color:var(--accent); font-weight:700;">${list.length} ${mgChapWord(list.length)} · <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(wSize)}</span></span></div>
                     </div>
                 </div>`;
                 list.forEach(m => {
@@ -7222,7 +7246,7 @@ await loadRecommendationsView();
                         <div class="chapter-item-main-info" onclick="openChapterFromList('${mid}', ${m.num})">
                             <div class="chapter-text-details">
                                 <span class="chapter-main-title-text">الفصل ${formatChapterNum(m.num)}</span>
-                                <span class="chapter-publish-time-text"><span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(m.size)}</span> · ${m.count} صفحة</span>
+                                <span class="chapter-publish-time-text"><span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(m.size)}</span> · ${m.count} ${mgPageWord(m.count)}</span>
                             </div>
                         </div>
                         <div class="chapter-row-actions">
@@ -7883,11 +7907,13 @@ await loadRecommendationsView();
         }
 
         async function submitReportReason(reason) {
-            document.getElementById('reportModalOverlay').style.display = 'none';
+            const _rerr = document.getElementById('reportModalError'); if (_rerr) _rerr.textContent = '';
             const userId = currentUser ? currentUser.id : localStorage.getItem('mg_user_identifier');
-            if (!userId) { showToast("يجب تسجيل الدخول.", "error"); return; }
-            if (db) { try { const { error } = await db.from('comment_reports').insert([{ comment_id: activeReportingCommentId, reporter_user_id: userId, reason: reason }]); if (error) throw error; } catch (e) { console.error(e); } }
-            activeReportingCommentId = null;
+            if (!userId) { document.getElementById('reportModalOverlay').style.display = 'none'; showToast("يجب تسجيل الدخول.", "error"); return; }
+            let _sent = false;
+            if (db) { try { const { error } = await db.from('comment_reports').insert([{ comment_id: activeReportingCommentId, reporter_user_id: userId, reason: reason }]); if (error) throw error; _sent = true; } catch (e) { console.error(e); } }
+            if (_sent || !db) { document.getElementById('reportModalOverlay').style.display = 'none'; activeReportingCommentId = null; }
+            else if (_rerr) { _rerr.textContent = 'تعذر إرسال البلاغ — تحقق من الاتصال وحاول مجدداً.'; }
         }
 
         async function submitWorkReportReason(reason) {
@@ -7927,7 +7953,7 @@ await loadRecommendationsView();
             if (!currentOpenManhwaId) return;
             const userId = currentUser?.id;
             if (!userId) { showToast("سجّل الدخول أولاً.", "error"); return; }
-            const username = currentUser.user_metadata?.username || currentUser.email.split('@')[0];
+            const username = currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم');
             const userAvatar = (currentProfile && currentProfile.avatar_url) || currentUser.user_metadata?.avatar_url || null; 
             
             if (currentReplyingToCommentId && currentReplyingToUsername && !text.startsWith('@')) {
@@ -8040,7 +8066,7 @@ await loadRecommendationsView();
             updateLibraryButtonState(item.id);
             const catRow = document.getElementById('categoriesRow');
             catRow.innerHTML = '';
-            (item.categories || ["أكشن", "فانتازيا"]).forEach(cat => { catRow.innerHTML += `<span class="cat-badge-new">${escapeHtml(cat)}</span>`; });
+            (item.categories || []).forEach(cat => { catRow.innerHTML += `<span class="cat-badge-new">${escapeHtml(cat)}</span>`; });
 
             const chaps = item.chapters || [];
             document.getElementById('totalChaptersCount').innerText = chaps.length;
@@ -8096,7 +8122,7 @@ await loadRecommendationsView();
                 await dlRefreshSet(manhwaId);
                 const unDl = chaps.filter(c => !dlIsDownloaded(manhwaId, c.num));
                 if (unDl.length === 0) { showToast("جميع الفصول منزّلة.", "info"); return; }
-                confirmText.innerText = `هل تريد تنزيل ${unDl.length} فصل؟`;
+                confirmText.innerText = `هل تريد تنزيل ${unDl.length} ${mgChapWord(unDl.length)}؟`;
                 confirmOverlay.style.display = 'flex';
             };
             cancelBtn.onclick = () => { confirmOverlay.style.display = 'none'; };
