@@ -852,7 +852,10 @@
         .rec-ucard-htext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
         .rec-ucard-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
         .rec-ucard-rate { color: #f5c518; background: rgba(245,197,24,0.12); font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-        .rec-ucard-note { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+        .rec-ucard-note { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.6; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; cursor: pointer; }
+        .rec-ucard.expanded .rec-ucard-note { display: block; -webkit-line-clamp: unset; overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .rec-ucard-more { display: none; align-self: flex-start; color: var(--accent); font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+        .rec-ucard.has-more .rec-ucard-more, .rec-ucard.expanded .rec-ucard-more { display: block; }
         .rec-ucard-user { display: flex; align-items: center; gap: 7px; }
         .rec-ucard-av { width: 26px; height: 26px; padding: 2px; box-shadow: none; flex: none; }
         .rec-ucard-av > i { font-size: 0.7rem; }
@@ -2617,7 +2620,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.240.0';
+        const MG_WEB_VERSION = '1.241.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6633,6 +6636,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.241.0', t: 'الضغط على توصية المستخدم الطويلة يوسّعها لقراءتها كاملة، والضغط مجدداً يطويها' },
             { v: '1.240.0', t: 'صفحة العمل: تقليل الفراغ الكبير تحت أعمال مشابهة' },
             { v: '1.239.0', t: 'صفحة العمل: توصيات المستخدمين تنزل أكثر عن صندوق المشاهدات، وتبقى مسافة أعمال مشابهة عنها كما كانت' },
             { v: '1.238.0', t: 'صفحة العمل: إنزال قسمي توصيات المستخدمين وأعمال مشابهة أكثر عن ما فوقهما' },
@@ -7075,6 +7079,8 @@
         function mgRecPaintDice(m) { window._recDiceId = m.id; const img = document.getElementById('recDiceImg'); if (img) img.src = m.cover || ''; const n = document.getElementById('recDiceName'); if (n) n.textContent = m.title || ''; const cats = (m.categories || []).slice(0, 3).join(' • '); const chCount = (m.chapters || []).length; const chTxt = chCount === 2 ? 'فصلان' : (chCount ? chCount + ' ' + (chCount === 1 ? 'فصل' : (chCount >= 3 && chCount <= 10 ? 'فصول' : 'فصلاً')) : ''); const meta = document.getElementById('recDiceMeta'); if (meta) meta.textContent = [cats, chTxt].filter(Boolean).join(' • '); const r = document.getElementById('recDiceRate'); if (r) r.innerHTML = '<i class="fa-solid fa-star"></i> ' + (m.rating_count > 0 ? (parseFloat(m.rating_average) || 0).toFixed(1) : '0.0') + '/10'; }
         function mgRecRoll() { const pool = (currentManhwaList || []).filter(m => { try { return mgWorkVisible(m); } catch (e) { return true; } }); if (!pool.length) return; let pick = pool[Math.floor(Math.random() * pool.length)]; if (pool.length > 1 && pick.id === window._recDiceId) pick = pool[(pool.indexOf(pick) + 1) % pool.length]; mgRecPaintDice(pick); }
         function mgOpenDice() { if (window._recDiceId) openDetails(window._recDiceId); }
+        function mgToggleRecNote(ev, el) { if (ev) ev.stopPropagation(); const card = el && el.closest ? el.closest('.rec-ucard') : null; if (!card) return; const ex = card.classList.toggle('expanded'); const more = card.querySelector('.rec-ucard-more'); if (more) more.textContent = ex ? 'عرض أقل' : 'عرض المزيد'; }
+        function mgMarkRecNotes(root) { (root || document).querySelectorAll('.rec-ucard-note').forEach(n => { const c = n.closest('.rec-ucard'); if (c && !c.classList.contains('expanded')) c.classList.toggle('has-more', n.scrollHeight > n.clientHeight + 1); }); }
         let _recSheetRating = 0, _recSheetExisting = null;
         function mgPaintRateRow() { const row = document.getElementById('recRateRow'); if (!row) return; row.innerHTML = ''; for (let n = 1; n <= 10; n++) { const b = document.createElement('button'); b.className = 'rec-rate-num' + (n === _recSheetRating ? ' active' : ''); b.textContent = n; b.onclick = () => { _recSheetRating = n; mgPaintRateRow(); }; row.appendChild(b); } }
         function mgCloseRecSheet() { const o = document.getElementById('recSheetOverlay'); if (o) o.style.display = 'none'; }
@@ -7167,7 +7173,7 @@
                                 const w = catalog.find(m => m.id === r.work_id); if (!w) return '';
                                 const pr = profMap[r.user_id] || {};
                                 const dname = pr.display_name || pr.username || 'مستخدم';
-                                return '<div class="rec-ucard" data-uid="' + r.user_id + '" onclick="openDetails(\'' + w.id + '\')"><div class="rec-ucard-head"><img class="rec-ucard-cover" src="' + pfEsc(w.cover || '') + '" loading="lazy"><div class="rec-ucard-htext"><div class="rec-ucard-title">' + pfEsc(w.title || '') + '</div><span class="rec-ucard-rate"><i class="fa-solid fa-star"></i> ' + (parseInt(r.my_rating, 10) || 0) + '/10</span></div></div><p class="rec-ucard-note">' + pfEsc(r.note ? r.note : 'أوصى بهذا العمل') + '</p><div class="rec-ucard-user"><div class="pf-avatar rec-ucard-av">' + (pr.avatar_url ? '<img src="' + pfEsc(pr.avatar_url) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div><span class="pf-name rec-ucard-pfname"><span class="pf-dname">' + pfEsc(dname) + '</span></span></div></div>';
+                                return '<div class="rec-ucard" data-uid="' + r.user_id + '" onclick="openDetails(\'' + w.id + '\')"><div class="rec-ucard-head"><img class="rec-ucard-cover" src="' + pfEsc(w.cover || '') + '" loading="lazy"><div class="rec-ucard-htext"><div class="rec-ucard-title">' + pfEsc(w.title || '') + '</div><span class="rec-ucard-rate"><i class="fa-solid fa-star"></i> ' + (parseInt(r.my_rating, 10) || 0) + '/10</span></div></div><p class="rec-ucard-note" onclick="mgToggleRecNote(event,this)">' + pfEsc(r.note ? r.note : 'أوصى بهذا العمل') + '</p><span class="rec-ucard-more" onclick="mgToggleRecNote(event,this)">عرض المزيد</span><div class="rec-ucard-user"><div class="pf-avatar rec-ucard-av">' + (pr.avatar_url ? '<img src="' + pfEsc(pr.avatar_url) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div><span class="pf-name rec-ucard-pfname"><span class="pf-dname">' + pfEsc(dname) + '</span></span></div></div>';
                             }).join('');
                         }
                     } catch (e) {}
@@ -7210,6 +7216,7 @@
                 sections.forEach((sec, i) => { const el = document.getElementById('recSec_' + i); if (el) mgRenderHRow(sec.items, el); });
                 if (catalog.length) mgRecRoll();
                 document.querySelectorAll('#recUserRow .rec-ucard[data-uid]').forEach(c => { try { pfApplyShowcase(c, c.getAttribute('data-uid')); } catch (e) {} });
+                requestAnimationFrame(() => mgMarkRecNotes(document.getElementById('recUserRow')));
                 const slider = document.getElementById('recSlider');
                 if (slider) {
                     slider.addEventListener('scroll', () => mgRecSyncDots(), { passive: true });
@@ -8192,10 +8199,11 @@ await loadRecommendationsView();
                 const cards = ur.map(r => {
                     const pr = profMap[r.user_id] || {};
                     const dname = pr.display_name || pr.username || 'مستخدم';
-                    return '<div class="rec-ucard" data-uid="' + r.user_id + '" style="cursor:default;"><div class="rec-ucard-user"><div class="pf-avatar rec-ucard-av">' + (pr.avatar_url ? '<img src="' + pfEsc(pr.avatar_url) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div><span class="pf-name rec-ucard-pfname"><span class="pf-dname">' + pfEsc(dname) + '</span></span><span class="rec-ucard-rate" style="margin-inline-start:auto;"><i class="fa-solid fa-star"></i> ' + (parseInt(r.my_rating, 10) || 0) + '/10</span></div><p class="rec-ucard-note">' + pfEsc(r.note ? r.note : 'أوصى بهذا العمل') + '</p></div>';
+                    return '<div class="rec-ucard" data-uid="' + r.user_id + '" onclick="mgToggleRecNote(event,this)"><div class="rec-ucard-user"><div class="pf-avatar rec-ucard-av">' + (pr.avatar_url ? '<img src="' + pfEsc(pr.avatar_url) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div><span class="pf-name rec-ucard-pfname"><span class="pf-dname">' + pfEsc(dname) + '</span></span><span class="rec-ucard-rate" style="margin-inline-start:auto;"><i class="fa-solid fa-star"></i> ' + (parseInt(r.my_rating, 10) || 0) + '/10</span></div><p class="rec-ucard-note" onclick="mgToggleRecNote(event,this)">' + pfEsc(r.note ? r.note : 'أوصى بهذا العمل') + '</p><span class="rec-ucard-more" onclick="mgToggleRecNote(event,this)">عرض المزيد</span></div>';
                 }).join('');
                 recBody.innerHTML = '<div class="rec-hrow" id="workUserRecRow">' + cards + '</div>';
                 document.querySelectorAll('#workUserRecRow .rec-ucard[data-uid]').forEach(c => { try { pfApplyShowcase(c, c.getAttribute('data-uid')); } catch (e) {} });
+                requestAnimationFrame(() => mgMarkRecNotes(document.getElementById('workUserRecRow')));
             } catch (e) { if (seq === _detailsOpenSeq && currentOpenManhwaId === item.id) recBody.innerHTML = emptyHtml('لا توجد توصيات لهذا العمل بعد.'); }
         }
 
