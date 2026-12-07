@@ -561,8 +561,8 @@
 
         #detailsView.active { position: relative; background: transparent; }
         #detailsView.active .banner-background { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
-        #detailsView.active .banner-background img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; filter: blur(2px) brightness(0.55); transform: scale(1.05); }
-        #detailsView.active .banner-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,12,14,0.2) 0%, rgba(12,12,14,0.85) 60%, var(--bg-main) 100%); }
+        #detailsView.active .banner-background img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; filter: blur(14px) brightness(0.45); transform: scale(1.12); }
+        #detailsView.active .banner-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,12,14,0.35) 0%, rgba(12,12,14,0.88) 45%, rgba(12,12,14,0.97) 70%, var(--bg-main) 100%); }
         .work-details-container { position: relative; z-index: 2; width: 100%; padding-bottom: 4px; }
         .top-nav-bar { position: relative; display: flex; align-items: center; gap: 12px; padding: 16px 5px; margin-inline: -16px; z-index: 10; }
         .btn-back-arrow { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; padding: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: opacity 0.2s; }
@@ -768,7 +768,7 @@
         html[data-mode="light"] .dr-ic, html[data-mode="light"] .wlt-entry-ic { color: var(--accent); }
         html[data-mode="light"] .btn-google { background: #ffffff; color: #16161c; border-color: var(--border); }
         html[data-power="saver"] *, html[data-power="saver"] *::before, html[data-power="saver"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-        html[data-power="saver"] .banner-background img { filter: none !important; }
+        html[data-power="saver"] .banner-background img { filter: brightness(0.45) !important; }
         html[data-grid="2"] .manhwa-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
         html[data-grid="3"] .manhwa-grid { grid-template-columns: repeat(3, 1fr) !important; }
         html.mg-flip *, html.mg-flip *::before, html.mg-flip *::after { transition: none !important; animation: none !important; }
@@ -2620,7 +2620,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.241.0';
+        const MG_WEB_VERSION = '1.242.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6636,6 +6636,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.242.0', t: 'خلفية غلاف صفحة العمل مموّهة ومظللة أكثر حتى لا تزاحم قراءة التوصيات والأعمال المشابهة' },
             { v: '1.241.0', t: 'الضغط على توصية المستخدم الطويلة يوسّعها لقراءتها كاملة، والضغط مجدداً يطويها' },
             { v: '1.240.0', t: 'صفحة العمل: تقليل الفراغ الكبير تحت أعمال مشابهة' },
             { v: '1.239.0', t: 'صفحة العمل: توصيات المستخدمين تنزل أكثر عن صندوق المشاهدات، وتبقى مسافة أعمال مشابهة عنها كما كانت' },
