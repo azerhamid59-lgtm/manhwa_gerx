@@ -906,8 +906,8 @@
         .exit-toast.show { opacity: 1; }
 
         .offline-icon-wrap { position: relative; width: 92px; height: 92px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 22px; }
-        .offline-icon-wrap i { font-size: 2.1rem; color: var(--accent); animation: offlinePulseIcon 1.8s ease-in-out infinite; }
-        .offline-icon-wrap::before, .offline-icon-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--accent); opacity: 0; animation: offlinePulseRing 1.8s ease-out infinite; }
+        .offline-icon-wrap i { font-size: 2.1rem; color: #ef4444; animation: offlinePulseIcon 1.8s ease-in-out infinite; }
+        .offline-icon-wrap::before, .offline-icon-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid #ef4444; opacity: 0; animation: offlinePulseRing 1.8s ease-out infinite; }
         .offline-icon-wrap::after { animation-delay: 0.6s; }
         @keyframes offlinePulseRing { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(1.55); opacity: 0; } }
         @keyframes offlinePulseIcon { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
@@ -1608,7 +1608,7 @@
             </div>
             <div class="wlt-balances" id="walletBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
             <div id="walletAdminNote"></div>
-            <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-store"></i></span><span class="wlt-entry-tx"><span class="t">المتجر</span><span class="s">إطارات وألقاب وتأثيرات وشارة التوثيق</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
+            <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-store"></i></span><span class="wlt-entry-tx"><span class="t">المتجر</span><span class="s">إطارات وتأثيرات وشارة التوثيق</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
             <button class="wlt-store-entry" onclick="navigateTo('tasks')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-gift"></i></span><span class="wlt-entry-tx"><span class="t">المهام والمكافآت</span><span class="s">مكافأة يومية ومهام بالعملات والجواهر</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
             <div class="wlt-promo">
                 <div class="wlt-promo-t"><i class="fa-solid fa-ticket"></i>كود مكافأة</div>
@@ -2150,6 +2150,8 @@
         const deletedStoreKey = () => 'mg_deleted_notif_ids::' + _notifIdentity;
         function persistNotifs() { try { localStorage.setItem(notifStoreKey(), JSON.stringify(appNotifications)); } catch (e) {} }
         function persistDeletedNotifs() { try { localStorage.setItem(deletedStoreKey(), JSON.stringify(deletedNotifIds)); } catch (e) {} }
+        // [233] Deleted ids compare as strings: onclick passes '123' while DB rows may carry numeric ids, so includes() missed and deleted notifications returned on refetch.
+        const isDeletedNotif = (id) => deletedNotifIds.some(d => String(d) === String(id));
         function loadNotifStore() {
             let d = [], n = [];
             try { d = JSON.parse(localStorage.getItem(deletedStoreKey())) || []; } catch (e) {}
@@ -2157,8 +2159,8 @@
             if (!localStorage.getItem(notifStoreKey()) && localStorage.getItem('mg_notifications')) {
                 try { n = JSON.parse(localStorage.getItem('mg_notifications')) || []; d = JSON.parse(localStorage.getItem('mg_deleted_notif_ids')) || []; localStorage.removeItem('mg_notifications'); localStorage.removeItem('mg_deleted_notif_ids'); } catch (e) {}
             }
-            deletedNotifIds = d.length > 500 ? d.slice(-200) : d;
-            appNotifications = n.filter(x => !deletedNotifIds.includes(x.id));
+            deletedNotifIds = (d.length > 500 ? d.slice(-200) : d).map(String);
+            appNotifications = n.filter(x => !isDeletedNotif(x.id));
         }
         function notifSinceTs() {
             if (currentUser) {
@@ -2596,7 +2598,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.232.0';
+        const MG_WEB_VERSION = '1.233.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2686,8 +2688,8 @@
             return _pfLoadPromise;
         }
         async function loadCurrentProfileImpl() {
-            if (!currentUser || !db) { if (_pfCacheUid) { try { mgAdoptAndClearFreeTheme(_pfCacheUid); } catch (e) {} try { mgResetLocalPrefsOnLogout(); } catch (e) {} } currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
-            if (window._pfLoadedUid !== currentUser.id) { window._pfLoadedUid = currentUser.id; _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear(); }
+            if (!currentUser || !db) { try { Object.keys(_lbCache).forEach(k => delete _lbCache[k]); } catch (e) {} if (_pfCacheUid) { try { mgAdoptAndClearFreeTheme(_pfCacheUid); } catch (e) {} try { mgResetLocalPrefsOnLogout(); } catch (e) {} } currentProfile = null; pfApplyTheme(null); pfClearDrawerShowcase(); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} if (_pfCacheUid) { try { localStorage.removeItem('mg_pf_cache::' + _pfCacheUid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } return; }
+            if (window._pfLoadedUid !== currentUser.id) { window._pfLoadedUid = currentUser.id; try { Object.keys(_lbCache).forEach(k => delete _lbCache[k]); } catch (e) {} _pfAchLoaded = false; _pfActLoaded = false; _pfEvaluated = false; _pfHistoryRows = null; _pfHistoryOk = false; _pfXpLoaded = false; _storeLoaded = false; _storeState = null; _pfIdentityCache.clear(); _pfShowcaseCache.clear(); }
             if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
             try { mgMigrateIdentityLocals(); } catch (e) {}
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
@@ -2771,8 +2773,8 @@
                 if (error) throw error;
                 _pfEvaluated = true;
                 if (Array.isArray(data) && data.length === 1) {
-                    const { data: cat } = await db.from('achievements').select('key, title_ar').eq('key', data[0]);
-                    showToast('إنجاز جديد: ' + ((cat && cat[0] && cat[0].title_ar) || data[0]), 'success', 4500);
+                    const { data: cat, error: catErr } = await db.from('achievements').select('key, title_ar').eq('key', data[0]);
+                    showToast('إنجاز جديد' + (!catErr && cat && cat[0] && cat[0].title_ar ? ': ' + cat[0].title_ar : ' — تجده في تبويب الإنجازات'), 'success', 4500);
                 } else if (Array.isArray(data) && data.length > 1) {
                     showToast('فتحت ' + data.length + ' إنجازات جديدة — تجدها في تبويب الإنجازات', 'success', 5000);
                 }
@@ -2797,6 +2799,8 @@
             ]);
             const cntErr = [fav, works, rated, commented, done, want, lib, reqs, lists, unlocked, allRead].find(r => r && r.error);
             if (cntErr) throw cntErr.error;
+            if (!_pfHistoryOk) throw new Error('history');
+            if (xpR && xpR.error) throw xpR.error;
             const days = new Set(hist.map(r => pfDayKey(r.last_read_at)).filter(Boolean));
             const worksRead = new Set(hist.map(r => r.manhwa_id).filter(Boolean)).size;
             const p = currentProfile || {};
@@ -2977,6 +2981,7 @@
             const listRoot = document.getElementById('pfActRoot');
             try {
                 const hist = await pfFetchHistory();
+                if (!_pfHistoryOk) throw new Error('history');
                 const [acts, achs, comms] = await Promise.all([
                     db.from('user_activities').select('activity_type, manhwa_id, chapter_num, created_at').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20),
                     db.from('user_achievements').select('achievement_key, unlocked_at').eq('user_id', currentUser.id).order('unlocked_at', { ascending: false }).limit(10),
@@ -2988,7 +2993,8 @@
                 const needIds = [...new Set([...hist.map(r => r.manhwa_id), ...(acts.data || []).map(a => a.manhwa_id), ...(comms.data || []).map(c => c.manhwa_id)].filter(Boolean))];
                 const titles = {};
                 if (needIds.length) {
-                    const { data } = await db.from('manhwa').select('id, title').in('id', needIds);
+                    const { data, error: titlesErr } = await db.from('manhwa').select('id, title').in('id', needIds);
+                    if (titlesErr) throw titlesErr;
                     (data || []).forEach(m => { titles[m.id] = m.title; });
                 }
                 const counts = {};
@@ -3011,7 +3017,8 @@
                 (comms.data || []).forEach(c => events.push({ t: c.created_at, icon: 'fa-comment', text: `علّقت على «${titles[c.manhwa_id] || 'عمل'}»` }));
                 let achTitles = {};
                 if ((achs.data || []).length) {
-                    const { data } = await db.from('achievements').select('key, title_ar').in('key', achs.data.map(a => a.achievement_key));
+                    const { data, error: achTitlesErr } = await db.from('achievements').select('key, title_ar').in('key', achs.data.map(a => a.achievement_key));
+                    if (achTitlesErr) throw achTitlesErr;
                     (data || []).forEach(a => { achTitles[a.key] = a.title_ar; });
                 }
                 (achs.data || []).forEach(a => events.push({ t: a.unlocked_at, icon: 'fa-trophy', text: `فتحت إنجاز «${achTitles[a.achievement_key] || a.achievement_key}»` }));
@@ -3054,7 +3061,9 @@
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
             admin_grant: 'منحة إدارة', store_purchase: 'شراء من المتجر', item_purchase: 'شراء عنصر', daily_reward: 'المكافأة اليومية', task_reward: 'مكافأة مهمة', daily_task: 'مهمة يومية', promo_code: 'كود مكافأة', verification_renewal: 'تجديد التوثيق',
-            verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى'
+            verification: 'شارة التوثيق', refund: 'استرداد', welcome: 'هدية ترحيب', level_up: 'مكافأة مستوى',
+            ad_reward: 'مكافأة مشاهدة إعلان', ads_reward: 'مكافأة مشاهدة إعلان', rewarded_ad: 'مكافأة مشاهدة إعلان', ad: 'مكافأة مشاهدة إعلان', ads: 'مكافأة مشاهدة إعلان',
+            ad_milestone: 'مكافأة مهام الإعلانات', ads_milestone: 'مكافأة مهام الإعلانات', milestone_ad: 'مكافأة مهام الإعلانات'
         };
 
         function walletDayLabel(iso) {
@@ -3149,9 +3158,14 @@
             }
             _walletClearedAt = null;
             try {
-                const { data: prof } = await db.from('profiles').select('wallet_log_cleared_at').eq('id', currentUser.id).single();
+                const { data: prof, error: profErr } = await db.from('profiles').select('wallet_log_cleared_at').eq('id', currentUser.id).single();
+                if (profErr) throw profErr;
                 if (prof && prof.wallet_log_cleared_at) _walletClearedAt = prof.wallet_log_cleared_at;
-            } catch (e) { /* column may not exist yet — no filtering */ }
+            } catch (e) {
+                // Never show a cleared log unfiltered when its cleared-at fetch fails.
+                if (ledEl) ledEl.innerHTML = '<div class="wlt-empty">تعذر تحميل السجل.<br><button class="wlt-more" style="margin-top:14px;" onclick="loadWalletView()">إعادة المحاولة</button></div>';
+                return;
+            }
             await walletLoadLedger(true);
         }
 
@@ -4310,7 +4324,7 @@
         document.getElementById('pfCoverFileInput')?.addEventListener('change', (e) => { pfHandleImageFile('cover', e.target.files && e.target.files[0]); e.target.value = ''; });
 
         async function initAuthSystem() {
-            if (!db) { updateProfileUI(); return; }
+            if (!db) { mgBootReady('prof'); updateProfileUI(); return; }
             try {
                 const { data: { session } } = await db.auth.getSession();
                 if (session && session.user) {
@@ -4319,7 +4333,7 @@
                     localStorage.setItem('mg_user_identifier', currentUser.id);
                     
                     await checkUserBanStatus(); loadCurrentProfile(); 
-                } else { currentUser = null; }
+                } else { currentUser = null; mgBootReady('prof'); }
                 
                 let _lastAuthUid = null;
                 db.auth.onAuthStateChange(async (event, session) => {
@@ -4334,7 +4348,7 @@
                         localStorage.setItem('mg_user_identifier', currentUser.id);
                         
                         await checkUserBanStatus(); loadCurrentProfile(); setupUserNotificationsRealtime();
-                    } else { try { const _pid = localStorage.getItem('mg_user_identifier'); if (_pid) { mgAdoptAndClearFreeTheme(_pid); mgResetLocalPrefsOnLogout(); pfApplyTheme(null); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} try { localStorage.removeItem('mg_pf_cache::' + _pid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } } catch (e) {} currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
+                    } else { try { const _pid = localStorage.getItem('mg_user_identifier'); if (_pid) { mgAdoptAndClearFreeTheme(_pid); mgResetLocalPrefsOnLogout(); pfApplyTheme(null); switchNotifIdentity(null); try { mgReloadSearchHistory(); } catch (e) {} try { localStorage.removeItem('mg_pf_cache::' + _pid); } catch (e) {} _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null; } } catch (e) {} try { Object.keys(_lbCache).forEach(k => delete _lbCache[k]); } catch (e) {} currentUser = null; currentProfile = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier'); isUserBanned = false; teardownUserNotificationsRealtime(); }
                     updateProfileUI();
                     if (document.getElementById('commentsPageView').classList.contains('active')) {
                         fetchIndependentComments(currentOpenManhwaId, currentCommentContextType === 'chapter' ? currentCommentTargetChapterNum : null);
@@ -4779,6 +4793,7 @@
                 const _outUid = currentUser ? currentUser.id : null;
                 teardownUserNotificationsRealtime();
                 if (db) await db.auth.signOut();
+                try { Object.keys(_lbCache).forEach(k => delete _lbCache[k]); } catch (e) {}
                 currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
                 try { mgAdoptAndClearFreeTheme(_outUid); } catch (e) {}
                 try { mgResetLocalPrefsOnLogout(); } catch (e) {}
@@ -5824,7 +5839,7 @@
                         rawTime: new Date(item.created_at).getTime(), unread: true, type: "announcement"
                     }));
                     let existingIds = appNotifications.map(n => n.id);
-                    newNotifs.forEach(n => { if (!existingIds.includes(n.id) && !deletedNotifIds.includes(n.id) && mgNotifAllowed('news') && n.rawTime >= notifSinceTs()) appNotifications.unshift(n); });
+                    newNotifs.forEach(n => { if (!existingIds.includes(n.id) && !isDeletedNotif(n.id) && mgNotifAllowed('news') && n.rawTime >= notifSinceTs()) appNotifications.unshift(n); });
                     appNotifications.sort((a, b) => b.rawTime - a.rawTime);
                     persistNotifs();
                     renderNotificationsList();
@@ -5936,8 +5951,9 @@
                         const cleanMsg = notif.message.replace(/[✅❌]/g, '').trim();
                         if (cleanTitle.includes('رد جديد') && !mgNotifAllowed('replies')) return;
                         
-                        // Deduplication check
-                        const exists = appNotifications.some(n => n.id === notif.id);
+                        // [233] Never resurrect a deleted notification on refetch/boot.
+                        if (isDeletedNotif(notif.id)) return;
+                        const exists = appNotifications.some(n => String(n.id) === String(notif.id));
                         if (!exists) {
                             const isReply = cleanTitle.includes('رد جديد');
                             const pm = isReply ? parseReplyMarker(cleanMsg) : null;
@@ -6000,7 +6016,7 @@
                         const ts = new Date(ch.created_at || 0).getTime();
                         if (ts < since) return;
                         const nid = 'ch_' + ch.id;
-                        if (appNotifications.some(n => n.id === nid) || deletedNotifIds.includes(nid)) return;
+                        if (appNotifications.some(n => n.id === nid) || isDeletedNotif(nid)) return;
                         appNotifications.unshift({ id: nid, title: w.title, desc: 'نُشر فصل جديد: ' + formatChapterNum(ch.num), time: new Date(ch.created_at).toLocaleDateString('en-GB'), rawTime: ts, unread: true, type: 'chapter', manhwaId: w.id, chNum: ch.num });
                         added = true;
                     });
@@ -6089,7 +6105,7 @@
                         const ts = new Date(ch.created_at || 0).getTime();
                         if (ts < since) return;
                         const nid = 'ch_' + ch.id;
-                        if (appNotifications.some(n => n.id === nid) || deletedNotifIds.includes(nid)) return;
+                        if (appNotifications.some(n => n.id === nid) || isDeletedNotif(nid)) return;
                         appNotifications.unshift({ id: nid, title: w.title, desc: 'نُشر فصل جديد: ' + formatChapterNum(ch.num), time: new Date(ch.created_at).toLocaleDateString('en-GB'), rawTime: ts, unread: true, type: 'chapter', manhwaId: w.id, chNum: ch.num });
                         added = true;
                     });
@@ -6804,7 +6820,8 @@
                     if (notifPreferences.all === false) return;
                     if (cleanTitle.includes('رد جديد') && !mgNotifAllowed('replies')) return;
                     
-                    const exists = appNotifications.some(n => n.id === payload.new.id);
+                    if (isDeletedNotif(payload.new.id)) return;
+                    const exists = appNotifications.some(n => String(n.id) === String(payload.new.id));
                     if (!exists) {
                         const isReply = cleanTitle.includes('رد جديد');
                         const pm = isReply ? parseReplyMarker(cleanMsg) : null;
@@ -6829,18 +6846,25 @@
                 .subscribe();
         }
 
+        function mgMarkDbNotifRead(id) {
+            // [233] Local-only ids (ann_/ch_/welcome_) have no server row; DB notifications are marked read server-side so a refetch cannot bring a deleted one back.
+            if (!db || !currentUser || /^(ann_|ch_|welcome_)/.test(String(id))) return;
+            db.from('user_notifications').update({ is_read: true }).eq('id', id).eq('user_id', currentUser.id)
+                .then(({ error }) => { if (error) console.warn('mark deleted notif read:', error); });
+        }
         function deleteSingleNotification(id, event) {
             if (event) event.stopPropagation();
-            appNotifications = appNotifications.filter(n => n.id != id);
+            appNotifications = appNotifications.filter(n => String(n.id) !== String(id));
             persistNotifs();
-            if (!deletedNotifIds.includes(id)) { deletedNotifIds.push(id); persistDeletedNotifs(); }
+            if (!isDeletedNotif(id)) { deletedNotifIds.push(String(id)); persistDeletedNotifs(); }
+            mgMarkDbNotifRead(id);
             renderNotificationsList();
         }
         function openDeleteAllConfirmModal() {
             const scoped = appNotifications.filter(n => notifCat(n) === activeNotifTab);
             if (scoped.length === 0) { return; }
             showConfirmationSheet('حذف جميع الإشعارات', 'لا يمكن التراجع عن هذا الإجراء بعد التأكيد.', 'حذف الكل', () => {
-                scoped.forEach(n => { if (!deletedNotifIds.includes(n.id)) deletedNotifIds.push(n.id); });
+                scoped.forEach(n => { if (!isDeletedNotif(n.id)) deletedNotifIds.push(String(n.id)); mgMarkDbNotifRead(n.id); });
                 appNotifications = appNotifications.filter(n => notifCat(n) !== activeNotifTab);
                 persistNotifs();
                 persistDeletedNotifs();
