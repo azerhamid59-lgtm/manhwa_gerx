@@ -1222,9 +1222,18 @@
             <div class="drawer-item" data-nav="about"><span class="dr-ic"><i class="fa-solid fa-circle-info"></i></span><span class="dr-lb">حول التطبيق</span></div>
             <div class="dr-auth-wrap">
                 <button class="dr-auth-btn" id="logoutDrawerBtn"><span class="dr-ic"><i class="fa-solid fa-right-from-bracket"></i></span><span class="dr-lb">تسجيل الخروج</span></button>
+                <button class="dr-auth-btn" id="adminDrawerBtn" style="display:none;" onclick="mgOpenAdminPanel()"><span class="dr-ic"><i class="fa-solid fa-gauge-high"></i></span><span class="dr-lb">لوحة الإدارة</span></button>
                 <div class="dr-version">version <span id="drawerVersionText">1.0.0</span></div>
             </div>
         </div>
+    </div>
+
+    <div id="mgAdminOverlay" style="display:none;position:fixed;inset:0;z-index:100000;background:#0f0f12;flex-direction:column;">
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#131316;border-bottom:1px solid #262630;color:#fff;font-weight:800;">
+            <button onclick="mgCloseAdminPanel()" style="background:none;border:none;color:#fff;font-family:inherit;font-size:0.95rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:8px;"><i class="fa-solid fa-arrow-right"></i> العودة للتطبيق</button>
+            <span style="color:#9a9ab0;font-size:0.85rem;">لوحة الإدارة</span>
+        </div>
+        <iframe id="mgAdminFrame" title="لوحة الإدارة" style="flex:1;width:100%;border:none;background:#0f0f12;"></iframe>
     </div>
 
     <div class="advanced-search-modal" id="advancedSearchModal">
@@ -2587,7 +2596,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.231.0';
+        const MG_WEB_VERSION = '1.232.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4337,6 +4346,7 @@
         }
 
         function updateProfileUI() {
+            try { mgSyncAdminBtn(); } catch (e) {}
             const _updRow = document.getElementById('settingsUpdatesRow'); if (_updRow) _updRow.style.display = (currentProfile && (currentProfile.role === 'admin' || currentProfile.is_admin === true)) ? '' : 'none';
             try { mgMaybeSyncPull(); } catch (e) {}
             pfDrawerAuthBtn();
@@ -4791,6 +4801,36 @@
             if (forceClose) { drawer.classList.remove('open'); overlay.style.display = 'none'; document.body.style.overflow = ''; }
             else { const isOpen = drawer.classList.toggle('open'); overlay.style.display = isOpen ? 'block' : 'none'; document.body.style.overflow = isOpen ? 'hidden' : ''; if (isOpen) { pfApplyDrawerShowcase(); pfDrawerAuthBtn(); } }
         }
+
+        function mgSyncAdminBtn() {
+            const b = document.getElementById('adminDrawerBtn');
+            if (!b) return;
+            const ok = !!(currentUser && currentProfile && currentProfile.role === 'admin');
+            b.style.display = ok ? '' : 'none';
+            if (!ok) mgCloseAdminPanel();
+        }
+        async function mgOpenAdminPanel() {
+            if (!db || !currentUser) return;
+            try {
+                const { data, error } = await db.from('profiles').select('role').eq('id', currentUser.id).single();
+                if (error || !data || data.role !== 'admin') { mgSyncAdminBtn(); return; }
+            } catch (e) { return; }
+            toggleDrawer(true);
+            const ov = document.getElementById('mgAdminOverlay');
+            const fr = document.getElementById('mgAdminFrame');
+            if (!ov || !fr) return;
+            if (!fr.getAttribute('src')) fr.setAttribute('src', 'admin.html');
+            ov.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        function mgCloseAdminPanel() {
+            const ov = document.getElementById('mgAdminOverlay');
+            if (ov) ov.style.display = 'none';
+            const fr = document.getElementById('mgAdminFrame');
+            if (fr && !(currentUser && currentProfile && currentProfile.role === 'admin')) fr.removeAttribute('src');
+            if (!document.getElementById('sideDrawer')?.classList.contains('open')) document.body.style.overflow = '';
+        }
+        window.addEventListener('message', (e) => { if (e && e.data === 'mg-close-admin') mgCloseAdminPanel(); });
 
         function pfDrawerAuthBtn() {
             const btn = document.getElementById('logoutDrawerBtn');
@@ -6528,6 +6568,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.232.0', t: 'لوحة الإدارة داخل التطبيق من القائمة الجانبية، تظهر لحساب الإدارة فقط' },
             { v: '1.231.0', t: 'بحث عربي أذكى: يتجاهل الهمزات والتشكيل واختلاف الحروف (ة/ه، ى/ي) والأرقام العربية في البحث عن الأعمال والفصول' },
             { v: '1.230.0', t: 'إبقاء الألقاب محذوفة من التطبيق كما هو مقرر سابقاً' },
             { v: '1.229.0', t: 'فحص شامل: تحديث رصيد المحفظة بعد الاستلام، إظهار الألقاب في المتجر والملفات، إصلاح الإشعارات مكررة النص، زر الرجوع يغلق النوافذ المفتوحة أولاً، انتهاء الصيانة يرفع الحظر تلقائياً، وإصلاحات دقيقة أخرى' },
