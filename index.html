@@ -1940,6 +1940,14 @@
                         <div class="stat-col-new"><div class="stat-row-top"><i class="fa-solid fa-book-open"></i><span class="stat-val-new" id="totalChaptersCount">0</span></div><div class="stat-row-bottom"><span class="stat-label-new">عدد الفصول</span></div></div>
                         <div class="stat-col-new"><div class="stat-row-top"><i class="fa-solid fa-star" style="color:var(--accent);"></i><span class="stat-val-new" id="ratingValue">0.0</span></div><div class="stat-row-bottom"><span class="stat-label-new" id="ratingCountLabel">لا توجد تقييمات</span></div></div>
                     </div>
+                    <div id="workUserRecsSection" style="margin-top:26px;">
+                        <h3 class="section-title" style="margin:0 16px 12px;"><i class="fa-solid fa-users"></i> توصيات المستخدمين</h3>
+                        <div id="workUserRecsBody"><div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">جاري تحميل التوصيات...</div></div>
+                    </div>
+                    <div id="workSimilarSection" style="margin-top:26px; padding-bottom:28px;">
+                        <h3 class="section-title" style="margin:0 16px 12px;"><i class="fa-solid fa-layer-group"></i> أعمال مشابهة</h3>
+                        <div id="workSimilarBody"><div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">جاري تحميل الأعمال المشابهة...</div></div>
+                    </div>
                 </div>
                 <div class="chapters-container-view-new" id="tabChaptersContent">
                     <div id="continueReadingContainer" style="display: none;"></div>
@@ -2609,7 +2617,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.236.0';
+        const MG_WEB_VERSION = '1.237.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6625,6 +6633,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.237.0', t: 'صفحة العمل: قسم توصيات المستخدمين لهذا العمل وقسم أعمال مشابهة أسفل الصفحة' },
             { v: '1.236.0', t: 'واجهة إبلاغ جديدة عن العمل بستة أسباب وزرّي إرسال وإلغاء' },
             { v: '1.235.0', t: 'صفحة العمل: زر الإبلاغ صار بجانب شارك توصيتك بدل أعلى الصفحة' },
             { v: '1.234.0', t: 'وضع الصيانة لا يحبس الإدارة: زر لوحة الإدارة يظهر على شاشة الصيانة لحساب الإدارة فقط' },
@@ -8145,6 +8154,48 @@ await loadRecommendationsView();
             }
         }
 
+        async function mgRenderWorkExtras(item, seq) {
+            const recBody = document.getElementById('workUserRecsBody');
+            const simBody = document.getElementById('workSimilarBody');
+            if (!recBody || !simBody || !item) return;
+            const emptyHtml = t => '<div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">' + t + '</div>';
+            recBody.innerHTML = emptyHtml('جاري تحميل التوصيات...');
+            simBody.innerHTML = emptyHtml('جاري تحميل الأعمال المشابهة...');
+            // أعمال مشابهة: تصنيفات مشتركة من كتالوج الأعمال الحالي
+            try {
+                if (!currentManhwaList || !currentManhwaList.length) await fetchManhwaFromDB();
+                if (seq !== _detailsOpenSeq || currentOpenManhwaId !== item.id) return;
+                const myCats = new Set(item.categories || []);
+                const similar = (currentManhwaList || [])
+                    .filter(m => m && m.id !== item.id)
+                    .map(m => ({ m, s: (m.categories || []).filter(c => myCats.has(c)).length }))
+                    .filter(x => x.s > 0)
+                    .filter(x => { try { return mgWorkVisible(x.m); } catch (e) { return true; } })
+                    .sort((a, b) => b.s - a.s || ((b.m.rating_count > 0 ? (parseFloat(b.m.rating_average) || 0) : 0) - (a.m.rating_count > 0 ? (parseFloat(a.m.rating_average) || 0) : 0)) || ((parseInt(b.m.views, 10) || 0) - (parseInt(a.m.views, 10) || 0)))
+                    .slice(0, 12).map(x => x.m);
+                if (similar.length) { simBody.innerHTML = '<div class="rec-hrow" id="workSimilarRow"></div>'; mgRenderHRow(similar, document.getElementById('workSimilarRow')); }
+                else simBody.innerHTML = emptyHtml('لا توجد أعمال مشابهة حالياً.');
+            } catch (e) { if (seq === _detailsOpenSeq && currentOpenManhwaId === item.id) simBody.innerHTML = emptyHtml('لا توجد أعمال مشابهة حالياً.'); }
+            // توصيات المستخدمين لهذا العمل تحديداً من جدول user_recommendations
+            try {
+                if (!db) { recBody.innerHTML = emptyHtml('لا توجد توصيات لهذا العمل بعد.'); return; }
+                const { data: ur, error: urErr } = await db.from('user_recommendations').select('id, user_id, work_id, my_rating, note, created_at').eq('work_id', item.id).order('created_at', { ascending: false }).limit(12);
+                if (seq !== _detailsOpenSeq || currentOpenManhwaId !== item.id) return;
+                if (urErr || !ur || !ur.length) { recBody.innerHTML = emptyHtml('لا توجد توصيات لهذا العمل بعد.'); return; }
+                const profMap = {};
+                const uids = [...new Set(ur.map(r => r.user_id))];
+                await Promise.all(uids.map(async uid => { try { const { data: pr0 } = await db.rpc('get_public_profile', { p_user_id: uid }); const pr = Array.isArray(pr0) ? pr0[0] : pr0; if (pr) profMap[uid] = pr; } catch (e) {} }));
+                if (seq !== _detailsOpenSeq || currentOpenManhwaId !== item.id) return;
+                const cards = ur.map(r => {
+                    const pr = profMap[r.user_id] || {};
+                    const dname = pr.display_name || pr.username || 'مستخدم';
+                    return '<div class="rec-ucard" data-uid="' + r.user_id + '" style="cursor:default;"><div class="rec-ucard-user"><div class="pf-avatar rec-ucard-av">' + (pr.avatar_url ? '<img src="' + pfEsc(pr.avatar_url) + '" alt="">' : '<i class="fa-solid fa-user"></i>') + '</div><span class="pf-name rec-ucard-pfname"><span class="pf-dname">' + pfEsc(dname) + '</span></span><span class="rec-ucard-rate" style="margin-inline-start:auto;"><i class="fa-solid fa-star"></i> ' + (parseInt(r.my_rating, 10) || 0) + '/10</span></div><p class="rec-ucard-note">' + pfEsc(r.note ? r.note : 'أوصى بهذا العمل') + '</p></div>';
+                }).join('');
+                recBody.innerHTML = '<div class="rec-hrow" id="workUserRecRow">' + cards + '</div>';
+                document.querySelectorAll('#workUserRecRow .rec-ucard[data-uid]').forEach(c => { try { pfApplyShowcase(c, c.getAttribute('data-uid')); } catch (e) {} });
+            } catch (e) { if (seq === _detailsOpenSeq && currentOpenManhwaId === item.id) recBody.innerHTML = emptyHtml('لا توجد توصيات لهذا العمل بعد.'); }
+        }
+
         async function openDetails(id) {
             const seq = ++_detailsOpenSeq;
             const item = await fetchSingleManhwa(id);
@@ -8222,6 +8273,7 @@ await loadRecommendationsView();
             document.getElementById('btnOpenCommentsPage').onclick = () => openCommentsPageForWork(item.id);
             document.getElementById('btnShareRec').onclick = () => mgOpenRecSheet();
             document.getElementById('btnReportWork').onclick = () => mgOpenWorkReport();
+            mgRenderWorkExtras(item, seq);
             window.scrollTo(0, 0);
         }
 
