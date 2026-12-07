@@ -1944,7 +1944,7 @@
                         <h3 class="section-title" style="margin:0 16px 12px;"><i class="fa-solid fa-users"></i> توصيات المستخدمين</h3>
                         <div id="workUserRecsBody"><div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">جاري تحميل التوصيات...</div></div>
                     </div>
-                    <div id="workSimilarSection" style="margin-top:44px; padding-bottom:28px;">
+                    <div id="workSimilarSection" style="margin-top:26px; padding-bottom:28px;">
                         <h3 class="section-title" style="margin:0 16px 12px;"><i class="fa-solid fa-layer-group"></i> أعمال مشابهة</h3>
                         <div id="workSimilarBody"><div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">جاري تحميل الأعمال المشابهة...</div></div>
                     </div>
@@ -2617,7 +2617,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.238.0';
+        const MG_WEB_VERSION = '1.239.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6633,6 +6633,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.239.0', t: 'صفحة العمل: توصيات المستخدمين تنزل أكثر عن صندوق المشاهدات، وتبقى مسافة أعمال مشابهة عنها كما كانت' },
             { v: '1.238.0', t: 'صفحة العمل: إنزال قسمي توصيات المستخدمين وأعمال مشابهة أكثر عن ما فوقهما' },
             { v: '1.237.0', t: 'صفحة العمل: قسم توصيات المستخدمين لهذا العمل وقسم أعمال مشابهة أسفل الصفحة' },
             { v: '1.236.0', t: 'واجهة إبلاغ جديدة عن العمل بستة أسباب وزرّي إرسال وإلغاء' },
