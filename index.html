@@ -1047,6 +1047,7 @@
                 <div class="timer-item"><span class="timer-val" id="timerSeconds">00</span><span class="timer-label">ثانية</span></div>
             </div>
         </div>
+        <button id="maintenanceAdminBtn" onclick="mgOpenAdminPanel()" style="display: none; margin-top: 26px; background: var(--accent); color: #fff; border: none; padding: 12px 24px; border-radius: 12px; font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; align-items: center; gap: 9px;"><i class="fa-solid fa-gauge-high"></i> لوحة الإدارة</button>
     </div>
 
     <div id="networkStatusBanner" style="display: none; position: fixed; top: 0; left: 0; width: 100%; padding: 12px; text-align: center; font-weight: 700; z-index: 100000; transition: transform 0.3s ease; transform: translateY(-100%);">
@@ -2136,6 +2137,8 @@
         
         let appSocialLinks = [];
         let maintenanceTimerInterval = null;
+        let _mgMaintenanceActive = false;
+        let _mgMaintAdminUid = null;
         
         let globalAvgRating = 7.5;
         let readerOpenGeneration = 0;
@@ -2598,7 +2601,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.233.0';
+        const MG_WEB_VERSION = '1.234.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4823,6 +4826,28 @@
             const ok = !!(currentUser && currentProfile && currentProfile.role === 'admin');
             b.style.display = ok ? '' : 'none';
             if (!ok) mgCloseAdminPanel();
+            try { mgApplyMaintenance(); } catch (e) {}
+        }
+        function mgIsMaintAdmin() {
+            return !!(currentUser && ((currentProfile && currentProfile.id === currentUser.id && currentProfile.role === 'admin') || _mgMaintAdminUid === currentUser.id));
+        }
+        function mgApplyMaintenance() {
+            const ov = document.getElementById('maintenanceOverlay');
+            const btn = document.getElementById('maintenanceAdminBtn');
+            if (ov) ov.style.display = _mgMaintenanceActive ? 'flex' : 'none';
+            if (btn) btn.style.display = (_mgMaintenanceActive && mgIsMaintAdmin()) ? 'inline-flex' : 'none';
+            if (_mgMaintenanceActive) document.body.style.overflow = 'hidden';
+            else if (document.getElementById('mgAdminOverlay')?.style.display !== 'flex' && !document.getElementById('sideDrawer')?.classList.contains('open')) document.body.style.overflow = '';
+        }
+        async function mgRefreshMaintAdmin() {
+            if (!db || !currentUser) { _mgMaintAdminUid = null; mgApplyMaintenance(); return false; }
+            const uid = currentUser.id;
+            try {
+                const { data, error } = await db.from('profiles').select('role').eq('id', uid).single();
+                _mgMaintAdminUid = (!error && data && data.role === 'admin' && currentUser && currentUser.id === uid) ? uid : null;
+            } catch (e) { _mgMaintAdminUid = null; }
+            mgApplyMaintenance();
+            return mgIsMaintAdmin();
         }
         async function mgOpenAdminPanel() {
             if (!db || !currentUser) return;
@@ -4840,10 +4865,13 @@
         }
         function mgCloseAdminPanel() {
             const ov = document.getElementById('mgAdminOverlay');
+            const _wasOpen = !!(ov && ov.style.display === 'flex');
             if (ov) ov.style.display = 'none';
+            if (_wasOpen && _mgMaintenanceActive) { try { fetchAppSettings(); } catch (e) {} }
             const fr = document.getElementById('mgAdminFrame');
             if (fr && !(currentUser && currentProfile && currentProfile.role === 'admin')) fr.removeAttribute('src');
             if (!document.getElementById('sideDrawer')?.classList.contains('open')) document.body.style.overflow = '';
+            try { mgApplyMaintenance(); } catch (e) {}
         }
         window.addEventListener('message', (e) => { if (e && e.data === 'mg-close-admin') mgCloseAdminPanel(); });
 
@@ -5672,9 +5700,8 @@
                     document.getElementById('timerHours').innerText = '00';
                     document.getElementById('timerMinutes').innerText = '00';
                     document.getElementById('timerSeconds').innerText = '00';
-                    const _mov = document.getElementById('maintenanceOverlay');
-                    if (_mov) _mov.style.display = 'none';
-                    document.body.style.overflow = '';
+                    _mgMaintenanceActive = false;
+                    mgApplyMaintenance();
                     if (!window._mgMaintExpiredRefetch) { window._mgMaintExpiredRefetch = true; try { fetchAppSettings(); } catch (e) {} }
                     return;
                 }
@@ -5697,12 +5724,18 @@
             try {
                 const { data, error } = await db.from('app_settings').select('*').eq('id', 1).single();
                 if (!error && data) {
-                    if (data.maintenance_mode && !(data.maintenance_end_time && new Date(data.maintenance_end_time).getTime() <= Date.now())) {
-                        document.getElementById('maintenanceOverlay').style.display = 'flex';
-                        document.body.style.overflow = 'hidden'; 
+                    _mgMaintenanceActive = !!(data.maintenance_mode && !(data.maintenance_end_time && new Date(data.maintenance_end_time).getTime() <= Date.now()));
+                    if (_mgMaintenanceActive) {
+                        if (currentUser && !mgIsMaintAdmin()) {
+                            try { await Promise.race([mgRefreshMaintAdmin(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+                        }
+                        mgApplyMaintenance();
                         if (data.maintenance_end_time) {
                             startMaintenanceTimer(data.maintenance_end_time);
                         }
+                    } else {
+                        if (maintenanceTimerInterval) { clearInterval(maintenanceTimerInterval); maintenanceTimerInterval = null; }
+                        mgApplyMaintenance();
                     }
                     
                     if (data.app_version) { mgApplyPanelVersion(data.app_version); }
@@ -6584,6 +6617,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.234.0', t: 'وضع الصيانة لا يحبس الإدارة: زر لوحة الإدارة يظهر على شاشة الصيانة لحساب الإدارة فقط' },
             { v: '1.232.0', t: 'لوحة الإدارة داخل التطبيق من القائمة الجانبية، تظهر لحساب الإدارة فقط' },
             { v: '1.231.0', t: 'بحث عربي أذكى: يتجاهل الهمزات والتشكيل واختلاف الحروف (ة/ه، ى/ي) والأرقام العربية في البحث عن الأعمال والفصول' },
             { v: '1.230.0', t: 'إبقاء الألقاب محذوفة من التطبيق كما هو مقرر سابقاً' },
