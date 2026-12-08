@@ -1836,7 +1836,7 @@
             <div class="set-box" style="margin-bottom: 20px;">
                 <div style="font-weight:700; font-size:0.85rem; margin-bottom:8px;">وضع العرض</div>
                 <div class="set-pills" style="margin-bottom:16px;"><div class="settings-option-pill" id="sModeDark" onclick="mgSetMode('dark')">داكن</div><div class="settings-option-pill" id="sModeLight" onclick="mgSetMode('light')">فاتح</div><div class="settings-option-pill" id="sModeAuto" onclick="mgSetMode('auto')">تلقائي</div><div class="settings-option-pill" id="sModeSaver" onclick="mgSetMode('saver')">توفير البطارية</div></div>
-                <div id="sModeNote" style="display:none; font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-bottom:12px;">الثيم المُجهّز من المتجر داكن التصميم ويبقى مطبّقاً — أزل تجهيزه من «الثيمات المميزة» بالأسفل ليعمل الوضع الفاتح.</div>
+                <div id="sModeNote" style="display:none; font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin-bottom:12px;">الثيم المُجهّز من المتجر داكن التصميم ويبقى مطبّقاً — اضغط «مُجهّز» في «الثيمات المميزة» بالأسفل لإزالة تجهيزه ليعمل الوضع الفاتح.</div>
                 <div style="font-weight:700; font-size:0.85rem; margin-bottom:8px;">نمط العرض</div>
                 <div class="set-pills" style="margin-bottom:16px;"><div class="settings-option-pill" id="sLayoutGrid" onclick="mgSetLayout('grid')">شبكة</div><div class="settings-option-pill" id="sLayoutList" onclick="mgSetLayout('list')">قائمة</div></div>
                 <div id="sColsRow">
@@ -2763,7 +2763,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.252.0';
+        const MG_WEB_VERSION = '1.253.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3915,8 +3915,8 @@
                     const isOwned = owned.has(it.key);
                     const isEquipped = equipped[it.type] === it.key;
                     let action;
-                    if (isEquipped) action = `<button class="pf-equip-btn ghost" onclick="pfUnequip('${it.type}')">إزالة</button>`;
-                    else if (isOwned) action = `<button class="pf-equip-btn" onclick="pfEquip('${it.key}')">تجهيز</button>`;
+                    if (isEquipped) action = `<button class="pf-equip-btn" aria-pressed="true" onclick="pfUnequip('${it.type}')">مُجهّز</button>`;
+                    else if (isOwned) action = `<button class="pf-equip-btn" aria-pressed="false" onclick="pfEquip('${it.key}')">تجهيز</button>`;
                     else action = `<button class="pf-equip-btn" onclick="pfBuyItem('${it.key}')">شراء · ${storePriceHtml(it)}</button>`;
                     html += `<div class="pf-item-row">
                         <div class="pf-item-prev">${pfItemPreview(it)}</div>
@@ -6467,10 +6467,10 @@
                     const isOwned = owned.has(it.key);
                     const isEquipped = eqKey === it.key;
                     let action;
-                    if (isEquipped) action = '<button class="pf-equip-btn ghost" onclick="mgUnequipTheme()">إزالة</button>';
-                    else if (isOwned) action = '<button class="pf-equip-btn" onclick="mgEquipTheme(\'' + it.key + '\')">تجهيز</button>';
+                    if (isEquipped) action = '<button class="pf-equip-btn" aria-pressed="true" onclick="mgUnequipTheme()">مُجهّز</button>';
+                    else if (isOwned) action = '<button class="pf-equip-btn" aria-pressed="false" onclick="mgEquipTheme(\'' + it.key + '\')">تجهيز</button>';
                     else action = '<button class="pf-equip-btn" onclick="navigateTo(\'store\')"><i class="fa-solid fa-lock" style="margin-inline-end:5px;"></i>المتجر</button>';
-                    html += '<div style="' + rowStyle + '"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(it.name_ar || it.key) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + (isEquipped ? 'مُجهّز حالياً' : isOwned ? 'في ملكيتك' : 'مقفل · ' + storePriceHtml(it)) + '</div></div><div>' + action + '</div></div>';
+                    html += '<div style="' + rowStyle + '"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(it.name_ar || it.key) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + (isOwned ? 'في ملكيتك' : 'مقفل · ' + storePriceHtml(it)) + '</div></div><div>' + action + '</div></div>';
                 });
                 if (!(catRes.data || []).length) html += '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.8rem;">لا توجد ثيمات في المتجر بعد.</div>';
                 list.innerHTML = html;
@@ -6665,7 +6665,7 @@
             const dot = c => '<span style="width:22px; height:22px; border-radius:50%; background:' + c + '; border:1px solid rgba(255,255,255,0.25); flex:none;"></span>';
             const mk = (name, sub, accent, isActive, onclick) => '<div style="' + rowStyle + '">' + dot(accent)
                 + '<div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + name + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + sub + '</div></div>'
-                + (isActive ? '<span class="pf-equipped-tag">مفعّل</span>' : '<button class="pf-equip-btn" onclick="' + onclick + '">تفعيل</button>') + '</div>';
+                + (isActive ? '<button class="pf-equip-btn" aria-pressed="true" onclick="mgSelectFreeTheme(null)">مفعّل</button>' : '<button class="pf-equip-btn" aria-pressed="false" onclick="' + onclick + '">تفعيل</button>') + '</div>';
             let html = mk('الافتراضي', 'ثيم Manhwa Gerx الأصلي', '#e50914', !active && !storeActive, 'mgSelectFreeTheme(null)');
             MG_FREE_THEMES.forEach(t => { html += mk(t.name, 'لون تمييز مجاني', t.css.accent, active === t.key, "mgSelectFreeTheme('" + t.key + "')"); });
             list.innerHTML = html;
@@ -6870,6 +6870,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.253.0', t: 'ألوان التمييز والثيمات المميزة وكل عناصر التجهيز: الصندوق يبقى ويصير مفعّل أو مُجهّز، والضغط عليه مجدداً يلغي ويعيد الافتراضي' },
             { v: '1.252.0', t: 'إزالة كلمة مُجهّز من كل التطبيق' },
             { v: '1.251.0', t: 'صفحة حسابي: تصغير محتوى صندوقي المستوى والمعلومات قليلاً' },
             { v: '1.250.0', t: 'قائمة الثيمات المميزة: إزالة كلمة مُجهّز بجانب زر إزالة' },
@@ -7002,7 +7003,7 @@
                     html += '<h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">' + label + '</h4><div class="set-box" style="margin-bottom: 20px;">';
                     rows.forEach(it => {
                         const isEquipped = equipped[it.type] === it.key;
-                        const action = isEquipped ? '<button class="pf-equip-btn ghost" data-slot="' + it.type + '" onclick="pfUnequip(this.dataset.slot)">إزالة</button>' : '<button class="pf-equip-btn" data-key="' + it.key + '" onclick="pfEquip(this.dataset.key)">تجهيز</button>';
+                        const action = isEquipped ? '<button class="pf-equip-btn" aria-pressed="true" data-slot="' + it.type + '" onclick="pfUnequip(this.dataset.slot)">مُجهّز</button>' : '<button class="pf-equip-btn" aria-pressed="false" data-key="' + it.key + '" onclick="pfEquip(this.dataset.key)">تجهيز</button>';
                         html += '<div class="pf-item-row"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div class="pf-item-mid"><div class="pf-item-name">' + pfEsc(it.name_ar) + '</div><div class="pf-item-sub"><span class="pf-rarity ' + it.rarity + '">' + (RARITY_AR[it.rarity] || '') + '</span><span>في ملكيتك</span></div></div><div>' + action + '</div></div>';
                     });
                     html += '</div>';
