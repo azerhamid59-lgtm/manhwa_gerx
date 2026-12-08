@@ -344,6 +344,7 @@
         .pf-item-sub { color: var(--text-secondary); font-size: 0.76rem; margin-top: 2px; }
         .pf-equip-btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 7px 16px; font-family: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
         .pf-equip-btn.ghost { background: none; border: 1px solid var(--border-color); color: var(--text-primary); }
+        .pf-equip-btn[aria-pressed="true"] { background: transparent; border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 15px; }
         .pf-equipped-tag { color: #4ade80; font-size: 0.78rem; font-weight: 800; white-space: nowrap; }
         .pf-price { color: var(--text-secondary); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
         .pf-verif-block { padding: 6px 12px 14px; border-bottom: 1px solid var(--border-color); line-height: 1.9; font-size: 0.9rem; }
@@ -2763,7 +2764,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.253.0';
+        const MG_WEB_VERSION = '1.254.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6870,6 +6871,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.254.0', t: 'أزرار مُجهّز ومفعّل بلا لون خلفية فتبدو مجهزة أو مفعّلة، وتجهيز وتفعيل تبقى مملوءة بلونها' },
             { v: '1.253.0', t: 'ألوان التمييز والثيمات المميزة وكل عناصر التجهيز: الصندوق يبقى ويصير مفعّل أو مُجهّز، والضغط عليه مجدداً يلغي ويعيد الافتراضي' },
             { v: '1.252.0', t: 'إزالة كلمة مُجهّز من كل التطبيق' },
             { v: '1.251.0', t: 'صفحة حسابي: تصغير محتوى صندوقي المستوى والمعلومات قليلاً' },
