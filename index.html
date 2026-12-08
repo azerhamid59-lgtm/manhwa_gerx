@@ -2764,7 +2764,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.257.0';
+        const MG_WEB_VERSION = '1.258.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3312,6 +3312,7 @@
         function pfRelTime(iso) { try { return formatRelativeArabicTime(iso); } catch (e) { return ''; } }
 
         async function loadWalletView() {
+            mgRestorePromoMsg();
             const balEl = document.getElementById('walletBalances');
             const noteEl = document.getElementById('walletAdminNote');
             const ledEl = document.getElementById('walletLedger');
@@ -3479,12 +3480,29 @@
             pfRenderTasks();
         }
 
+        // [258] Promo result phrase persists locally per account until another code replaces it.
+        function mgPromoMsgKey() { return currentUser ? 'mg_promo_msg::' + currentUser.id : null; }
+        function mgSavePromoMsg(txt, ok) {
+            const k = mgPromoMsgKey(); if (!k) return;
+            try { localStorage.setItem(k, JSON.stringify({ txt: txt, ok: !!ok })); } catch (e) {}
+        }
+        function mgRestorePromoMsg() {
+            const msg = document.getElementById('promoMsg'); if (!msg) return;
+            const k = mgPromoMsgKey();
+            if (!k) { msg.textContent = ''; return; }
+            try {
+                const s = JSON.parse(localStorage.getItem(k) || 'null');
+                if (s && s.txt) { msg.textContent = s.txt; msg.style.color = s.ok ? '#4ade80' : '#ff5b5b'; }
+                else msg.textContent = '';
+            } catch (e) {}
+        }
+
         async function pfRedeemPromo() {
             const inp = document.getElementById('promoInput');
             const msg = document.getElementById('promoMsg');
             const btn = document.getElementById('promoBtn');
             if (!inp || !msg || !btn) return;
-            const say = (txt, ok) => { msg.textContent = txt; msg.style.color = ok ? '#4ade80' : '#ff5b5b'; };
+            const say = (txt, ok) => { msg.textContent = txt; msg.style.color = ok ? '#4ade80' : '#ff5b5b'; mgSavePromoMsg(txt, ok); };
             const code = (inp.value || '').trim();
             if (!currentUser) { say('سجّل الدخول أولاً لاستبدال الكود.', false); return; }
             if (!code) { say('أدخل الكود أولاً.', false); return; }
@@ -3499,7 +3517,7 @@
                 const rewardMsg = `مبروك! حصلت على ${parts.join(' و')}.`;
                 appNotifications.unshift({ id: 'promo_' + Date.now(), title: rewardMsg, desc: '', time: new Date().toLocaleDateString('en-GB'), rawTime: Date.now(), unread: true, type: 'promo' });
                 persistNotifs(); renderNotificationsList();
-                msg.textContent = '';
+                say(rewardMsg, true);
                 inp.value = '';
                 loadWalletView();
                 pfLoadWalletChips(true);
@@ -6909,6 +6927,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.258.0', t: 'رسالة مكافأة كود المكافأة تظهر عند صندوق الكود وفي الإشعارات العامة معاً' },
             { v: '1.257.0', t: 'مفتاح إشعارات الإنجازات في إعدادات الإشعارات، ورسالة مكافأة كود المكافأة تظهر في الإشعارات العامة' },
             { v: '1.256.0', t: 'تحديث الصفحات القانونية بكل ما أُضيف إلى التطبيق' },
             { v: '1.255.0', t: 'حذف الحساب ذاتي بمهلة استعادة 30 يوماً ثم حذف نهائي تلقائي، دون طلب إداري' },
