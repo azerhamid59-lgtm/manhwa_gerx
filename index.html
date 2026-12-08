@@ -1884,6 +1884,7 @@
                     <div class="settings-toggle-row"><span>فصول جديدة لأعمالي المفضلة</span><label class="settings-switch"><input type="checkbox" id="sNotifFav" onchange="mgSetNotifPref('fav', this.checked)"><span class="settings-slider"></span></label></div>
                     <div class="settings-toggle-row"><span>فصول جديدة للأعمال التي أقرأها</span><label class="settings-switch"><input type="checkbox" id="sNotifFollowed" onchange="mgSetNotifPref('followed', this.checked)"><span class="settings-slider"></span></label></div>
                     <div class="settings-toggle-row"><span>الردود على تعليقاتي</span><label class="settings-switch"><input type="checkbox" id="sNotifReplies" onchange="mgSetNotifPref('replies', this.checked)"><span class="settings-slider"></span></label></div>
+                    <div class="settings-toggle-row"><span>إشعارات الإنجازات</span><label class="settings-switch"><input type="checkbox" id="sNotifAchievements" onchange="mgSetNotifPref('achievements', this.checked)"><span class="settings-slider"></span></label></div>
                     <div class="settings-toggle-row"><span>الإعلانات الرسمية</span><label class="settings-switch"><input type="checkbox" id="sNotifNews" onchange="mgSetNotifPref('news', this.checked)"><span class="settings-slider"></span></label></div>
                 </div>
                 <p style="font-size:0.72rem; color:var(--text-secondary); line-height:1.7; margin:4px 0 0;">تتحكم هذه المفاتيح في الإشعارات داخل التطبيق فقط، ولا تؤثر في إشعارات النظام على جهازك.</p>
@@ -2345,7 +2346,7 @@
         if (readerSettings.keepScreenOn === undefined) readerSettings.keepScreenOn = false;
         if (!readerSettings._defaultsV2) { readerSettings.tapNavigate = false; readerSettings.scrollbarEnabled = false; readerSettings.keepScreenOn = false; readerSettings._defaultsV2 = true; try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
         if (readerSettings.autoNext === undefined) readerSettings.autoNext = false;
-        notifPreferences = Object.assign({ all: true, replies: true }, notifPreferences || {});
+        notifPreferences = Object.assign({ all: true, replies: true, achievements: true }, notifPreferences || {});
         let pdfReaderState = { manhwaId: null, chapterNum: null, pages: [], hudsVisible: true };
         let readerZoom = 1;
         let lastPinchEnd = 0;
@@ -2763,7 +2764,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.256.0';
+        const MG_WEB_VERSION = '1.257.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2943,7 +2944,8 @@
                 const { data, error } = await db.rpc('evaluate_achievements');
                 if (error) throw error;
                 _pfEvaluated = true;
-                if (Array.isArray(data) && data.length === 1) {
+                if (!mgNotifAllowed('achievements')) { /* unlocked silently */ }
+                else if (Array.isArray(data) && data.length === 1) {
                     const { data: cat, error: catErr } = await db.from('achievements').select('key, title_ar').eq('key', data[0]);
                     showToast('إنجاز جديد' + (!catErr && cat && cat[0] && cat[0].title_ar ? ': ' + cat[0].title_ar : ' — تجده في تبويب الإنجازات'), 'success', 4500);
                 } else if (Array.isArray(data) && data.length > 1) {
@@ -3494,7 +3496,10 @@
                 const parts = [];
                 if (data.coins > 0) parts.push(`${Number(data.coins).toLocaleString('en-US')} ${mgCoinWord(data.coins)}`);
                 if (data.gems > 0) parts.push(`${Number(data.gems).toLocaleString('en-US')} ${mgGemWord(data.gems)}`);
-                say(`مبروك! حصلت على ${parts.join(' و')}.`, true);
+                const rewardMsg = `مبروك! حصلت على ${parts.join(' و')}.`;
+                appNotifications.unshift({ id: 'promo_' + Date.now(), title: rewardMsg, desc: '', time: new Date().toLocaleDateString('en-GB'), rawTime: Date.now(), unread: true, type: 'promo' });
+                persistNotifs(); renderNotificationsList();
+                msg.textContent = '';
                 inp.value = '';
                 loadWalletView();
                 pfLoadWalletChips(true);
@@ -6396,6 +6401,7 @@
             set('sNotifFav', notifPreferences.fav);
             set('sNotifFollowed', notifPreferences.followed);
             set('sNotifReplies', notifPreferences.replies);
+            set('sNotifAchievements', notifPreferences.achievements);
             set('sNotifNews', notifPreferences.news);
             const subs = document.getElementById('sNotifSubs');
             if (subs) { const off = notifPreferences.all === false; subs.style.opacity = off ? '0.45' : '1'; subs.style.pointerEvents = off ? 'none' : 'auto'; }
@@ -6617,7 +6623,7 @@
             showConfirmationSheet('استعادة الإعدادات الافتراضية', 'ستتم إعادة إعدادات القراءة والإشعارات إلى قيمها الافتراضية. لن تُحذف تنزيلاتك ولا حسابك ولا بيانات قراءتك.', 'استعادة', () => {
                 readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true, autoNext: false, _defaultsV2: true };
                 saveReaderSettings();
-                notifPreferences = { all: true, followed: true, fav: true, replies: true, news: true };
+                notifPreferences = { all: true, followed: true, fav: true, replies: true, achievements: true, news: true };
                 try { localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences)); } catch (e) {}
                 mgSettingsSyncPush();
                 try { syncReaderSettingsUI(); } catch (e) {}
@@ -6903,6 +6909,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.257.0', t: 'مفتاح إشعارات الإنجازات في إعدادات الإشعارات، ورسالة مكافأة كود المكافأة تظهر في الإشعارات العامة' },
             { v: '1.256.0', t: 'تحديث الصفحات القانونية بكل ما أُضيف إلى التطبيق' },
             { v: '1.255.0', t: 'حذف الحساب ذاتي بمهلة استعادة 30 يوماً ثم حذف نهائي تلقائي، دون طلب إداري' },
             { v: '1.254.0', t: 'أزرار مُجهّز ومفعّل بلا لون خلفية فتبدو مجهزة أو مفعّلة، وتجهيز وتفعيل تبقى مملوءة بلونها' },
@@ -7071,7 +7078,7 @@
             try {
                 readerSettings = { direction: 'vertical', tapNavigate: false, tapMode: 'both', scrollbarEnabled: false, scrollbarPos: 'bottom', fullscreen: false, pageGap: 0, keepScreenOn: false, showPageNum: true, autoNext: false, _defaultsV2: true };
                 saveReaderSettings();
-                notifPreferences = { all: true, followed: true, fav: true, replies: true, news: true };
+                notifPreferences = { all: true, followed: true, fav: true, replies: true, achievements: true, news: true };
                 localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences));
                 syncReaderSettingsUI();
             } catch (e) {}
@@ -7125,7 +7132,7 @@
                     try { syncReaderSettingsUI(); } catch (e) {}
                 }
                 if (data.notif && typeof data.notif === 'object') {
-                    notifPreferences = Object.assign({ all: true, followed: true, fav: true, replies: true, news: true }, data.notif);
+                    notifPreferences = Object.assign({ all: true, followed: true, fav: true, replies: true, achievements: true, news: true }, data.notif);
                     try { localStorage.setItem('mg_notif_prefs', JSON.stringify(notifPreferences)); } catch (e) {}
                 }
             } catch (e) {}
@@ -7802,6 +7809,7 @@ await loadRecommendationsView();
                 else if (n.type === 'system') icon = 'fa-shield-halved';
                 else if (n.type === 'reply') icon = 'fa-reply';
                 else if (n.type === 'chapter') icon = 'fa-book-open';
+                else if (n.type === 'promo') icon = 'fa-ticket';
 
                 _nHtml += `<div class="notification-item ${n.unread ? 'unread' : ''}" onclick="handleNotificationClick('${n.id}', '${n.manhwaId || ''}', ${n.chNum || null})"><div class="notification-icon"><i class="fa-solid ${icon}"></i></div><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem; color:#fff;">${escapeHtml(n.title)}</div><div style="font-size:0.75rem; color:var(--text-secondary); margin-top:2px; white-space:pre-line;">${escapeHtml(n.desc)}</div><div style="font-size:0.65rem; color:var(--accent); margin-top:4px;">${n.time}</div></div><button class="notif-delete-btn" onclick="deleteSingleNotification('${n.id}', event)"><i class="fa-solid fa-trash-can"></i></button></div>`;
             });
