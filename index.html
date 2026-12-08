@@ -181,7 +181,9 @@
         .drawer-avatar { width: 54px; height: 54px; border-radius: 50%; background: var(--surface-2); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; border: 2px solid var(--acc-35); overflow: hidden; }
         .drawer-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .dr-head-tx { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-        #drawerUsername { font-size: 1rem; font-weight: 800; line-height: 1.35; white-space: nowrap; }
+        #drawerUsername { font-size: 1rem; font-weight: 800; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .pf-name .pf-dname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pf-username { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
         #drawerProfileLink { font-size: 0.72rem; color: var(--accent); cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
         .drawer-body { flex: 1; overflow-y: auto; padding: 10px 10px 6px; scrollbar-width: none; overscroll-behavior: contain; }
         .drawer-body::-webkit-scrollbar { display: none; }
@@ -440,7 +442,8 @@
         .pf-info-row .k { color: var(--text-secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
         .pf-info-row .k i { color: var(--accent); width: 17px; text-align: center; }
         .pf-info-row .v { font-weight: 800; color: #f0f0f4; text-align: left; word-break: break-word; min-width: 0; }
-        .pf-info-row .v.mail { direction: ltr; font-size: 0.8rem; letter-spacing: -0.2px; white-space: nowrap; }
+        .pf-info-row .v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pf-info-row .v.mail { direction: ltr; font-size: 0.8rem; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .pf-row-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: none; border: none; color: #eeeef2; font-size: 0.93rem; font-weight: 700; padding: 15px 2px; cursor: pointer; font-family: inherit; text-align: right; }
         .pf-row-btn + .pf-row-btn { border-top: 1px solid rgba(255,255,255,0.05); }
         .pf-row-btn:hover { color: #fff; }
@@ -682,7 +685,7 @@
         .pf-admin-ic { color: #4ade80; font-size: 0.85rem; margin-inline-start: 2px; }
         .comments-empty { text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.9; min-height: 68vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .comments-empty i { font-size: 2.4rem; opacity: 0.45; display: block; margin-bottom: 10px; }
-        .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; }
+        .comment-username { font-weight: 700; font-size: 0.88rem; color: #fff; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .comment-time { font-size: 0.65rem; color: var(--text-secondary); white-space: nowrap; }
         .comment-text { font-size: 0.9rem; color: #e8e8ef; line-height: 1.55; margin-bottom: 0; word-break: break-word; }
         .comment-text .mention { color: var(--accent); font-weight: 700; }
@@ -1249,7 +1252,7 @@
 
     <div class="advanced-search-modal" id="advancedSearchModal">
         <div class="adv-search-header"><h3 style="font-size: 1.05rem; font-weight: 700;">البحث المتقدم</h3><button class="header-action-icon" id="closeAdvSearchBtn"><i class="fa-solid fa-xmark" style="font-size: 1.2rem;"></i></button></div>
-        <div class="adv-filter-section"><h4 id="advCatCountTitle">التصنيفات (0 تصنيفاً)</h4><div class="categories-scroll-box"><div class="filter-tags-grid" id="categoryFilters"></div></div></div>
+        <div class="adv-filter-section"><h4 id="advCatCountTitle">التصنيفات (0 تصنيف)</h4><div class="categories-scroll-box"><div class="filter-tags-grid" id="categoryFilters"></div></div></div>
         <div class="adv-filter-section"><h4>نوع العمل</h4><div class="filter-tags-grid" id="typeFilters"><span class="filter-pill selected" data-type="all">الكل</span><span class="filter-pill" data-type="مانغا يابانية">مانغا يابانية</span><span class="filter-pill" data-type="مانهوا كورية">مانهوا كورية</span><span class="filter-pill" data-type="مانها صينية">مانها صينية</span></div></div>
         <div class="adv-filter-section"><h4>حالة العمل</h4><div class="filter-tags-grid" id="statusFilters"><span class="filter-pill selected" data-status="all">الكل</span><span class="filter-pill" data-status="مستمرة">مستمرة</span><span class="filter-pill" data-status="مكتملة">مكتملة</span><span class="filter-pill" data-status="ملغية">ملغية</span><span class="filter-pill" data-status="متوقفة">متوقفة</span><span class="filter-pill" data-status="قريبًا">قريبًا</span><span class="filter-pill" data-status="جديد">جديد</span></div></div>
         <div class="adv-filter-section"><h4>عدد الفصول</h4><div class="filter-tags-grid" id="chapRangeFilters"><span class="filter-pill selected" data-chap="all">الكل</span><span class="filter-pill" data-chap="1-10">1–10</span><span class="filter-pill" data-chap="1-50">1–50</span><span class="filter-pill" data-chap="1-100">1–100</span><span class="filter-pill" data-chap="100+">100+</span><span class="filter-pill" data-chap="500+">500+</span><span class="filter-pill" data-chap="1000+">1000+</span></div></div>
@@ -1804,12 +1807,11 @@
             </div>
             <div class="set-box" style="margin-bottom: 20px;">
                 <div style="padding:4px 0 12px; border-bottom:1px solid rgba(255,255,255,0.05);">
-                    <div style="display:flex; justify-content:space-between; align-items:baseline;"><span style="font-size:0.85rem; font-weight:700;">مساحة التطبيق على الجهاز</span><strong id="sStoragePct" style="color:var(--accent); font-size:1.1rem;">—</strong></div>
-                    <div style="height:10px; border-radius:6px; background:var(--bg-main); border:1px solid var(--border); overflow:hidden; margin:10px 0 8px;"><div id="sStorageBar" style="height:100%; width:0%; background:var(--accent); border-radius:6px; transition:width .4s;"></div></div>
-                    <div id="sStorageDetail" style="font-size:0.72rem; color:var(--text-secondary);">جارٍ القياس...</div>
+                    <div style="font-size:0.85rem; font-weight:700;">مساحة التطبيق التقريبية على الجهاز</div>
+                    <div id="sStorageDetail" style="font-size:0.72rem; color:var(--text-secondary); margin-top:6px;">جارٍ القياس...</div>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">الفصول المحمّلة</span><strong id="sDlCount">—</strong></div>
-                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">حجم التنزيلات على الجهاز</span><strong id="sDlSize">—</strong></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="font-size:0.85rem;">حجم التنزيلات (الفصول والأغلفة)</span><strong id="sDlSize">—</strong></div>
                 <div class="drawer-item" data-nav="downloads" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-download"></i></span> إدارة التنزيلات</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                 <div class="settings-toggle-row" style="margin-top:10px;"><span>تنزيل الفصول عبر Wi-Fi فقط</span><label class="settings-switch"><input type="checkbox" id="sWifiDlToggle" onchange="mgSetWifiOnly(this.checked)"><span class="settings-slider"></span></label></div>
             </div>
@@ -2005,7 +2007,7 @@
                 
                 <div class="comments-inputs-row">
                     <button class="comments-action-icon-btn" id="spoilerToggleBtn" title="حرق أحداث (Spoiler)" style="font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 3px;">حرق <i class="fa-solid fa-fire" style="font-size: 0.85rem;"></i></button>
-                    <textarea id="indepCommentInput" class="comments-input-field" placeholder="اكتب تعليقك هنا..." rows="1"></textarea>
+                    <textarea id="indepCommentInput" class="comments-input-field" placeholder="اكتب تعليقك هنا..." rows="1" maxlength="1000"></textarea>
                     <button class="comments-send-icon-btn" id="indepSendCommentBtn"><i class="fa-solid fa-paper-plane"></i></button>
                 </div>
         </div>
@@ -2171,8 +2173,8 @@
         let _notifIdentity = 'guest';
         const notifStoreKey = () => 'mg_notifications::' + _notifIdentity;
         const deletedStoreKey = () => 'mg_deleted_notif_ids::' + _notifIdentity;
-        function persistNotifs() { try { localStorage.setItem(notifStoreKey(), JSON.stringify(appNotifications)); } catch (e) {} }
-        function persistDeletedNotifs() { try { localStorage.setItem(deletedStoreKey(), JSON.stringify(deletedNotifIds)); } catch (e) {} }
+        function persistNotifs() { try { localStorage.setItem(notifStoreKey(), JSON.stringify(appNotifications)); return true; } catch (e) { return false; } }
+        function persistDeletedNotifs() { try { localStorage.setItem(deletedStoreKey(), JSON.stringify(deletedNotifIds)); return true; } catch (e) { return false; } }
         // [233] Deleted ids compare as strings: onclick passes '123' while DB rows may carry numeric ids, so includes() missed and deleted notifications returned on refetch.
         const isDeletedNotif = (id) => deletedNotifIds.some(d => String(d) === String(id));
         function loadNotifStore() {
@@ -2361,6 +2363,22 @@
             if (str === null || str === undefined) return '';
             return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
+        // [245] Shared guards: safe external URLs, Arabic count words, chrome bars from active view.
+        function mgSafeHttpUrl(u) { try { const x = new URL(String(u || ''), window.location.href); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : ''; } catch (e) { return ''; } }
+        function mgCountWord245(n, one, two, few, many) { n = Math.abs(Math.trunc(Number(n) || 0)); if (n === 1) return one; if (n === 2) return two; if (n >= 3 && n <= 10) return few; return many; }
+        function mgDayWord(n) { return mgCountWord245(n, 'يوم', 'يومان', 'أيام', 'يوماً'); }
+        function mgCatWord(n) { return mgCountWord245(n, 'تصنيف', 'تصنيفان', 'تصنيفات', 'تصنيفاً'); }
+        function mgRatingWord(n) { return mgCountWord245(n, 'تقييم', 'تقييمان', 'تقييمات', 'تقييماً'); }
+        function mgSyncBarsFromActiveView() {
+            const active = document.querySelector('.view.active');
+            const id = active ? active.id : '';
+            const hdr = document.getElementById('appHeaderElement');
+            const nav = document.getElementById('bottomNav');
+            if (hdr) hdr.style.display = (id === 'homeView') ? 'flex' : 'none';
+            if (nav) nav.style.display = (id === 'commentsPageView' || id === 'commentRepliesView' || id === 'readerView') ? 'none' : 'flex';
+            return id;
+        }
+        let _mgCatalogError = false;
 
         // [FIX] Sanitize admin-supplied HTML (app_pages) before injecting it into the page:
         // strips script/iframe/object/embed/form tags, on* handlers and javascript: URLs.
@@ -2405,7 +2423,7 @@
             return fetchAllRows((from, to) => {
                 let q = db.from('chapters').select('id, manhwa_id, num, title, created_at, pages_count');
                 if (manhwaId) q = q.eq('manhwa_id', manhwaId);
-                return q.range(from, to);
+                return q.order('manhwa_id', { ascending: true }).order('num', { ascending: true }).order('id', { ascending: true }).range(from, to);
             });
         }
 
@@ -2536,7 +2554,7 @@
 
         function pfJoinLabel(iso) {
             if (!iso) return '';
-            try { return new Date(iso).toLocaleDateString('ar', { month: 'long', year: 'numeric' }); } catch (e) { return ''; }
+            try { return new Date(iso).toLocaleDateString('ar-u-nu-latn', { month: 'long', year: 'numeric' }); } catch (e) { return ''; }
         }
 
         let _pfCacheUid = null;
@@ -2621,7 +2639,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.244.0';
+        const MG_WEB_VERSION = '1.245.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2716,11 +2734,13 @@
             if (_pfCacheUid !== currentUser.id) { _pfXpCache = null; _pfWalletChipsLoaded = false; _pfWalletCache = null; _pfStatsCache = null; _pfCacheUid = currentUser.id; pfHydrateCaches(currentUser.id); }
             try { mgMigrateIdentityLocals(); } catch (e) {}
             const cols = 'id, username, display_name, bio, avatar_url, role, created_at, email, is_private, hide_favorites, hide_history, hide_stats, hide_username';
-            let res = await db.from('profiles').select(cols + ', cover_url').eq('id', currentUser.id).single();
-            if (res.error) {
-                res = await db.from('profiles').select(cols).eq('id', currentUser.id).single();
+            const _profUid = currentUser.id;
+            let res = await db.from('profiles').select(cols + ', cover_url').eq('id', _profUid).maybeSingle();
+            if (res.error && /cover_url/.test(res.error.message || '')) {
+                res = await db.from('profiles').select(cols).eq('id', _profUid).maybeSingle();
                 if (!res.error && res.data) res.data.cover_url = null;
             }
+            if (!currentUser || currentUser.id !== _profUid) return;
             if (!res.error && res.data) {
                 currentProfile = res.data;
                 if (!currentProfile.email && currentUser.email) currentProfile.email = currentUser.email;
@@ -2730,6 +2750,9 @@
                     db.from('profiles').update({ avatar_url: _gAvatar }).eq('id', currentUser.id).then(({ error }) => { if (error) console.warn('avatar sync failed:', error.message); });
                 }
                 if (currentProfile.username) localStorage.setItem('mg_username', currentProfile.username);
+            } else if (res.error) {
+                // Transient fetch failure: keep the last valid profile, never fabricate one.
+                if (!(currentProfile && currentProfile.id === _profUid)) currentProfile = null;
             } else {
                 currentProfile = {
                     id: currentUser.id,
@@ -2896,8 +2919,9 @@
             _pfToggling.add('is_private');
             const next = !!input.checked;
             try {
-                const { error } = await db.from('profiles').update({ is_private: next }).eq('id', currentUser.id);
+                const { data: _upd, error } = await db.from('profiles').update({ is_private: next }).eq('id', currentUser.id).select('id');
                 if (error) throw error;
+                if (!_upd || !_upd.length) throw new Error('no-row');
                 currentProfile.is_private = next;
                 const vis = document.getElementById('pfVisValue');
                 if (vis) vis.textContent = next ? 'خاص' : 'عام';
@@ -2917,8 +2941,9 @@
             const next = !!input.checked;
             try {
                 const patch = {}; patch[flag] = next;
-                const { error } = await db.from('profiles').update(patch).eq('id', currentUser.id);
+                const { data: _upd, error } = await db.from('profiles').update(patch).eq('id', currentUser.id).select('id');
                 if (error) throw error;
+                if (!_upd || !_upd.length) throw new Error('no-row');
                 currentProfile[flag] = next;
                 showToast('حُفظت إعدادات الخصوصية', 'success');
             } catch (e) {
@@ -2981,6 +3006,8 @@
             if (!el || !db) return;
             try {
                 const { data, error } = await db.rpc('get_user_xp', { p_user_id: userId });
+                const _pr = document.getElementById('publicProfileRoot');
+                if (_pr && _pr.dataset.uid && _pr.dataset.uid !== userId) return;
                 if (error) throw error;
                 el.textContent = data && data.is_admin ? '∞ · إدارة' : (data && data.level ? (data.level + ' · ' + data.rank_ar + ' (' + (data.total_xp || 0).toLocaleString('en-US') + ' XP)') : '1 · مبتدئ');
             } catch (e) { el.textContent = '—'; }
@@ -3080,6 +3107,7 @@
         let _walletClearedAt = null;
         let _walletDone = false;
         let _walletLastDay = null;
+        let _walletBusy = false;
         const WALLET_PAGE = 50;
         const WALLET_SOURCES = {
             achievement: 'مكافأة إنجاز', task: 'مكافأة مهمة', daily: 'مكافأة يومية',
@@ -3095,7 +3123,7 @@
             if (key === pfDayKey(now)) return 'اليوم';
             const y = new Date(now); y.setDate(y.getDate() - 1);
             if (key === pfDayKey(y)) return 'أمس';
-            return new Date(iso).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
+            return new Date(iso).toLocaleDateString('ar-DZ-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
         }
 
         function pfUsernameError(u) {
@@ -3108,6 +3136,7 @@
         }
 
         let _pfUsernameTimer = null;
+        let _pfUsernameSeq = 0;
 
         async function pfLoadUsernameState() {
             const inp = document.getElementById('pfEditUsername');
@@ -3115,13 +3144,14 @@
             if (!inp || !currentUser) return;
             if (currentProfile && currentProfile.role === 'admin') return;
             try {
-                const { data } = await db.from('profiles').select('username_changed_at').eq('id', currentUser.id).single();
+                const { data, error } = await db.from('profiles').select('username_changed_at').eq('id', currentUser.id).maybeSingle();
+                if (error) { if (st) st.textContent = 'تعذر التحقق من حالة تغيير اسم المستخدم الآن.'; return; }
                 if (data && data.username_changed_at) {
                     const next = new Date(data.username_changed_at).getTime() + 30 * 86400000;
                     const left = Math.ceil((next - Date.now()) / 86400000);
                     if (left > 0) {
                         inp.disabled = true; inp.style.opacity = '0.55';
-                        if (st) st.textContent = 'غيّرت اسم المستخدم مؤخراً — يمكنك تغييره مجدداً بعد ' + left + ' يوم.';
+                        if (st) st.textContent = 'غيّرت اسم المستخدم مؤخراً — يمكنك تغييره مجدداً بعد ' + left + ' ' + mgDayWord(left) + '.';
                     }
                 }
             } catch (e) { /* column may not exist yet */ }
@@ -3134,6 +3164,7 @@
             const low = inp.value.toLowerCase();
             if (inp.value !== low) inp.value = low;
             const u = low.trim();
+            const _seq = ++_pfUsernameSeq;
             clearTimeout(_pfUsernameTimer);
             const def = 'حروف إنجليزية أو فرنسية وأرقام وشرطة سفلية (_) ونقطة (.) فقط — ويمكنك تغييره مرة كل 30 يوماً.';
             if (u === (currentProfile?.username || '').toLowerCase()) { if (st) st.textContent = def; return; }
@@ -3141,11 +3172,13 @@
             if (err) { if (st) st.textContent = err; return; }
             if (st) st.textContent = 'جارٍ التحقق من التوفر...';
             _pfUsernameTimer = setTimeout(async () => {
+                if (_seq !== _pfUsernameSeq) return;
                 try {
                     const { data, error } = await db.rpc('check_username_available', { p_username: u });
+                    if (_seq !== _pfUsernameSeq || inp.value.trim().toLowerCase() !== u) return;
                     if (error) throw error;
                     if (st) st.textContent = data ? 'اسم المستخدم متاح ✓' : 'اسم المستخدم مستخدم بالفعل.';
-                } catch (e) { if (st) st.textContent = 'تعذر التحقق من التوفر الآن.'; }
+                } catch (e) { if (_seq === _pfUsernameSeq && st) st.textContent = 'تعذر التحقق من التوفر الآن.'; }
             }, 500);
         }
 
@@ -3293,8 +3326,9 @@
                         pfRenderTasks();
                     });
                 }
-                await P.initialize();
-                await P.loadRewarded({ adUnitId: MG_ADMOB_TESTING ? MG_ADMOB_TEST_UNIT : MG_ADMOB_REWARDED_UNIT, userId: currentUser.id, customData: 'mg_coins_v1' });
+                const _adTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة تحميل الإعلان')), ms))]);
+                await _adTimeout(P.initialize(), 20000);
+                await _adTimeout(P.loadRewarded({ adUnitId: MG_ADMOB_TESTING ? MG_ADMOB_TEST_UNIT : MG_ADMOB_REWARDED_UNIT, userId: currentUser.id, customData: 'mg_coins_v1' }), 30000);
                 await P.showRewarded();
             } catch (e) {
                 if (!_mgAdRewardHandled) { _mgAdBusy = false; _mgAdFlash = 'تعذّر تحميل الإعلان — ' + ((e && e.message) ? e.message : 'خطأ غير معروف'); pfRenderTasks(); }
@@ -3333,8 +3367,8 @@
             if (error) { say('حدث خطأ، حاول مرة أخرى.', false); return; }
             if (data && data.ok) {
                 const parts = [];
-                if (data.coins > 0) parts.push(`${Number(data.coins).toLocaleString('en-US')} عملة`);
-                if (data.gems > 0) parts.push(`${Number(data.gems).toLocaleString('en-US')} جوهرة`);
+                if (data.coins > 0) parts.push(`${Number(data.coins).toLocaleString('en-US')} ${mgCoinWord(data.coins)}`);
+                if (data.gems > 0) parts.push(`${Number(data.gems).toLocaleString('en-US')} ${mgGemWord(data.gems)}`);
                 say(`مبروك! حصلت على ${parts.join(' و')}.`, true);
                 inp.value = '';
                 loadWalletView();
@@ -3346,7 +3380,8 @@
         }
 
         function walletTxRow(tx) {
-            const isIn = (tx.amount || 0) >= 0;
+            const _amt = Number(tx.amount) || 0;
+            const isIn = _amt > 0;
             const isGem = tx.currency === 'gems';
             const cur = isGem
                 ? '<i class="fa-solid fa-gem" style="color:#38bdf8;"></i>'
@@ -3361,14 +3396,15 @@
             return `<div class="wlt-row">
                 <span class="ic" style="background:${bg};">${cur}</span>
                 <div class="mid"><div class="tt">${pfEsc(label)}${note}</div><div class="ss">${pfRelTime(tx.created_at)}</div></div>
-                <div><div class="amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : ''}${(tx.amount || 0).toLocaleString('en-US')}</div><div class="bal">الرصيد: ${(tx.balance_after || 0).toLocaleString('en-US')}</div></div>
+                <div><div class="amt ${isIn ? 'in' : (_amt < 0 ? 'out' : '')}">${isIn ? '+' : ''}${_amt.toLocaleString('en-US')}</div><div class="bal">الرصيد: ${typeof tx.balance_after === 'number' ? tx.balance_after.toLocaleString('en-US') : '—'}</div></div>
             </div>`;
         }
 
         async function walletLoadLedger(reset) {
             const ledEl = document.getElementById('walletLedger');
             const moreEl = document.getElementById('walletMoreWrap');
-            if (!ledEl || !currentUser) return;
+            if (!ledEl || !currentUser || _walletBusy) return;
+            _walletBusy = true;
             if (reset) { _walletOffset = 0; _walletDone = false; _walletLastDay = null; }
             try {
                 let lq = db.from('wallet_transactions')
@@ -3377,6 +3413,7 @@
                 if (_walletClearedAt) lq = lq.gt('created_at', _walletClearedAt);
                 const { data, error } = await lq
                     .order('created_at', { ascending: false })
+                    .order('id', { ascending: false })
                     .range(_walletOffset, _walletOffset + WALLET_PAGE - 1);
                 if (error) throw error;
                 const rows = data || [];
@@ -3400,15 +3437,16 @@
                 if (moreEl) moreEl.innerHTML = _walletDone ? '' : '<button class="wlt-more" onclick="walletLoadLedger(false)">عرض المزيد</button>';
             } catch (e) {
                 if (reset) ledEl.innerHTML = '<div class="wlt-empty">تعذر تحميل السجل.<br><button class="wlt-more" style="margin-top:14px;" onclick="walletLoadLedger(true)">إعادة المحاولة</button></div>';
-            }
+            } finally { _walletBusy = false; }
         }
 
         async function pfClearPurchaseLog() {
             showConfirmationSheet('حذف السجل؟', 'سيُخفى كل السجل من محفظتك. رصيدك وحركاتك نفسها لن تتأثر.', 'حذف السجل', async () => {
                 try {
                     const nowIso = new Date().toISOString();
-                    const { error } = await db.from('profiles').update({ wallet_log_cleared_at: nowIso }).eq('id', currentUser.id);
+                    const { data: _upd, error } = await db.from('profiles').update({ wallet_log_cleared_at: nowIso }).eq('id', currentUser.id).select('id');
                     if (error) throw error;
+                    if (!_upd || !_upd.length) throw new Error('no-row');
                     _walletClearedAt = nowIso;
                     const clrBtn = document.getElementById('walletClearBtn');
                     if (clrBtn) clrBtn.style.display = 'none';
@@ -3455,7 +3493,7 @@
             try { const m = JSON.parse(localStorage.getItem('mg_showcase_cache') || '{}'); if (sc) m[userId] = sc; else delete m[userId]; localStorage.setItem('mg_showcase_cache', JSON.stringify(m)); } catch (e) {}
         }
         async function pfRefreshShowcase(userId) {
-            try { const { data, error } = await db.rpc('get_user_showcase', { p_user_id: userId }); if (!error) { _pfShowcaseCache.set(userId, data || null); pfPersistShowcase(userId, data || null); } } catch (e) {}
+            try { const { data, error } = await db.rpc('get_user_showcase', { p_user_id: userId }); if (!error && data) { _pfShowcaseCache.set(userId, data); pfPersistShowcase(userId, data); } } catch (e) {}
         }
         async function pfShowcase(userId) {
             if (!userId || !db) return null;
@@ -3465,16 +3503,16 @@
             try {
                 const { data, error } = await db.rpc('get_user_showcase', { p_user_id: userId });
                 if (error) throw error;
-                if (data) out = data;
-                _pfShowcaseCache.set(userId, out);
-                pfPersistShowcase(userId, out);
+                if (data) { out = data; _pfShowcaseCache.set(userId, out); pfPersistShowcase(userId, out); }
             } catch (e) { /* no cosmetics — and nothing cached, so a later call retries */ }
             return out;
         }
 
         async function pfApplyShowcase(container, userId) {
             if (!container || !userId) return;
+            const _cUid = container.dataset ? container.dataset.uid : null;
             const show = await pfShowcase(userId);
+            if (_cUid && container.dataset.uid !== _cUid) return;
             if (!show) return;
             const nameEl0 = container.querySelector('.pf-name');
             if (nameEl0 && nameEl0.dataset.scDone) return;
@@ -3550,8 +3588,8 @@
         function mgCountWord(n, one, two, few, many) { n = Math.abs(Math.trunc(n || 0)); if (n === 1) return one; if (n === 2) return two; if (n >= 3 && n <= 10) return few; return many; }
         function mgChapWord(n) { return mgCountWord(n, 'فصل', 'فصلان', 'فصول', 'فصلاً'); }
         function mgPageWord(n) { return mgCountWord(n, 'صفحة', 'صفحتان', 'صفحات', 'صفحةً'); }
-        function mgCoinWord(n) { return mgCountWord(n, 'عملة', 'عملتان', 'عملات', 'عملة'); }
-        function mgGemWord(n) { return mgCountWord(n, 'جوهرة', 'جوهرتان', 'جواهر', 'جوهرة'); }
+        function mgCoinWord(n) { return mgCountWord(n, 'عملة', 'عملتان', 'عملات', 'عملةً'); }
+        function mgGemWord(n) { return mgCountWord(n, 'جوهرة', 'جوهرتان', 'جواهر', 'جوهرةً'); }
 
         async function loadTasksPage() {
             const root = document.getElementById('tasksRoot');
@@ -3593,7 +3631,7 @@
             const claimedCount = tasks.filter(x => x.claimed).length;
             let html = `<div class="pf-daily">
                 <div class="ic"><i class="fa-solid fa-gift"></i></div>
-                <div class="tx"><div class="tt">المكافأة اليومية</div><div class="ss">${s.is_admin ? 'حساب إدارة — الرصيد غير محدود' : (d.claimed_today ? 'استلمت مكافأة اليوم — عد غداً' : 'استلم 20 عملة عن اليوم' + (d.streak ? ' · أيام الاستلام: ' + d.streak : ''))}</div></div>
+                <div class="tx"><div class="tt">المكافأة اليومية</div><div class="ss">${s.is_admin ? 'حساب إدارة — الرصيد غير محدود' : (d.claimed_today ? 'استلمت مكافأة اليوم — عد غداً' : 'استلم 20 ' + mgCoinWord(20) + ' عن اليوم' + (d.streak ? ' · أيام الاستلام: ' + d.streak : ''))}</div></div>
                 ${s.is_admin ? '' : (d.claimed_today ? '<button class="pf-claim-btn" disabled>تم</button>' : '<button class="pf-claim-btn" onclick="pfClaimDaily(this)">استلام</button>')}
             </div>`;
             const dt = _pfDailyTasksState;
@@ -3640,7 +3678,7 @@
                 const { data, error } = await db.rpc('claim_daily');
                 if (error) throw error;
                 if (data && data.ok) {
-                    showToast(data.admin ? 'حساب إدارة — كل شيء مفتوح' : `استلمت ${data.coins} عملة`, 'success');
+                    showToast(data.admin ? 'حساب إدارة — كل شيء مفتوح' : `استلمت ${data.coins} ${mgCoinWord(data.coins)}`, 'success');
                     _pfWalletCache = null; pfLoadWalletChips();
                 } else {
                     showToast('استلمت مكافأة اليوم بالفعل');
@@ -3659,8 +3697,8 @@
                 if (error) throw error;
                 if (data && data.ok) {
                     const parts = [];
-                    if (data.coins) parts.push(`${data.coins} عملة`);
-                    if (data.gems) parts.push(`${data.gems} جوهرة`);
+                    if (data.coins) parts.push(`${data.coins} ${mgCoinWord(data.coins)}`);
+                    if (data.gems) parts.push(`${data.gems} ${mgGemWord(data.gems)}`);
                     showToast(data.admin ? 'حساب إدارة — كل شيء مفتوح' : ('استلمت ' + parts.join(' و')), 'success');
                     _pfWalletCache = null; pfLoadWalletChips();
                 } else if (data && data.reason === 'not_reached') {
@@ -3681,7 +3719,7 @@
                 const { data, error } = await db.rpc('claim_daily_task', { p_key: key });
                 if (error) throw error;
                 if (data && data.ok) {
-                    showToast(`استلمت ${data.reward} عملة`, 'success');
+                    showToast(`استلمت ${data.reward} ${mgCoinWord(data.reward)}`, 'success');
                     _pfWalletCache = null; pfLoadWalletChips();
                 } else if (data && data.error === 'not_ready') {
                     showToast('لم تبلغ هدف المهمة بعد');
@@ -3738,7 +3776,7 @@
             if (mine.is_admin) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
             } else if (v.active) {
-                const d = new Date(v.expires_at).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' });
+                const d = new Date(v.expires_at).toLocaleDateString('ar-DZ-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
                 html += `<div class="pf-verif-block">توثيقك نشط حتى ${d}.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً${vit ? ' · ' + storePriceHtml(vit) : ''}</button></div>`;
             } else if (v.owned) {
                 html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
@@ -3770,13 +3808,14 @@
         function pfShowInsufficient(it) {
             const w = _pfWalletCache || {};
             let msg;
-            if (it.price_gems > 0) msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_gems.toLocaleString('en-US')} جوهرة ورصيدك ${(typeof w.gems === 'number') ? w.gems.toLocaleString('en-US') : '—'} جوهرة`;
-            else msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_coins.toLocaleString('en-US')} عملة ورصيدك ${(typeof w.coins === 'number') ? w.coins.toLocaleString('en-US') : '—'} عملة`;
+            if (it.price_gems > 0) msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_gems.toLocaleString('en-US')} ${mgGemWord(it.price_gems)} ورصيدك ${(typeof w.gems === 'number') ? w.gems.toLocaleString('en-US') + ' ' + mgGemWord(w.gems) : '—'}`;
+            else msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_coins.toLocaleString('en-US')} ${mgCoinWord(it.price_coins)} ورصيدك ${(typeof w.coins === 'number') ? w.coins.toLocaleString('en-US') + ' ' + mgCoinWord(w.coins) : '—'}`;
             showToast(msg, 'error', 3500, true);
         }
 
+        let _pfStoreBusy = false;
         function pfBuyItem(key) {
-            if (!_storeState) return;
+            if (!_storeState || _pfStoreBusy) return;
             const it = _storeState.catalog.find(i => i.key === key);
             if (!it) return;
             const w0 = _pfWalletCache;
@@ -3784,8 +3823,10 @@
                 if (it.price_gems > 0 && typeof w0.gems === 'number' && w0.gems < it.price_gems) { pfShowInsufficient(it); return; }
                 if (it.price_gems <= 0 && typeof w0.coins === 'number' && w0.coins < it.price_coins) { pfShowInsufficient(it); return; }
             }
-            const priceTxt = it.price_gems > 0 ? it.price_gems.toLocaleString('en-US') + ' جوهرة' : it.price_coins.toLocaleString('en-US') + ' عملة';
+            const priceTxt = it.price_gems > 0 ? it.price_gems.toLocaleString('en-US') + ' ' + mgGemWord(it.price_gems) : it.price_coins.toLocaleString('en-US') + ' ' + mgCoinWord(it.price_coins);
             showConfirmationSheet('تأكيد الشراء', `شراء «${it.name_ar}» مقابل ${priceTxt}؟ سيُخصم المبلغ من محفظتك فوراً.`, 'شراء الآن', async () => {
+                if (_pfStoreBusy) return;
+                _pfStoreBusy = true;
                 try {
                     const { data, error } = await db.rpc('buy_item', { p_item_key: key });
                     if (error || !data || data.error) {
@@ -3794,6 +3835,7 @@
                         else showToast('تعذر إتمام الشراء', 'error');
                         return;
                     }
+                    if (!_storeState.mine) _storeState.mine = {};
                     if (!_storeState.mine.owned) _storeState.mine.owned = [];
                     if (!_storeState.mine.owned.includes(key)) _storeState.mine.owned.push(key);
                     if (key === 'verification_badge') _storeState.mine.verification = { owned: true, active: false };
@@ -3807,6 +3849,7 @@
                     renderStore();
                     showToast(data.free ? 'أُضيف العنصر إلى ملكيتك' : 'تم الشراء بنجاح', 'success');
                 } catch (e) { showToast('تعذر إتمام الشراء', 'error'); }
+                finally { _pfStoreBusy = false; }
             });
         }
 
@@ -3829,7 +3872,9 @@
             const dn = document.getElementById('drawerUsername');
             if (!force && dn && dn.dataset.scUser === currentUser.id) return;
             pfClearDrawerShowcase();
-            const show = await pfShowcase(currentUser.id);
+            const _dUid = currentUser.id;
+            const show = await pfShowcase(_dUid);
+            if (!currentUser || currentUser.id !== _dUid) return;
             if (!show) return;
             const av = document.getElementById('drawerAvatar');
             if (av && show.frame && show.frame.ring) {
@@ -3893,41 +3938,51 @@
                     if (_it && _it.css) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} pfApplyTheme(_it.css); return; }
                 }
                 const eq = await db.from('user_equipped').select('item_key').eq('user_id', currentUser.id).eq('slot', 'theme').maybeSingle();
-                if (eq.error || !eq.data) { pfApplyTheme(null); return; }
-                const cat = await db.from('items_catalog').select('css').eq('key', eq.data.item_key).single();
-                if (!cat.error && cat.data && cat.data.css) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} pfApplyTheme(cat.data.css); } else pfApplyTheme(null);
+                if (eq.error) return; // transient: keep the equipped theme as-is
+                if (!eq.data) { pfApplyTheme(null); return; }
+                const cat = await db.from('items_catalog').select('css').eq('key', eq.data.item_key).maybeSingle();
+                if (cat.error) return;
+                if (cat.data && cat.data.css) { try { localStorage.removeItem('mg_free_theme'); } catch (e) {} pfApplyTheme(cat.data.css); }
             } catch (e) { /* themes are cosmetic; defaults stay */ }
         }
 
         try { const _tc = JSON.parse(localStorage.getItem('mg_theme_cache') || 'null'); if (_tc) pfApplyTheme(_tc); } catch (e) {}
 
         async function pfEquip(key) {
+            if (_pfStoreBusy) return;
+            _pfStoreBusy = true;
             try {
                 const { data, error } = await db.rpc('equip_item', { p_item_key: key });
                 if (error || !data || data.error) { showToast('تعذر التجهيز', 'error'); return; }
-                if (_storeState) _storeState.mine.equipped[data.slot] = key;
+                if (_storeState) { if (!_storeState.mine) _storeState.mine = {}; if (!_storeState.mine.equipped) _storeState.mine.equipped = {}; _storeState.mine.equipped[data.slot] = key; }
                 _pfShowcaseCache.delete(currentUser.id); pfPersistShowcase(currentUser.id, null);
                 pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
                 showToast('تم تجهيز العنصر', 'success');
             } catch (e) { showToast('تعذر التجهيز', 'error'); }
+            finally { _pfStoreBusy = false; }
         }
 
         async function pfUnequip(slot) {
+            if (_pfStoreBusy) return;
+            _pfStoreBusy = true;
             try {
                 const { data, error } = await db.rpc('unequip_item', { p_slot: slot });
                 if (error || !data || data.error) { showToast('تعذرت الإزالة', 'error'); return; }
-                if (_storeState) delete _storeState.mine.equipped[slot];
+                if (_storeState && _storeState.mine && _storeState.mine.equipped) delete _storeState.mine.equipped[slot];
                 _pfShowcaseCache.delete(currentUser.id); pfPersistShowcase(currentUser.id, null);
                 pfApplyMyTheme();
                 renderStore();
                 renderProfilePage();
                 showToast('أُزيل العنصر', 'success');
             } catch (e) { showToast('تعذرت الإزالة', 'error'); }
+            finally { _pfStoreBusy = false; }
         }
 
         async function pfActivateVerification() {
+            if (_pfStoreBusy) return;
+            _pfStoreBusy = true;
             try {
                 const { data, error } = await db.rpc('activate_verification');
                 if (error || !data) { showToast('تعذر التفعيل', 'error'); return; }
@@ -3947,6 +4002,7 @@
                 renderProfilePage();
                 showToast('فُعّل توثيق حسابك لـ30 يوماً', 'success');
             } catch (e) { showToast('تعذر التفعيل', 'error'); }
+            finally { _pfStoreBusy = false; }
         }
 
         function pfSwitchTab(name) {
@@ -3974,7 +4030,7 @@
                 if (profRes && profRes.error) throw new Error('profile');
                 if (data) out = { name: data.display_name || data.username || null, avatar: data.avatar_url || null, show };
                 else if (show) out = { name: null, avatar: null, show };
-                _pfIdentityCache.set(userId, out);
+                if (out) _pfIdentityCache.set(userId, out);
             } catch (e) { /* fall back to the comment snapshot — uncached, retried later */ }
             return out;
         }
@@ -4113,6 +4169,8 @@
             if (!root || !db || !userId) return;
             try {
                 const { data, error } = await db.rpc('get_public_stats', { p_user_id: userId });
+                const _pr2 = document.getElementById('publicProfileRoot');
+                if (_pr2 && _pr2.dataset.uid && _pr2.dataset.uid !== userId) return;
                 if (error) { root.innerHTML = '<div class="pf-hidden-note">تعذر تحميل هذا القسم.</div>'; return; }
                 if (!data || !data.exists || data.private) { root.innerHTML = ''; return; }
                 let html = '';
@@ -4233,6 +4291,12 @@
             const btn = document.getElementById('pfSaveProfileBtn');
             const displayName = (document.getElementById('pfEditDisplayName')?.value || '').trim().slice(0, 40);
             const bio = (document.getElementById('pfEditBio')?.value || '').trim().slice(0, 200);
+            const _nameInp0 = document.getElementById('pfEditUsername');
+            const _newName0 = (_nameInp0 && !_nameInp0.disabled) ? _nameInp0.value.trim().toLowerCase() : (currentProfile.username || '');
+            if (_newName0 && _newName0 !== (currentProfile.username || '').toLowerCase()) {
+                const _fmt0 = pfUsernameError(_newName0);
+                if (_fmt0) { const _st0 = document.getElementById('pfUsernameStatus'); if (_st0) _st0.textContent = _fmt0; showToast(_fmt0, 'error'); return; }
+            }
             if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
             try {
                 const { data, error } = await db.from('profiles')
@@ -4245,12 +4309,13 @@
                 if (newName && newName !== (currentProfile.username || '').toLowerCase()) {
                     const fmtErr = pfUsernameError(newName);
                     if (fmtErr) { showToast(fmtErr, 'error'); if (btn) { btn.disabled = false; btn.textContent = 'حفظ التغييرات'; } return; }
-                    const { data: ch } = await db.rpc('change_username', { p_username: newName });
+                    const { data: ch, error: chErr } = await db.rpc('change_username', { p_username: newName });
+                    if (chErr) throw chErr;
                     if (!ch || !ch.ok) {
                         let msg = 'تعذر تغيير اسم المستخدم.';
                         if (ch && ch.error === 'taken') msg = 'اسم المستخدم مستخدم بالفعل.';
                         else if (ch && ch.error === 'invalid') msg = 'صيغة اسم المستخدم غير صحيحة.';
-                        else if (ch && ch.error === 'cooldown') msg = 'يمكنك تغيير اسم المستخدم بعد ' + (ch.days_left || 30) + ' يوم.';
+                        else if (ch && ch.error === 'cooldown') msg = 'يمكنك تغيير اسم المستخدم بعد ' + (ch.days_left || 30) + ' ' + mgDayWord(ch.days_left || 30) + '.';
                         showToast(msg, 'error');
                         if (btn) { btn.disabled = false; btn.textContent = 'حفظ التغييرات'; }
                         return;
@@ -4361,9 +4426,9 @@
                 let _lastAuthUid = null;
                 db.auth.onAuthStateChange(async (event, session) => {
                     const _sessUid = (session && session.user) ? session.user.id : null;
+                    if (event === 'PASSWORD_RECOVERY') { renderAuthModalState('new-password'); }
                     if (_sessUid && _sessUid === _lastAuthUid && event !== 'SIGNED_IN') { currentUser = session.user; return; }
                     _lastAuthUid = _sessUid;
-                    if (event === 'PASSWORD_RECOVERY') { renderAuthModalState('new-password'); }
                     if (event === 'SIGNED_IN') { try { closeAuthOverlay(); } catch (e) {} }
                     if (session && session.user) {
                         currentUser = session.user;
@@ -4814,13 +4879,30 @@
         async function handleLogout() {
             showConfirmationSheet('تسجيل الخروج', 'هل أنت متأكد من رغبتك في تسجيل الخروج من حسابك؟', 'خروج', async () => {
                 const _outUid = currentUser ? currentUser.id : null;
+                if (db) {
+                    try {
+                        const { error } = await db.auth.signOut();
+                        if (error) throw error;
+                    } catch (e) {
+                        showConfirmationSheet('تعذر تسجيل الخروج', 'حدث خطأ وبقيت مسجلاً دخولك. تحقق من الاتصال وحاول مجدداً.', 'حسناً', () => {});
+                        return;
+                    }
+                }
                 teardownUserNotificationsRealtime();
-                if (db) await db.auth.signOut();
                 try { Object.keys(_lbCache).forEach(k => delete _lbCache[k]); } catch (e) {}
-                currentUser = null; localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
+                currentUser = null; currentProfile = null; isUserBanned = false;
+                _pfCacheUid = null; _pfXpCache = null; _pfWalletCache = null; _pfStatsCache = null;
+                try { _pfIdentityCache.clear(); _pfShowcaseCache.clear(); } catch (e) {}
+                _storeLoaded = false; _storeState = null;
+                window._mgLibListData = null; _myRequestsCache = [];
+                try { mgBlockedIds = new Set(); } catch (e) {}
+                _walletOffset = 0; _walletDone = false; _walletLastDay = null; _walletClearedAt = null;
+                try { _lastProfileSig = ''; } catch (e) {}
+                localStorage.removeItem('mg_username'); localStorage.removeItem('mg_user_identifier');
                 try { mgAdoptAndClearFreeTheme(_outUid); } catch (e) {}
                 try { mgResetLocalPrefsOnLogout(); } catch (e) {}
                 try { pfApplyTheme(null); } catch (e) {}
+                try { pfClearDrawerShowcase(); } catch (e) {}
                 try { switchNotifIdentity(null); } catch (e) {}
                 try { mgReloadSearchHistory(); } catch (e) {}
                 updateProfileUI(); navigateTo('home');
@@ -4970,8 +5052,10 @@
             pfRenderLeaderboard(false);
         }
         function pfLbTime(secs) {
-            secs = +secs || 0;
-            if (secs < 3600) return Math.max(1, Math.round(secs / 60)) + ' د';
+            secs = Math.max(0, Math.floor(+secs || 0));
+            if (secs === 0) return '0 د';
+            if (secs < 60) return secs + ' ث';
+            if (secs < 3600) return Math.floor(secs / 60) + ' د';
             const h = secs / 3600;
             return (h >= 100 ? String(Math.round(h)) : h.toFixed(1)) + ' س';
         }
@@ -5001,7 +5085,7 @@
                 <span class="lb-rank ${rank <= 3 ? 'r' + rank : ''}">#${rank}</span>
                 <span class="lb-av" data-u="${r.user_id}"><span class="lb-av-in">${av}</span></span>
                 <span class="lb-mid"><span class="lb-name" data-u="${r.user_id}">${pfEsc(name)}<span class="lb-badges" data-u="${r.user_id}"></span></span><span class="lb-lvl">${lvl}</span></span>
-                <span class="lb-side"><span class="lb-time">${pfLbTime(r.seconds)}</span><span class="lb-ch">${(r.chapters || 0).toLocaleString('en-US')} فصل</span></span>
+                <span class="lb-side"><span class="lb-time">${pfLbTime(r.seconds)}</span><span class="lb-ch">${(r.chapters || 0).toLocaleString('en-US')} ${mgChapWord(r.chapters || 0)}</span></span>
             </button>`;
         }
         function pfDrawLb(data) {
@@ -5019,7 +5103,7 @@
                 const inTop = currentUser && rows.some(r => r.user_id === currentUser.id);
                 if (data.me && currentUser && !inTop) {
                     const lvl = (currentProfile && currentProfile.role === 'admin') ? '∞ · إدارة' : ('المستوى ' + (data.me.level || 1));
-                    meBox.innerHTML = `<div class="lb-me-row"><span class="lb-rank">#${data.me.rank}</span><span class="lb-mid"><span class="lb-name">مركزك الحالي</span><span class="lb-lvl">${lvl}</span></span><span class="lb-side"><span class="lb-time">${pfLbTime(data.me.seconds)}</span><span class="lb-ch">${(data.me.chapters || 0).toLocaleString('en-US')} فصل</span></span></div>`;
+                    meBox.innerHTML = `<div class="lb-me-row"><span class="lb-rank">#${data.me.rank}</span><span class="lb-mid"><span class="lb-name">مركزك الحالي</span><span class="lb-lvl">${lvl}</span></span><span class="lb-side"><span class="lb-time">${pfLbTime(data.me.seconds)}</span><span class="lb-ch">${(data.me.chapters || 0).toLocaleString('en-US')} ${mgChapWord(data.me.chapters || 0)}</span></span></div>`;
                 } else {
                     meBox.innerHTML = '';
                 }
@@ -5308,6 +5392,10 @@
                     });
                 }
             }
+            if (!html.trim() || (currentHistoryTab === 'timeline' && html.indexOf(' - فصل ') === -1)) {
+                container.innerHTML = '<p class="empty-state-text">لا توجد أعمال متاحة في سجل قراءتك.</p>';
+                return;
+            }
             container.innerHTML = html;
         }
 
@@ -5444,7 +5532,7 @@
                             <div class="hc-meta" dir="rtl">رقم الطلب: <span dir="ltr">${r.request_number || '—'}</span> • <span dir="ltr">${new Date(r.created_at).toLocaleDateString('en-GB')}</span></div>
                             ${r.manhwa_name ? `<div class="hc-meta" style="margin-top:2px;">العمل: ${escapeHtml(r.manhwa_name)}</div>` : ''}
                             <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px;">${escapeHtml(r.description || '')}</div>
-                            ${r.attachment_url ? `<a href="${escapeHtml(r.attachment_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(r.attachment_url)}" style="width:72px; height:72px; object-fit:cover; border-radius:8px; margin-top:8px;" loading="lazy"></a>` : ''}
+                            ${mgSafeHttpUrl(r.attachment_url) ? `<a href="${escapeHtml(mgSafeHttpUrl(r.attachment_url))}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(mgSafeHttpUrl(r.attachment_url))}" style="width:72px; height:72px; object-fit:cover; border-radius:8px; margin-top:8px;" loading="lazy"></a>` : ''}
                             ${r.admin_reply ? `<div style="background:var(--acc-10); padding:8px; border-radius:8px; margin-top:8px; font-size:0.75rem; border-right:3px solid var(--accent);"><strong>رد الإدارة:</strong> ${escapeHtml(r.admin_reply)}</div>` : ''}
                         </div>
                     </div>
@@ -5584,24 +5672,24 @@
             const diffSec = Math.floor((now - date) / 1000);
             if (diffSec < 60) return 'منذ لحظات';
             const diffMin = Math.floor(diffSec / 60);
-            if (diffMin < 60) { if (diffMin === 1) return 'منذ دقيقة'; if (diffMin === 2) return 'منذ دقيقتين'; return `منذ ${diffMin} دقيقة`; }
+            if (diffMin < 60) { if (diffMin === 1) return 'منذ دقيقة'; if (diffMin === 2) return 'منذ دقيقتين'; return `منذ ${diffMin} ${diffMin <= 10 ? 'دقائق' : 'دقيقةً'}`; }
             const diffHours = Math.floor(diffMin / 60);
-            if (diffHours < 24) { if (diffHours === 1) return 'منذ ساعة'; if (diffHours === 2) return 'منذ ساعتين'; return `منذ ${diffHours} ساعة`; }
+            if (diffHours < 24) { if (diffHours === 1) return 'منذ ساعة'; if (diffHours === 2) return 'منذ ساعتين'; return `منذ ${diffHours} ${diffHours <= 10 ? 'ساعات' : 'ساعةً'}`; }
             const diffDays = Math.floor(diffHours / 24);
             if (diffDays === 1) return 'أمس'; if (diffDays === 2) return 'منذ يومين';
-            if (diffDays < 30) return `منذ ${diffDays} يوم`;
+            if (diffDays < 30) return `منذ ${diffDays} ${mgDayWord(diffDays)}`;
             const diffMonths = Math.floor(diffDays / 30);
             if (diffMonths === 1) return 'منذ شهر'; if (diffMonths === 2) return 'منذ شهرين';
-            if (diffMonths < 12) return `منذ ${diffMonths} شهر`;
+            if (diffMonths < 12) return `منذ ${diffMonths} ${diffMonths <= 10 ? 'أشهر' : 'شهراً'}`;
             const diffYears = Math.floor(diffMonths / 12);
-            if (diffYears === 1) return 'منذ عام'; return `منذ ${diffYears} عام`;
+            if (diffYears === 1) return 'منذ عام'; if (diffYears === 2) return 'منذ عامين'; return `منذ ${diffYears} ${diffYears <= 10 ? 'أعوام' : 'عاماً'}`;
         }
 
         function formatChapterNum(num) {
             if (num === undefined || num === null) return '00';
             const parsed = parseFloat(num);
             if (isNaN(parsed)) return num;
-            if (parsed < 10 && parsed % 1 === 0) return '0' + parsed;
+            if (parsed >= 0 && parsed < 10 && parsed % 1 === 0) return '0' + parsed;
             return String(parsed);
         }
 
@@ -5647,7 +5735,7 @@
 
         function renderCategoriesFilterUI() {
             const container = document.getElementById('categoryFilters'); if (!container) return;
-            const catTitle = document.getElementById('advCatCountTitle'); if (catTitle) catTitle.innerText = `التصنيفات (${ALL_CATEGORIES.length} تصنيفاً)`;
+            const catTitle = document.getElementById('advCatCountTitle'); if (catTitle) catTitle.innerText = `التصنيفات (${ALL_CATEGORIES.length} ${mgCatWord(ALL_CATEGORIES.length)})`;
             container.innerHTML = '';
             if (ALL_CATEGORIES.length === 0) {
                 container.innerHTML = '<span class="empty-state-text" style="min-height: auto; padding: 10px;">لا توجد تصنيفات متاحة.</span>';
@@ -5688,10 +5776,12 @@
                     <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px; text-align: center;">تابعنا على</h4>
                     <div style="display: flex; flex-direction: column; gap: 10px;">`;
                 appSocialLinks.forEach(link => {
+                    const safeUrl = mgSafeHttpUrl(link && link.url);
+                    if (!safeUrl) return;
                     const iconHtml = getSocialIconHtml(link.platform);
                     const title = link.title || link.platform;
                     html += `
-                        <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px; text-decoration: none; color: #fff; font-size: 0.85rem; font-weight: 700; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+                        <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border); padding: 12px 16px; border-radius: 12px; text-decoration: none; color: #fff; font-size: 0.85rem; font-weight: 700; transition: 0.2s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
                             <span style="display: flex; align-items: center; gap: 10px;">${iconHtml}${escapeHtml(title)}</span>
                             <i class="fa-solid fa-arrow-left" style="color: var(--text-secondary); font-size: 0.8rem;"></i>
                         </a>
@@ -5832,10 +5922,11 @@
                 // [FIX] Paged fetching: manhwa rows page past the 1000-row PostgREST cap,
                 // chapters load metadata only (no "pages" payload) for every screen but the reader.
                 const [manhwaData, chaptersData] = await Promise.all([
-                    fetchAllRows((from, to) => db.from('manhwa').select('*').range(from, to)),
+                    fetchAllRows((from, to) => db.from('manhwa').select('*').order('id', { ascending: true }).range(from, to)),
                     fetchChapterMetaRows()
                 ]);
 
+                _mgCatalogError = false;
                 if (!manhwaData || manhwaData.length === 0) { currentManhwaList = []; filteredManhwaList = []; return []; }
                 
                 const chaptersByManhwa = {};
@@ -5874,7 +5965,7 @@
                     globalAvgRating = 7.5;
                 }
 
-            } catch (err) { console.error("Fetch manhwa error:", err); }
+            } catch (err) { console.error("Fetch manhwa error:", err); _mgCatalogError = true; }
             filteredManhwaList = currentManhwaList;
             return currentManhwaList;
         }
@@ -5887,7 +5978,7 @@
                     const dbIds = data.map(item => 'ann_' + item.id);
                     appNotifications = appNotifications.filter(n => n.type !== 'announcement' || dbIds.includes(n.id));
                     let newNotifs = data.map(item => ({
-                        id: 'ann_' + item.id, title: item.title, desc: item.description,
+                        id: 'ann_' + item.id, title: item.title || '', desc: item.description || '',
                         time: new Date(item.created_at).toLocaleDateString('en-GB'),
                         rawTime: new Date(item.created_at).getTime(), unread: true, type: "announcement"
                     }));
@@ -6000,8 +6091,8 @@
                     let addedAny = false;
                     data.forEach((notif) => {
                         // Strip emojis
-                        const cleanTitle = notif.title.replace(/[✅❌]/g, '').trim();
-                        const cleanMsg = notif.message.replace(/[✅❌]/g, '').trim();
+                        const cleanTitle = String(notif.title || '').replace(/[✅❌]/g, '').trim();
+                        const cleanMsg = String(notif.message || '').replace(/[✅❌]/g, '').trim();
                         if (cleanTitle.includes('رد جديد') && !mgNotifAllowed('replies')) return;
                         
                         // [233] Never resurrect a deleted notification on refetch/boot.
@@ -6026,13 +6117,15 @@
                         }
                     });
                     
+                    let _localSaved = true;
                     if (addedAny) {
-                        persistNotifs();
+                        _localSaved = persistNotifs();
                         renderNotificationsList();
                     }
-
-                    const notifIds = data.filter(n => { const t = (n.title || '').replace(/[✅❌]/g, '').trim(); return !(t.includes('رد جديد') && !mgNotifAllowed('replies')); }).map(n => n.id);
-                    await db.from('user_notifications').update({ is_read: true }).in('id', notifIds);
+                    if (_localSaved) {
+                        const notifIds = data.filter(n => { const t = String(n.title || '').replace(/[✅❌]/g, '').trim(); return !(t.includes('رد جديد') && !mgNotifAllowed('replies')); }).map(n => n.id);
+                        if (notifIds.length) await db.from('user_notifications').update({ is_read: true }).in('id', notifIds);
+                    }
                 }
             } catch (err) {
                 console.error("خطأ في جلب إشعارات المراقب:", err);
@@ -6131,7 +6224,8 @@
             const next = nums.find(n => n > Number(pdfReaderState.chapterNum));
             if (next === undefined) return;
             const mid = pdfReaderState.manhwaId;
-            setTimeout(() => { try { openChapterFromList(mid, next); } catch (e) {} }, 700);
+            if (window._mgAutoNextTimer) clearTimeout(window._mgAutoNextTimer);
+            window._mgAutoNextTimer = setTimeout(() => { window._mgAutoNextTimer = null; const rv = document.getElementById('readerView'); if (!rv || !rv.classList.contains('active')) return; try { openChapterFromList(mid, next); } catch (e) {} }, 700);
         }
 
         async function genFollowedChapterNotifs() {
@@ -6207,10 +6301,18 @@
             if (u) u.style.display = currentUser ? 'block' : 'none';
             if (g) g.style.display = currentUser ? 'none' : 'block';
             if (!currentUser) return;
-            if (currentProfile) { mgSetPrivacyToggles(currentProfile); return; }
+            const _privIds = ['sPfPrivate','sPfTglFav','sPfTglHist','sPfTglStats','sPfTglUsername'];
+            const _setPrivEnabled = (on) => _privIds.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !on; });
+            if (currentProfile && 'is_private' in currentProfile) { _setPrivEnabled(true); mgSetPrivacyToggles(currentProfile); return; }
+            _setPrivEnabled(false);
             if (db) {
-                db.from('profiles').select('is_private, hide_favorites, hide_history, hide_stats, hide_username').eq('id', currentUser.id).maybeSingle()
-                    .then(({ data }) => { if (data) mgSetPrivacyToggles(data); }).catch(() => {});
+                const _uid = currentUser.id;
+                db.from('profiles').select('is_private, hide_favorites, hide_history, hide_stats, hide_username').eq('id', _uid).maybeSingle()
+                    .then(({ data, error }) => {
+                        if (!currentUser || currentUser.id !== _uid) return;
+                        if (!error && data) { _setPrivEnabled(true); mgSetPrivacyToggles(data); }
+                        // on failure toggles stay disabled rather than showing false defaults
+                    }).catch(() => {});
             }
         }
 
@@ -6263,31 +6365,34 @@
         }
 
         async function mgRenderSettingsStorage() {
-            const pctEl = document.getElementById('sStoragePct'), barEl = document.getElementById('sStorageBar'), detEl = document.getElementById('sStorageDetail');
+            const detEl = document.getElementById('sStorageDetail');
+            const wt = document.getElementById('sWifiDlToggle');
+            if (wt) { try { wt.checked = localStorage.getItem('mg_wifi_only_dl') === '1'; } catch (e) {} }
+            const cEl = document.getElementById('sDlCount'), sEl = document.getElementById('sDlSize');
+            if (detEl) detEl.textContent = 'جارٍ القياس...';
+            if (cEl) cEl.textContent = '…';
+            if (sEl) sEl.textContent = '…';
+            // Downloads: measured from IndexedDB itself (chapters + covers).
+            try {
+                const metas = await dlListMetas();
+                const covers = await dlCoversTotalSize();
+                const total = metas.reduce((a, m) => a + (Number(m.size) || 0), 0) + covers;
+                if (cEl) cEl.textContent = metas.length;
+                if (sEl) sEl.textContent = dlFormatSize(total);
+            } catch (e) {
+                if (cEl) cEl.textContent = 'تعذر القياس';
+                if (sEl) sEl.textContent = 'تعذر القياس';
+            }
+            // Whole-app usage: approximate text only — quota is not device space, so no %/bar.
             if (detEl) {
                 if (navigator.storage && navigator.storage.estimate) {
                     try {
                         const est = await navigator.storage.estimate();
-                        if (est && est.quota) {
-                            const pct = Math.min(100, ((est.usage || 0) / est.quota) * 100);
-                            if (pctEl) pctEl.textContent = pct.toFixed(1) + '%';
-                            if (barEl) barEl.style.width = Math.max(pct, 1.5) + '%';
-                            detEl.innerHTML = 'المستخدم ' + dlFormatSize(est.usage || 0) + ' من أصل ' + dlFormatSize(est.quota) + ' متاحة لتطبيقات الجهاز';
-                        } else if (detEl) detEl.textContent = 'تعذر قياس مساحة الجهاز.';
-                    } catch (e) { detEl.textContent = 'تعذر قياس مساحة الجهاز.'; }
-                } else detEl.textContent = 'قياس مساحة الجهاز غير متاح هنا.';
+                        if (est && typeof est.usage === 'number') detEl.textContent = 'المستخدم تقريباً ' + dlFormatSize(est.usage) + ' (يشمل التنزيلات وبيانات التطبيق على هذا الجهاز)';
+                        else detEl.textContent = 'تعذر القياس';
+                    } catch (e) { detEl.textContent = 'تعذر القياس'; }
+                } else detEl.textContent = 'تعذر القياس';
             }
-            const wt = document.getElementById('sWifiDlToggle');
-            if (wt) { try { wt.checked = localStorage.getItem('mg_wifi_only_dl') === '1'; } catch (e) {} }
-            const cEl = document.getElementById('sDlCount'), sEl = document.getElementById('sDlSize');
-            if (cEl) cEl.textContent = '…';
-            if (sEl) sEl.textContent = '…';
-            try {
-                const metas = await dlListMetas();
-                const total = metas.reduce((a, m) => a + (m.size || 0), 0);
-                if (cEl) cEl.textContent = metas.length;
-                if (sEl) sEl.innerHTML = dlFormatSize(total);
-            } catch (e) { if (cEl) cEl.textContent = '0'; if (sEl) sEl.textContent = '0 KB'; }
         }
 
         function mgClearTempCache() {
@@ -6303,6 +6408,7 @@
                 try { const fk = mgFreeThemeKey(); if (fk) { const t = MG_FREE_THEMES.find(x => x.key === fk); if (t) pfApplyTheme(t.css); } } catch (e) {}
                 const r = document.getElementById('sCacheResult');
                 if (r) r.textContent = n ? `تم مسح ${n} عنصراً مؤقتاً.` : 'لا توجد ملفات مؤقتة لمسحها.';
+                try { mgRenderSettingsStorage(); } catch (e) {}
             });
         }
 
@@ -6584,7 +6690,7 @@
                 const { data, error } = await db.from('user_blocks').select('blocked_id').eq('blocker_id', currentUser.id);
                 if (error) throw error;
                 mgBlockedIds = new Set((data || []).map(r => r.blocked_id));
-            } catch (e) { mgBlockedIds = new Set(); }
+            } catch (e) { /* keep previous block list on transient error */ }
         }
         function mgBlockUser(uid, uname) {
             closeOptionsModal();
@@ -6602,8 +6708,9 @@
         async function mgUnblockUser(uid, btn) {
             if (!currentUser || !db) return;
             try {
-                const { error } = await db.from('user_blocks').delete().eq('blocker_id', currentUser.id).eq('blocked_id', uid);
+                const { data: _del, error } = await db.from('user_blocks').delete().eq('blocker_id', currentUser.id).eq('blocked_id', uid).select('blocked_id');
                 if (error) throw error;
+                if (!_del || !_del.length) throw new Error('no-row');
                 mgBlockedIds.delete(uid);
                 mgRenderBlockedUsers();
             } catch (e) { if (btn) { const _o = btn.textContent; btn.textContent = 'فشل — أعد المحاولة'; btn.disabled = true; setTimeout(() => { btn.textContent = _o; btn.disabled = false; }, 1800); } }
@@ -6637,6 +6744,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.245.0', t: 'فحص شامل: إصلاح وميض الشريط العلوي، قياس تخزين صادق بلا نسبة مضللة، حماية من سباقات التحميل والأخطاء العابرة، وصيغ جمع عربية صحيحة' },
             { v: '1.244.0', t: 'توحيد مؤشر التحميل في التطبيق: «جاري التحميل» مع حلقة دوّارة في المنتصف' },
             { v: '1.243.0', t: 'إعادة خلفية غلاف صفحة العمل كما كانت، و«عرض المزيد» في التوصيات تظهر فقط عند تجاوز النص سطراً واحداً' },
             { v: '1.242.0', t: 'خلفية غلاف صفحة العمل مموّهة ومظللة أكثر حتى لا تزاحم قراءة التوصيات والأعمال المشابهة' },
@@ -6749,7 +6857,7 @@
                 if (mine.is_admin || v.owned || v.active) {
                     html += '<h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">توثيق الحساب</h4><div class="set-box" style="margin-bottom: 20px;">';
                     if (mine.is_admin) html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#4ade80;"></i> شارة الإدارة الخضراء دائمة وتلقائية لحسابك.</div>';
-                    else if (v.active) { const d = new Date(v.expires_at).toLocaleDateString('ar-DZ', { day: 'numeric', month: 'long', year: 'numeric' }); html += '<div class="pf-verif-block">توثيقك نشط حتى ' + d + '.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً' + (vit ? ' · ' + storePriceHtml(vit) : '') + '</button></div>'; }
+                    else if (v.active) { const d = new Date(v.expires_at).toLocaleDateString('ar-DZ-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); html += '<div class="pf-verif-block">توثيقك نشط حتى ' + d + '.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تجديد +30 يوماً' + (vit ? ' · ' + storePriceHtml(vit) : '') + '</button></div>'; }
                     else html += '<div class="pf-verif-block"><i class="fa-solid fa-circle-check" style="color:#ef4444;"></i> تملك شارة التوثيق ولم تُفعّل بعد.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfActivateVerification()">تفعيل 30 يوماً</button></div>';
                     html += '</div>';
                 }
@@ -6879,8 +6987,8 @@
                     table: 'user_notifications',
                     filter: `user_id=eq.${currentUser.id}`
                 }, payload => {
-                    const cleanTitle = payload.new.title.replace(/[✅❌]/g, '').trim();
-                    const cleanMsg = payload.new.message.replace(/[✅❌]/g, '').trim();
+                    const cleanTitle = String((payload.new && payload.new.title) || '').replace(/[✅❌]/g, '').trim();
+                    const cleanMsg = String((payload.new && payload.new.message) || '').replace(/[✅❌]/g, '').trim();
                     if (notifPreferences.all === false) return;
                     if (cleanTitle.includes('رد جديد') && !mgNotifAllowed('replies')) return;
                     
@@ -6927,7 +7035,7 @@
         function openDeleteAllConfirmModal() {
             const scoped = appNotifications.filter(n => notifCat(n) === activeNotifTab);
             if (scoped.length === 0) { return; }
-            showConfirmationSheet('حذف جميع الإشعارات', 'لا يمكن التراجع عن هذا الإجراء بعد التأكيد.', 'حذف الكل', () => {
+            showConfirmationSheet('حذف إشعارات هذا القسم', 'سيتم حذف إشعارات القسم المعروض حالياً فقط، ولا يمكن التراجع عن هذا الإجراء بعد التأكيد.', 'حذف إشعارات القسم', () => {
                 scoped.forEach(n => { if (!isDeletedNotif(n.id)) deletedNotifIds.push(String(n.id)); mgMarkDbNotifRead(n.id); });
                 appNotifications = appNotifications.filter(n => notifCat(n) !== activeNotifTab);
                 persistNotifs();
@@ -6938,9 +7046,10 @@
 
         let _lastGridSig = '';
         let _lastGridSetSig = '';
+        function mgRetryCatalog() { _mgCatalogError = false; fetchManhwaFromDB(true).then(() => renderActiveMainGrid()).catch(() => renderActiveMainGrid()); }
         function renderActiveMainGrid() {
             const container = document.getElementById('mainContainerView'); if (!container) return;
-            if (filteredManhwaList.length === 0) { _lastGridSig = ''; _lastGridSetSig = ''; container.innerHTML = '<p class="empty-state-text">لا توجد أعمال.</p>'; return; }
+            if (filteredManhwaList.length === 0) { _lastGridSig = ''; _lastGridSetSig = ''; container.innerHTML = _mgCatalogError ? '<p class="empty-state-text">تعذر تحميل الأعمال. تحقق من الاتصال.<br><button class="wlt-more" style="margin-top:14px;" onclick="mgRetryCatalog()">إعادة المحاولة</button></p>' : '<p class="empty-state-text">لا توجد أعمال.</p>'; return; }
             const parts = filteredManhwaList.map(i => i.id + ':' + (i.rating_average || 0) + ':' + ((i.chapters || []).length));
             const sig = currentViewMode + '|' + JSON.stringify(activeFilters) + '|' + parts.join('|');
             mgBootReady('grid');
@@ -7099,26 +7208,37 @@
             document.getElementById('recSubmitBtn').textContent = 'نشر التوصية';
             mgPaintRateRow();
             document.getElementById('recSheetOverlay').style.display = 'flex';
-            try { const { data } = await db.from('user_recommendations').select('id, my_rating, note').eq('user_id', currentUser.id).eq('work_id', mid).maybeSingle();
-                if (data) { _recSheetExisting = data; _recSheetRating = data.my_rating || 0; document.getElementById('recNoteInput').value = data.note || ''; document.getElementById('recDeleteBtn').style.display = ''; document.getElementById('recSubmitBtn').textContent = 'حفظ التعديل'; mgPaintRateRow(); } } catch (e) {}
+            window._recSheetLoadError = false;
+            try { const { data, error } = await db.from('user_recommendations').select('id, my_rating, note').eq('user_id', currentUser.id).eq('work_id', mid).maybeSingle();
+                if (error) throw error;
+                if (data) { _recSheetExisting = data; _recSheetRating = data.my_rating || 0; document.getElementById('recNoteInput').value = data.note || ''; document.getElementById('recDeleteBtn').style.display = ''; document.getElementById('recSubmitBtn').textContent = 'حفظ التعديل'; mgPaintRateRow(); } }
+            catch (e) { window._recSheetLoadError = true; const _b = document.getElementById('recSubmitBtn'); if (_b) _b.textContent = 'تعذر التحميل — أغلق وحاول مجدداً'; }
         }
         async function mgSubmitRec() {
-            const mid = currentOpenManhwaId; if (!mid || !currentUser || !db) return;
+            const mid = currentOpenManhwaId; if (!mid || !currentUser || !db || window._recSheetLoadError) return;
             const btn = document.getElementById('recSubmitBtn');
             if (!_recSheetRating) { const old = btn.textContent; btn.textContent = 'اختر تقييمك أولاً'; setTimeout(() => { btn.textContent = old; }, 1600); return; }
             const note = (document.getElementById('recNoteInput').value || '').trim().slice(0, 200);
             btn.disabled = true;
             let err = null;
             try {
-                if (_recSheetExisting) { const { error } = await db.from('user_recommendations').update({ my_rating: _recSheetRating, note, updated_at: new Date().toISOString() }).eq('id', _recSheetExisting.id); err = error; }
-                else { const { error } = await db.from('user_recommendations').insert({ user_id: currentUser.id, work_id: mid, my_rating: _recSheetRating, note }); err = error; }
+                if (_recSheetExisting) { const { data: _r, error } = await db.from('user_recommendations').update({ my_rating: _recSheetRating, note, updated_at: new Date().toISOString() }).eq('id', _recSheetExisting.id).select('id'); err = error || (!_r || !_r.length ? new Error('no-row') : null); }
+                else { const { data: _r, error } = await db.from('user_recommendations').insert({ user_id: currentUser.id, work_id: mid, my_rating: _recSheetRating, note }).select('id'); err = error || (!_r || !_r.length ? new Error('no-row') : null); }
             } catch (e) { err = e; }
             btn.disabled = false;
             if (err) { const old = btn.textContent; btn.textContent = 'حدث خطأ، حاول مجدداً'; setTimeout(() => { btn.textContent = old; }, 1600); return; }
             mgCloseRecSheet();
             const lbl = document.getElementById('btnShareRecLabel'); if (lbl) { const old = lbl.textContent; lbl.textContent = 'تم نشر توصيتك ✓'; setTimeout(() => { lbl.textContent = old; }, 2200); }
         }
-        async function mgDeleteRec() { if (!_recSheetExisting || !db) return; try { await db.from('user_recommendations').delete().eq('id', _recSheetExisting.id); } catch (e) {} _recSheetExisting = null; mgCloseRecSheet(); }
+        async function mgDeleteRec() {
+            if (!_recSheetExisting || !db || window._recSheetLoadError) return;
+            const btn = document.getElementById('recDeleteBtn');
+            try {
+                const { data, error } = await db.from('user_recommendations').delete().eq('id', _recSheetExisting.id).select('id');
+                if (error || !data || !data.length) throw error || new Error('no-row');
+                _recSheetExisting = null; mgCloseRecSheet();
+            } catch (e) { if (btn) { const _o = btn.textContent; btn.textContent = 'فشل الحذف — حاول مجدداً'; setTimeout(() => { btn.textContent = _o; }, 1800); } }
+        }
         function mgRecSyncDots() { const s = document.getElementById('recSlider'); if (!s) return; const idx = Math.round(Math.abs(s.scrollLeft) / Math.max(1, s.clientWidth)); document.querySelectorAll('.rec-dot').forEach((d, i) => d.classList.toggle('active', i === idx)); }
         function mgRecStartAuto() {
             if (_recAutoTimer) clearInterval(_recAutoTimer); _recAutoTimer = null;
@@ -7235,6 +7355,10 @@
         }
 
         async function navigateTo(viewName) {
+            const _rv = document.getElementById('readerView');
+            if (_rv && _rv.classList.contains('active')) return;
+            const _knownViews = ['home','search','recommendations','fav','reading_history','my_requests','history','downloads','offline','notifications','profile','public-profile','achievements','store','tasks','leaderboard','account-privacy','wallet','profile-edit','settings','settings-appearance','settings-content','settings-blocks','settings-updates','my-items','settings-reader','settings-notifications','settings-privacy','settings-storage','about','privacy','terms','faq'];
+            if (!_knownViews.includes(viewName)) viewName = 'home';
             if (['privacy', 'terms', 'faq'].includes(viewName)) { window.location.href = viewName + '.html'; return; }
             if (viewName !== 'downloads') window._dlFromOffline = false;
             const cbbNav = document.getElementById('commentsBottomBar'); if (cbbNav) cbbNav.style.display = 'none';
@@ -7370,7 +7494,8 @@ await loadRecommendationsView();
             let metas = [];
             try { metas = await dlListMetas(); } catch (e) {}
             if (!metas.length) { container.innerHTML = '<p class="empty-state-text">لا توجد تنزيلات.</p>'; return; }
-            const totalSize = metas.reduce((a, m) => a + (m.size || 0), 0);
+            let coversSize = 0; try { coversSize = await dlCoversTotalSize(); } catch (e) {}
+            const totalSize = metas.reduce((a, m) => a + (m.size || 0), 0) + coversSize;
             const byWork = {};
             metas.forEach(m => { (byWork[m.mid] = byWork[m.mid] || []).push(m); });
             let html = `<p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:12px;">مساحة التنزيلات: <span dir="ltr" style="unicode-bidi:isolate;">${dlFormatSize(totalSize)}</span> · ${metas.length} ${mgChapWord(metas.length)}</p>`;
@@ -7600,7 +7725,7 @@ await loadRecommendationsView();
                     let q = db.from('comments').select('id, manhwa_id, chapter_num, reply_to_id, user_id, username, user_avatar, text, likes, is_spoiler, created_at').eq('manhwa_id', manhwaId).eq('is_deleted', false);
                     if (chNum !== null) q = q.eq('chapter_num', chNum);
                     else q = q.is('chapter_num', null);
-                    return q.order('created_at', { ascending: false }).range(from, to);
+                    return q.order('created_at', { ascending: false }).order('id', { ascending: false }).range(from, to);
                 });
                 if (currentOpenManhwaId !== manhwaId || currentCommentTargetChapterNum !== chNum) return;
                 if (!data || data.length === 0) {
@@ -7614,6 +7739,7 @@ await loadRecommendationsView();
                     const { data: likesData } = await db.from('comment_likes').select('comment_id').eq('user_id', currentUser.id).in('comment_id', data.map(c => c.id));
                     if (likesData) userLikes = likesData.map(l => l.comment_id);
                 }
+                if (currentOpenManhwaId !== manhwaId || currentCommentTargetChapterNum !== chNum) return;
                 currentWorkComments = data.map(c => ({ ...c, is_liked: userLikes.includes(c.id) })).filter(c => !(typeof mgBlockedIds !== 'undefined' && mgBlockedIds.has(c.user_id)));
                 sortAndRenderIndependentComments();
             } catch (err) {
@@ -7622,6 +7748,7 @@ await loadRecommendationsView();
         }
 
         async function sortAndRenderIndependentComments() {
+            const _ctxMid = currentOpenManhwaId, _ctxCh = currentCommentTargetChapterNum;
             let list = [...currentWorkComments];
             if (currentCommentsSortOrder === 'latest') list.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
             else if (currentCommentsSortOrder === 'oldest') list.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
@@ -7634,6 +7761,7 @@ await loadRecommendationsView();
                     if (li) list.forEach(c => { if (c.user_id === id) c._live = li; });
                 }));
             } catch (e) { /* snapshots remain as fallback */ }
+            if (currentOpenManhwaId !== _ctxMid || currentCommentTargetChapterNum !== _ctxCh) return;
             renderIndependentCommentsUI(list);
         }
 
@@ -8098,8 +8226,14 @@ await loadRecommendationsView();
             if (isUserBanned) { showToast("لقد تم حظرك من التعليق بسبب مخالفة القواعد.", "error", 5000); return; }
             
             const input = document.getElementById('indepCommentInput'); if (!input) return;
+            if (window._commentSending) return;
             let text = input.value.trim();
             if (!text) { showToast("اكتب شيئاً أولاً.", "error"); return; }
+            if (text.length > 1000) { input.placeholder = 'التعليق أطول من 1000 حرف — اختصره أولاً'; return; }
+            window._commentSending = true;
+            const _sendBtn = document.getElementById('indepSendCommentBtn');
+            if (_sendBtn) _sendBtn.disabled = true;
+            const _doneSend = () => { window._commentSending = false; if (_sendBtn) _sendBtn.disabled = false; };
 
             if (editingCommentId) {
                 const editId = editingCommentId;
@@ -8107,20 +8241,21 @@ await loadRecommendationsView();
                 if (comm && db && currentUser) {
                     try {
                         const { data, error } = await db.from('comments').update({ text: text }).eq('id', editId).select('id');
-                        if (error || !data || data.length === 0) { console.error('comment edit failed', error); return; }
-                    } catch (e) { console.error(e); return; }
+                        if (error || !data || data.length === 0) { console.error('comment edit failed', error); _doneSend(); return; }
+                    } catch (e) { console.error(e); _doneSend(); return; }
                 }
                 editingCommentId = null;
                 document.getElementById('indepSendCommentBtn').innerHTML = `<i class="fa-solid fa-paper-plane"></i>`;
                 if (comm) comm.text = text;
                 input.value = '';
+                _doneSend();
                 pfRefreshCommentsViews();
                 return;
             }
 
-            if (!currentOpenManhwaId) return;
+            if (!currentOpenManhwaId) { _doneSend(); return; }
             const userId = currentUser?.id;
-            if (!userId) { showToast("سجّل الدخول أولاً.", "error"); return; }
+            if (!userId) { _doneSend(); showToast("سجّل الدخول أولاً.", "error"); return; }
             const username = currentUser.user_metadata?.username || (currentUser.email ? currentUser.email.split('@')[0] : 'مستخدم');
             const userAvatar = (currentProfile && currentProfile.avatar_url) || currentUser.user_metadata?.avatar_url || null; 
             
@@ -8144,15 +8279,15 @@ await loadRecommendationsView();
             if (db) {
                 try {
                     const { data, error } = await db.from('comments').insert([newObj]).select();
-                    if (!error && data) { 
-                        currentWorkComments.unshift(data[0]); 
-                        input.value = ''; 
-                        cancelReplyingMode(); 
-                        pfRefreshCommentsViews(); 
+                    if (!error && data && data.length && data[0]) {
+                        if (currentOpenManhwaId === newObj.manhwa_id) { currentWorkComments.unshift(data[0]); pfRefreshCommentsViews(); }
+                        input.value = '';
+                        cancelReplyingMode();
                     }
                     else showToast("تعذر النشر.", "error");
                 } catch (err) { console.error(err); }
-            }
+                finally { _doneSend(); }
+            } else _doneSend();
         }
 
         function updateDetailsRatingUI(item) {
@@ -8161,7 +8296,7 @@ await loadRecommendationsView();
             
             if (item.rating_count > 0) {
                 ratingValEl.innerText = item.rating_average.toFixed(1);
-                ratingCountEl.innerText = `(${item.rating_count} تقييم)`;
+                ratingCountEl.innerText = `(${item.rating_count} ${mgRatingWord(item.rating_count)})`;
             } else {
                 ratingValEl.innerText = "0.0";
                 ratingCountEl.innerText = "لا توجد تقييمات";
@@ -8226,7 +8361,7 @@ await loadRecommendationsView();
 
             currentOpenManhwaId = id; 
             const cbb = document.getElementById('commentsBottomBar'); if (cbb) cbb.style.display = 'none';
-            await incrementViewCount(id);
+            incrementViewCount(id).catch(() => {});
             if (seq !== _detailsOpenSeq) return;
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('detailsView').classList.add('active');
@@ -8250,10 +8385,17 @@ await loadRecommendationsView();
             descEl.innerText = item.description || 'لا يوجد وصف.';
             descEl.classList.remove('expanded'); // reset expand state left over from a previous work
             const descToggleBtn = document.getElementById('btnToggleDesc');
-            if (descToggleBtn) descToggleBtn.querySelector('i').className = 'fa-solid fa-chevron-down';
+            if (descToggleBtn) {
+                descToggleBtn.querySelector('i').className = 'fa-solid fa-chevron-down';
+                descToggleBtn.style.display = 'none';
+                requestAnimationFrame(() => {
+                    const lh = parseFloat(getComputedStyle(descEl).lineHeight) || 0;
+                    descToggleBtn.style.display = (lh > 0 && descEl.scrollHeight > lh + 1) ? 'flex' : 'none';
+                });
+            }
             document.getElementById('storyStatusText').innerText = item.status || 'مستمرة';
             document.getElementById('workTypeText').innerText = item.type || 'مانهوا كورية';
-            document.getElementById('viewsCount').innerText = item.views || 0;
+            document.getElementById('viewsCount').innerText = (Number(item.views) || 0).toLocaleString('en-US');
 
             const ageBadgeContainer = document.getElementById('ageRatingBadgeContainer');
             const warningContainer = document.getElementById('contentWarningContainer');
@@ -8282,7 +8424,7 @@ await loadRecommendationsView();
             const chaps = item.chapters || [];
             document.getElementById('totalChaptersCount').innerText = chaps.length;
             const rawLastNum = chaps.length ? Math.max(...chaps.map(c => parseFloat(c.num) || 0)) : 0;
-            document.getElementById('lastChapterNum').innerText = formatChapterNum(rawLastNum);
+            document.getElementById('lastChapterNum').innerText = chaps.length ? formatChapterNum(rawLastNum) : '—';
 
             initChaptersSection(item);
             document.getElementById('btnOpenCommentsPage').onclick = () => openCommentsPageForWork(item.id);
@@ -8428,9 +8570,10 @@ await loadRecommendationsView();
 
         function hideReaderAndShowError() {
             readerOpenGeneration++;
+            if (window._mgAutoNextTimer) { clearTimeout(window._mgAutoNextTimer); window._mgAutoNextTimer = null; }
+            window._mgAutoNextKey = null;
             document.getElementById('readerView').classList.remove('active');
-            document.getElementById('appHeaderElement').style.display = 'flex';
-            document.getElementById('bottomNav').style.display = 'flex';
+            mgSyncBarsFromActiveView();
             document.getElementById('pdfPagesContainer').innerHTML = '';
             pdfReaderState.manhwaId = null;
             pdfReaderState.chapterNum = null;
@@ -8493,7 +8636,7 @@ await loadRecommendationsView();
             });
             if (chaps.length === 0) { listInner.innerHTML = '<p class="empty-state-text" style="min-height: 200px;">لا توجد فصول مطابقة.</p>'; return; }
             const readData = getReadChapters()[manhwaItem.id] || [];
-            if (!_dlSets[manhwaItem.id]) { _dlSets[manhwaItem.id] = new Set(); dlRefreshSet(manhwaItem.id).then(() => { const ci = document.getElementById('chapterSearchInputFlex'); const dv = document.getElementById('detailsView'); if (dv && dv.classList.contains('active')) renderFilteredAndSortedChapters(manhwaItem, ci ? ci.value.trim() : ''); }); }
+            if (!_dlSets[manhwaItem.id]) { _dlSets[manhwaItem.id] = new Set(); dlRefreshSet(manhwaItem.id).then(() => { const ci = document.getElementById('chapterSearchInputFlex'); const dv = document.getElementById('detailsView'); if (currentOpenManhwaId === manhwaItem.id && dv && dv.classList.contains('active')) renderFilteredAndSortedChapters(manhwaItem, ci ? ci.value.trim() : ''); }); }
             listInner.innerHTML = '';
             chaps.forEach(ch => {
                 const isRead = readData.includes(parseFloat(ch.num));
@@ -8532,7 +8675,10 @@ await loadRecommendationsView();
                 };
                 req.onsuccess = () => resolve(req.result);
                 req.onerror = () => reject(req.error);
+                req.onblocked = () => reject(new Error('indexeddb-blocked'));
             });
+            const _p = _dlDbPromise;
+            _p.catch(() => { if (_dlDbPromise === _p) _dlDbPromise = null; });
             return _dlDbPromise;
         }
         const dlKey = (mid, num) => mid + '::' + num;
@@ -8562,6 +8708,11 @@ await loadRecommendationsView();
             const d = await dlOpen();
             return new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => res((r.result || []).filter(m => m && typeof m.num === 'number')); r.onerror = () => rej(r.error); });
         }
+        async function dlCoversTotalSize() {
+            const d = await dlOpen();
+            const all = await new Promise((res, rej) => { const r = d.transaction('meta').objectStore('meta').getAll(); r.onsuccess = () => res(r.result || []); r.onerror = () => rej(r.error); });
+            return all.reduce((a, m) => a + ((m && m.coverBlob && typeof m.coverBlob.size === 'number') ? m.coverBlob.size : 0), 0);
+        }
         async function dlDeleteChapterData(mid, num) {
             const d = await dlOpen();
             await new Promise((res, rej) => {
@@ -8584,7 +8735,8 @@ await loadRecommendationsView();
             }
             const urls = await fetchChapterPages(mid, num);
             if (!urls || urls.length === 0) throw new Error('الصفحات غير متوفرة');
-            await dlDeleteChapterData(mid, num);
+            // Fetch everything first: the previously downloaded copy stays intact on any failure.
+            const blobs = new Array(urls.length);
             let size = 0, done = 0, next = 0;
             async function worker() {
                 while (next < urls.length) {
@@ -8593,22 +8745,20 @@ await loadRecommendationsView();
                     const resp = await fetch(urls[idx]);
                     if (!resp.ok) throw new Error('فشل تنزيل صورة');
                     const blob = await resp.blob();
-                    size += blob.size;
-                    const d = await dlOpen();
-                    await new Promise((res, rej) => { const tx = d.transaction('pages', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('pages').put({ mid, num, idx, blob }, dlPageKey(mid, num, idx)); });
-                    done++;
+                    blobs[idx] = blob; size += blob.size; done++;
                     if (onProgress) onProgress(done, urls.length);
                 }
             }
-            try {
-                await Promise.all(Array.from({ length: Math.min(3, urls.length) }, worker));
-                if (token && token.cancelled) throw new Error('__cancelled__');
-            } catch (e) {
-                await dlDeleteChapterData(mid, num).catch(() => {});
-                throw e;
-            }
+            await Promise.all(Array.from({ length: Math.min(3, urls.length) }, worker));
+            if (token && token.cancelled) throw new Error('__cancelled__');
             const d = await dlOpen();
-            await new Promise((res, rej) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.objectStore('meta').put({ mid, num, count: urls.length, size, at: Date.now(), wtitle: work ? work.title : undefined, wcover: work ? work.cover : undefined }, dlKey(mid, num)); });
+            await new Promise((res, rej) => {
+                const tx = d.transaction(['pages', 'meta'], 'readwrite');
+                tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error || new Error('idb-abort'));
+                tx.objectStore('pages').delete(IDBKeyRange.bound(dlKey(mid, num) + '::', dlKey(mid, num) + '::\uffff'));
+                blobs.forEach((blob, idx) => tx.objectStore('pages').put({ mid, num, idx, blob }, dlPageKey(mid, num, idx)));
+                tx.objectStore('meta').put({ mid, num, count: urls.length, size, at: Date.now(), wtitle: work ? work.title : undefined, wcover: work ? work.cover : undefined }, dlKey(mid, num));
+            });
             if (work && work.cover) dlEnsureWorkCover(mid, work.cover).catch(() => {});
             return { count: urls.length, size };
         }
@@ -8641,7 +8791,7 @@ await loadRecommendationsView();
             return _dlSets[mid];
         }
         function dlIsDownloaded(mid, num) { return !!(_dlSets[mid] && _dlSets[mid].has(Number(num))); }
-        function dlFormatSize(bytes) { if (!bytes) return '0 KB'; if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB'; return (bytes / (1024 * 1024)).toFixed(1) + ' MB'; }
+        function dlFormatSize(bytes) { const b = Number(bytes); if (!isFinite(b) || b < 0) return '—'; if (b === 0) return '0 KB'; if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB'; if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB'; return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB'; }
         // one-time cleanup of the old link-list "downloads" (they never held images)
         try { if (!localStorage.getItem('mg_dl_idb_v1')) { const ks = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith('mg_downloaded_chapters_') || k.startsWith('mg_local_chapters_data_'))) ks.push(k); } ks.forEach(k => localStorage.removeItem(k)); localStorage.setItem('mg_dl_idb_v1', '1'); } } catch (e) {}
 
@@ -8665,6 +8815,7 @@ await loadRecommendationsView();
                 renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
             } catch (err) {
                 if (btn) { btn.innerHTML = `<i class="fa-solid fa-download"></i>`; btn.disabled = false; }
+                if (!err || err.message !== '__wifi_only__') showConfirmationSheet('تعذر التنزيل', 'لم ينجح تنزيل الفصل ' + formatChapterNum(chNum) + ' (نجح 0، فشل 1). بقيت أي نسخة منزّلة سابقة كما هي. تحقق من الاتصال وحاول مجدداً.', 'حسناً', () => {});
             }
         }
 
@@ -8683,7 +8834,7 @@ await loadRecommendationsView();
             overlay.style.display = 'flex';
             bar.style.width = '0%'; percent.innerText = '0%';
             const token = { cancelled: false }; _dlAllToken = token;
-            let doneChapters = 0;
+            let doneChapters = 0, failedChapters = 0;
             for (const ch of toDownload) {
                 if (token.cancelled) break;
                 try {
@@ -8692,11 +8843,15 @@ await loadRecommendationsView();
                         bar.style.width = pct + '%'; percent.innerText = pct + '%';
                         text.innerText = `الفصل ${formatChapterNum(ch.num)} — صورة ${done} من ${total} (فصل ${doneChapters + 1} من ${toDownload.length})`;
                     }, manhwaItem);
-                } catch (e) { break; }
+                } catch (e) { if (token.cancelled || (e && e.message === '__cancelled__')) break; failedChapters++; continue; }
                 doneChapters++;
             }
             _dlAllToken = null;
             overlay.style.display = 'none';
+            if (failedChapters > 0 || token.cancelled) {
+                const notDone = toDownload.length - doneChapters;
+                showConfirmationSheet('نتيجة التنزيل', (token.cancelled ? 'أُلغي التنزيل. ' : '') + 'نجح تنزيل ' + doneChapters + ' ' + mgChapWord(doneChapters) + '، ولم يكتمل ' + notDone + ' ' + mgChapWord(notDone) + (failedChapters ? ' (فشل ' + failedChapters + ')' : '') + '. يمكنك إعادة المحاولة لاحقاً.', 'حسناً', () => {});
+            }
             await dlRefreshSet(manhwaItem.id);
             renderFilteredAndSortedChapters(manhwaItem, document.getElementById('chapterSearchInputFlex').value.trim());
         }
@@ -8708,6 +8863,7 @@ await loadRecommendationsView();
             showConfirmationSheet('إدارة التنزيلات', `هل تريد حذف ${set.size} فصل محفوظ؟`, 'حذف الكل', async () => {
                 const metas = (await dlListMetas().catch(() => [])).filter(m => m.mid === manhwaId);
                 for (const m of metas) await dlDeleteChapterData(manhwaId, m.num).catch(() => {});
+                try { const d = await dlOpen(); await new Promise((res) => { const tx = d.transaction('meta', 'readwrite'); tx.oncomplete = () => res(); tx.onerror = () => res(); tx.objectStore('meta').delete('cover::' + manhwaId); }); } catch (e) {}
                 await dlRefreshSet(manhwaId);
                 const manhwa = currentManhwaList.find(m => m.id === manhwaId);
                 if (manhwa) renderFilteredAndSortedChapters(manhwa, document.getElementById('chapterSearchInputFlex').value.trim());
@@ -8841,27 +8997,33 @@ await loadRecommendationsView();
         }
 
         async function closePdfReader() {
-            mgSetImmersive(false);
             pfReleaseWakeLock();
             pfHideReaderSettings();
             const rco = document.getElementById('readerChaptersOverlay'); if (rco) rco.style.display = 'none';
+            if (window._mgAutoNextTimer) { clearTimeout(window._mgAutoNextTimer); window._mgAutoNextTimer = null; }
+            window._mgAutoNextKey = null;
+            const _closeMid = pdfReaderState.manhwaId;
             await flushReadingProgressSync();
+            mgSetImmersive(false);
             readerOpenGeneration++;
             if (window._readerObserver) { window._readerObserver.disconnect(); window._readerObserver = null; }
             if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen().catch(e => {});
             document.getElementById('readerView').classList.remove('active');
-            document.getElementById('appHeaderElement').style.display = 'flex';
+            document.getElementById('appHeaderElement').style.display = 'none';
             document.getElementById('bottomNav').style.display = 'flex';
             setTimeout(() => {
                 document.getElementById('pdfPagesContainer').innerHTML = '';
                 pdfReaderState.pages = [];
                 dlRevokeObjectUrls();
             }, 300);
-            if (pdfReaderState.manhwaId) {
-                await openDetails(pdfReaderState.manhwaId);
-                const tcb = document.getElementById('tabChaptersBtn');
-                if (tcb) tcb.click();
-            }
+            if (_closeMid) {
+                await openDetails(_closeMid);
+                const _dv = document.getElementById('detailsView');
+                if (_dv && _dv.classList.contains('active')) {
+                    const tcb = document.getElementById('tabChaptersBtn');
+                    if (tcb) tcb.click();
+                } else mgSyncBarsFromActiveView();
+            } else mgSyncBarsFromActiveView();
         }
 
         function saveReaderSettings() { try { localStorage.setItem('mg_reader_settings', JSON.stringify(readerSettings)); } catch (e) {} }
