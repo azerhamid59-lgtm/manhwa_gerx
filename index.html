@@ -450,7 +450,9 @@
         .pf-row-btn > i { color: var(--text-secondary); font-size: 0.78rem; }
         .pf-guest { max-width: 430px; margin: 0 auto; padding: 54px 22px 40px; text-align: center; }
         .pf-guest img.app-ic { width: 92px; height: 92px; border-radius: 22px; border: 1px solid #2b2b31; margin-bottom: 20px; }
-        .pf-loading { text-align: center; padding: 70px 0; color: var(--text-secondary); }
+        .mg-loading, .pf-loading, .loading-spinner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 150px; padding: 24px 16px; color: var(--text-secondary); font-size: 0.95rem; font-weight: 700; text-align: center; }
+        .mg-loading--page { min-height: calc(100dvh - 160px); }
+        .mg-loading-ring { width: 42px; height: 42px; border-radius: 50%; border: 4px solid var(--acc-15); border-top-color: var(--accent); animation: ptrSpin 0.8s linear infinite; }
         .pf-overlay { position: fixed; inset: 0; z-index: 6500; background: rgba(0,0,0,0.72); display: none; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 20px 12px 30px; }
         .pf-overlay.open { display: flex; }
         .pf-sheet { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 540px; padding: 20px; animation: axIn 0.3s ease; }
@@ -793,7 +795,6 @@
         .reader-loading-indicator { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: #000; color: #fff; }
         .reader-loading-indicator i { font-size: 3rem; color: var(--accent); }
         .reader-loading-indicator span { font-size: 0.95rem; font-weight: 700; color: var(--text-secondary); }
-        .loading-spinner { text-align: center; padding: 40px; color: var(--text-secondary); }
         
         .age-rating-badge-pro { background: linear-gradient(135deg, rgba(231,76,60,0.2), rgba(231,76,60,0.05)); color: #ff4757; font-size: 0.7rem; padding: 3px 10px; border-radius: 8px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; border: 1px solid rgba(231,76,60,0.4); box-shadow: 0 2px 8px rgba(231,76,60,0.15); margin-top: 2px; }
         .content-warning-box-pro { background: rgba(231,76,60,0.08); border: 1px solid rgba(231,76,60,0.4); color: #ff6b6b; padding: 12px 16px; border-radius: 12px; margin: 16px; font-size: 0.82rem; display: flex; align-items: flex-start; gap: 10px; line-height: 1.6; border-right: 4px solid #e74c3c; text-align: right; }
@@ -1271,7 +1272,7 @@
     <main class="container">
         <div id="homeView" class="view active">
             <h3 class="section-title"><i class="fa-solid fa-fire"></i> أحدث الأعمال والتحديثات</h3>
-            <div id="mainContainerView"><div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...</div></div>
+            <div id="mainContainerView"><div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
         </div>
         
         <div id="searchPageView" class="view">
@@ -1351,7 +1352,7 @@
                 <button class="lib-tab" data-htab="timeline">الخط الزمني</button>
             </div>
             <div id="historyContentArea">
-                <div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...</div>
+                <div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>
             </div>
         </div>
 
@@ -1378,7 +1379,7 @@
             </div>
 
             <div id="requestsListContainer">
-                <div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل...</div>
+                <div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>
             </div>
         </div>
         
@@ -1448,7 +1449,7 @@
                 <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">الإنجازات</span>
             </div>
-            <div id="pfAchRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div id="pfAchRoot"><div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
         </div>
 
         <div id="storeView" class="view">
@@ -1456,8 +1457,8 @@
                 <button class="btn-back-arrow" onclick="navigateTo('wallet')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المتجر</span>
             </div>
-            <div class="wlt-balances" id="storeBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
-            <div id="storeRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div class="wlt-balances" id="storeBalances"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
+            <div id="storeRoot"><div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
         </div>
 
         <div id="leaderboardView" class="view">
@@ -1470,7 +1471,7 @@
                 <button class="lb-tab" data-lb="month" onclick="pfLbTab('month')">هذا الشهر</button>
                 <button class="lb-tab" data-lb="all" onclick="pfLbTab('all')">كل الأوقات</button>
             </div>
-            <div id="lbRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div id="lbRoot"><div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
             <div id="lbMe"></div>
         </div>
 
@@ -1559,7 +1560,7 @@
                 <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المهام والمكافآت</span>
             </div>
-            <div id="tasksRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div id="tasksRoot"><div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
         </div>
 
         <div id="accountPrivacyView" class="view">
@@ -1616,7 +1617,7 @@
                 <button class="btn-back-arrow" onclick="navigateTo('profile')" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
                 <span class="t">المحفظة</span>
             </div>
-            <div class="wlt-balances" id="walletBalances"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div class="wlt-balances" id="walletBalances"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
             <div id="walletAdminNote"></div>
             <button class="wlt-store-entry" onclick="navigateTo('store')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-store"></i></span><span class="wlt-entry-tx"><span class="t">المتجر</span><span class="s">إطارات وتأثيرات وشارة التوثيق</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
             <button class="wlt-store-entry" onclick="navigateTo('tasks')"><span class="r"><span class="wlt-entry-ic"><i class="fa-solid fa-gift"></i></span><span class="wlt-entry-tx"><span class="t">المهام والمكافآت</span><span class="s">مكافأة يومية ومهام بالعملات والجواهر</span></span></span><i class="fa-solid fa-chevron-left"></i></button>
@@ -1629,7 +1630,7 @@
                 <div class="wlt-promo-msg" id="promoMsg"></div>
             </div>
             <div class="wlt-sec-row"><span class="wlt-sec-t">سجل العمليات</span><button class="wlt-clear-btn" id="walletClearBtn" style="display:none;" onclick="pfClearPurchaseLog()"><i class="fa-solid fa-trash-can"></i> حذف السجل</button></div>
-            <div id="walletLedger"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+            <div id="walletLedger"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
             <div id="walletMoreWrap"></div>
         </div>
 
@@ -1945,11 +1946,11 @@
                     </div>
                     <div id="workUserRecsSection" style="margin-top:44px;">
                         <h3 class="section-title" style="margin:0 16px 12px;"><i class="fa-solid fa-users"></i> توصيات المستخدمين</h3>
-                        <div id="workUserRecsBody"><div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">جاري تحميل التوصيات...</div></div>
+                        <div id="workUserRecsBody"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
                     </div>
                     <div id="workSimilarSection" style="margin-top:26px; padding-bottom:0;">
                         <h3 class="section-title" style="margin:0 16px 12px;"><i class="fa-solid fa-layer-group"></i> أعمال مشابهة</h3>
-                        <div id="workSimilarBody"><div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">جاري تحميل الأعمال المشابهة...</div></div>
+                        <div id="workSimilarBody"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
                     </div>
                 </div>
                 <div class="chapters-container-view-new" id="tabChaptersContent">
@@ -1973,7 +1974,7 @@
                     <span class="comments-head-title" id="commentsHeadTitle">التعليقات</span>
                     <div class="comments-header-actions"><button class="comment-sort-dropdown-btn" id="commentSortMenuBtn" title="ترتيب"><i class="fa-solid fa-arrow-down-wide-short"></i></button><div class="sort-menu-popup" id="commentSortMenuPopup" style="left: 0; right: auto;"><div class="sort-menu-item active" data-comments-sort="latest"><span>الأحدث أولاً</span><i class="fa-solid fa-check"></i></div><div class="sort-menu-item" data-comments-sort="oldest"><span>الأقدم أولاً</span><i class="fa-solid fa-check"></i></div><div class="sort-menu-item" data-comments-sort="popular"><span>الأكثر إعجابًا</span><i class="fa-solid fa-check"></i></div></div></div>
                 </div>
-                <div id="independentCommentsList"><div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التعليقات...</div></div>
+                <div id="independentCommentsList"><div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
             </div>
         </div>
 
@@ -2620,7 +2621,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.243.0';
+        const MG_WEB_VERSION = '1.244.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3161,8 +3162,8 @@
                 if (ledEl) ledEl.innerHTML = ''; if (moreEl) moreEl.innerHTML = ''; if (noteEl) noteEl.innerHTML = '';
                 return;
             }
-            balEl.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
-            if (ledEl) ledEl.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            balEl.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
+            if (ledEl) ledEl.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             if (moreEl) moreEl.innerHTML = '';
             _walletOffset = 0; _walletDone = false; _walletLastDay = null;
             try {
@@ -3215,7 +3216,7 @@
             let end;
             if (isAdmin) end = '<span class="pf-task-pct">' + pct + '%</span>';
             else if (today >= cap) end = '<span class="pf-task-done-wrap"><i class="fa-solid fa-circle-check"></i> اكتملت اليوم</span>';
-            else if (_mgAdBusy) end = '<button class="pf-claim-btn" disabled>جارٍ التحميل…</button>';
+            else if (_mgAdBusy) end = '<button class="pf-claim-btn" disabled><i class="fa-solid fa-spinner fa-spin"></i> جاري التحميل</button>';
             else end = '<button class="pf-claim-btn" onclick="mgWatchAdForCoins()">مشاهدة إعلان</button>';
             return '<div class="pf-task-card' + (today >= cap ? ' claimed' : '') + '"><div class="top"><div class="pf-task-ic"><i class="fa-solid fa-circle-play"></i></div><span class="tt">شاهد الإعلانات</span><span class="pf-task-chip">' + today + ' / ' + cap + '</span></div><div class="bar"><i style="width:' + pct + '%"></i></div><div class="bot"><div class="rw"><span><i class="fa-solid fa-coins"></i> ' + per + ' لكل إعلان</span></div><div class="end">' + end + '</div></div></div>'
                 + '<div class="ad-msg-line" id="adMsgLine">' + (_mgAdFlash || 'شاهد إعلاناً قصيراً حتى النهاية وتُضاف مكافأتك إلى رصيدك فوراً.') + '</div>';
@@ -3556,7 +3557,7 @@
             const root = document.getElementById('tasksRoot');
             if (!root) return;
             if (!currentUser) { root.innerHTML = '<div class="wlt-empty">سجل الدخول أولاً لعرض المهام.</div>'; return; }
-            root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const [mainRes, dailyRes, adRes] = await Promise.all([
                     db.rpc('get_tasks_state'),
@@ -3708,7 +3709,7 @@
                 if (!error && data) { _pfWalletCache = data; const balEl = document.getElementById('storeBalances'); if (balEl) balEl.innerHTML = storeBalancesHtml(data); }
             }).catch(() => { /* keep previous strip */ });
             if (_storeLoaded && _storeState) { renderStore(); return; }
-            root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const [catRes, myRes] = await Promise.all([
                     db.from('items_catalog').select('*').order('sort_order', { ascending: true }),
@@ -4024,7 +4025,7 @@
             }
             if (!currentProfile) {
                 _lastProfileSig = '';
-                root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.6rem;"></i><p style="margin-top:12px;">جاري تحميل ملفك الشخصي...</p></div>';
+                root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
                 loadCurrentProfile();
                 return;
             }
@@ -4069,7 +4070,7 @@
                     <button class="pf-tab" data-pftab="account" onclick="pfSwitchTab('account')">الحساب</button>
                 </div>
                 <div class="pf-panel" id="pfPanelOverview">
-                    <div class="pf-xp-band" id="pfXpBand"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div>
+                    <div class="pf-xp-band" id="pfXpBand"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-signature"></i> الاسم الظاهر</span><span class="v">${pfEsc(pfDisplayName(p))}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-at"></i> اسم المستخدم</span><span class="v" dir="ltr">@${pfEsc(p.username || '')}</span></div>
                     ${p.email ? `<div class="pf-info-row"><span class="k"><i class="fa-solid fa-lock"></i> البريد الإلكتروني</span><span class="v mail">${pfEsc(p.email)}</span></div>` : ''}
@@ -4079,7 +4080,7 @@
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-book-open"></i> أعمال مقروءة</span><span class="v" id="pfInfoWorksRead">${_pfStatsCache && _pfStatsCache.works != null ? _pfStatsCache.works.toLocaleString('en-US') : '–'}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">${_pfStatsCache && _pfStatsCache.days != null ? _pfStatsCache.days.toLocaleString('en-US') : '–'}</span></div>
                 </div>
-                <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div></div></div>
+                <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
                     <button class="pf-row-btn" onclick="navigateTo('account-privacy')"><span class="r"><i class="fa-solid fa-shield-halved"></i> خصوصية الحساب</span><i class="fa-solid fa-chevron-left"></i></button>
                     <button class="pf-row-btn" onclick="pfChangePassword()"><span class="r"><i class="fa-solid fa-key"></i> تغيير كلمة المرور</span><i class="fa-solid fa-chevron-left"></i></button>
@@ -4155,7 +4156,7 @@
             navigateTo('public-profile');
             const root = document.getElementById('publicProfileRoot');
             if (root) root.dataset.uid = currentUser.id;
-            if (root) root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i></div>';
+            if (root) root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: currentUser.id });
                 if (error) throw error;
@@ -4179,7 +4180,7 @@
             navigateTo('public-profile');
             const root = document.getElementById('publicProfileRoot');
             if (root) root.dataset.uid = userId;
-            if (root) root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;"></i></div>';
+            if (root) root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const { data, error } = await db.rpc('get_public_profile', { p_user_id: userId });
                 if (error) throw error;
@@ -4979,7 +4980,7 @@
             if (!root) return;
             const period = _lbPeriod;
             if (!force && _lbCache[period]) { pfDrawLb(_lbCache[period]); return; }
-            root.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             const meBox = document.getElementById('lbMe');
             if (meBox) meBox.innerHTML = '';
             try {
@@ -5114,7 +5115,7 @@
             if (!checkGuestPermission('fav')) return;
             const modal = document.getElementById('addToLibraryModal');
             const listContainer = document.getElementById('libraryOptionsList');
-            listContainer.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            listContainer.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             modal.style.display = 'flex'; setTimeout(() => modal.classList.add('show'), 10);
 
             try {
@@ -5189,7 +5190,7 @@
             if (!currentUser) { document.getElementById('historyContentArea').innerHTML = '<p class="empty-state-text">يرجى تسجيل الدخول لعرض سجلك.</p>'; return; }
             await fetchManhwaFromDB(); // ensure the catalog is loaded before lookup
             const container = document.getElementById('historyContentArea');
-            container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            container.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             
             try {
                 const { data, error } = await db.from('reading_history').select('*').eq('user_id', currentUser.id).order('last_read_at', { ascending: false }).limit(1000);
@@ -5394,7 +5395,7 @@
         async function fetchUserRequests() {
             if (!currentUser) { document.getElementById('requestsListContainer').innerHTML = '<p class="empty-state-text">يرجى تسجيل الدخول لعرض طلباتك.</p>'; return; }
             const container = document.getElementById('requestsListContainer');
-            container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i></div>';
+            container.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 // [FIX2] استبعاد الطلبات المخفية من جهة المستخدم (user_hidden)
                 let res = await db.from('requests').select('*').eq('user_id', currentUser.id).eq('user_hidden', false).order('created_at', { ascending: false });
@@ -6221,7 +6222,7 @@
                 list.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض ثيماتك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>';
                 return;
             }
-            list.innerHTML = '<div style="padding:12px 0; color:var(--text-secondary); font-size:0.8rem;">جارٍ التحميل...</div>';
+            list.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const [catRes, myRes] = await Promise.all([
                     db.from('items_catalog').select('*').eq('type', 'theme').order('sort_order', { ascending: true }),
@@ -6558,7 +6559,7 @@
             if (!list) return;
             if (!db) { list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">غير متاح حالياً.</div>'; return; }
             if (!window._mgCatsList) {
-                list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">جارٍ التحميل...</div>';
+                list.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
                 try {
                     const { data, error } = await db.from('categories').select('name');
                     if (error) throw error;
@@ -6614,7 +6615,7 @@
                 list.innerHTML = '<div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض المحظورين</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>';
                 return;
             }
-            list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">جارٍ التحميل...</div>';
+            list.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const { data, error } = await db.from('user_blocks').select('blocked_id, created_at').eq('blocker_id', currentUser.id).order('created_at', { ascending: false });
                 if (error) throw error;
@@ -6636,6 +6637,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.244.0', t: 'توحيد مؤشر التحميل في التطبيق: «جاري التحميل» مع حلقة دوّارة في المنتصف' },
             { v: '1.243.0', t: 'إعادة خلفية غلاف صفحة العمل كما كانت، و«عرض المزيد» في التوصيات تظهر فقط عند تجاوز النص سطراً واحداً' },
             { v: '1.242.0', t: 'خلفية غلاف صفحة العمل مموّهة ومظللة أكثر حتى لا تزاحم قراءة التوصيات والأعمال المشابهة' },
             { v: '1.241.0', t: 'الضغط على توصية المستخدم الطويلة يوسّعها لقراءتها كاملة، والضغط مجدداً يطويها' },
@@ -6728,7 +6730,7 @@
                 box.innerHTML = '<div class="set-box"><div class="drawer-item" onclick="renderAuthModalState(\'main\')" style="padding: 12px 0;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-right-to-bracket"></i></span> سجل الدخول لعرض مقتنياتك</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div></div>';
                 return;
             }
-            box.innerHTML = '<div class="pf-loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.4rem;"></i></div>';
+            box.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 const [catRes, myRes] = await Promise.all([
                     db.from('items_catalog').select('*').order('sort_order', { ascending: true }),
@@ -7145,7 +7147,7 @@
         async function loadRecommendationsView() {
             const recContainer = document.getElementById('recommendationsView');
             mgRecStopAuto();
-            recContainer.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التوصيات...</div>';
+            recContainer.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             try {
                 await fetchManhwaFromDB();
                 const catalog = (currentManhwaList || []).slice();
@@ -7587,7 +7589,7 @@ await loadRecommendationsView();
             if (window._lastCommentsCtxKey !== ctxKey) {
                 window._lastCommentsCtxKey = ctxKey;
                 currentWorkComments = [];
-                container.innerHTML = '<div class="loading-spinner"><i class="fa-solid fa-spinner fa-spin"></i> جاري تحميل التعليقات...</div>';
+                container.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
                 const chTx = document.getElementById('commentsHeadTitle');
                 if (chTx) chTx.textContent = 'التعليقات';
             }
@@ -8171,8 +8173,8 @@ await loadRecommendationsView();
             const simBody = document.getElementById('workSimilarBody');
             if (!recBody || !simBody || !item) return;
             const emptyHtml = t => '<div style="padding:4px 16px 8px; color:var(--text-secondary); font-size:0.82rem;">' + t + '</div>';
-            recBody.innerHTML = emptyHtml('جاري تحميل التوصيات...');
-            simBody.innerHTML = emptyHtml('جاري تحميل الأعمال المشابهة...');
+            recBody.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
+            simBody.innerHTML = '<div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
             // أعمال مشابهة: تصنيفات مشتركة من كتالوج الأعمال الحالي
             try {
                 if (!currentManhwaList || !currentManhwaList.length) await fetchManhwaFromDB();
