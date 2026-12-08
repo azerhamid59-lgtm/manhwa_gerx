@@ -441,7 +441,18 @@
         .pf-panel { padding: 8px 20px 0; }
         .pf-ov-box { background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 16px; padding: 2px 14px; margin-top: 12px; }
         .pf-ov-box:first-child { margin-top: 8px; }
-        .pf-ov-xp { padding-bottom: 10px; }
+        .pf-ov-xp { padding-bottom: 8px; }
+        .pf-ov-xp .pf-xp-band { gap: 11px; padding: 10px 2px 2px; }
+        .pf-ov-xp .pf-xp-lv { width: 48px; height: 48px; }
+        .pf-ov-xp .pf-xp-lv-in b { font-size: 1.05rem; }
+        .pf-ov-xp .pf-xp-rank { font-size: 0.9rem; }
+        .pf-ov-xp .pf-xp-total { font-size: 0.72rem; }
+        .pf-ov-xp .pf-ach-bar { margin-top: 6px; }
+        .pf-ov-xp .pf-xp-sub { font-size: 0.68rem; margin-top: 3px; }
+        .pf-ov-info .pf-info-row { gap: 12px; padding: 10px 2px; font-size: 0.86rem; }
+        .pf-ov-info .pf-info-row .k { gap: 7px; }
+        .pf-ov-info .pf-info-row .k i { width: 15px; }
+        .pf-ov-info .pf-info-row .v.mail { font-size: 0.75rem; }
         .pf-info-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 2px; font-size: 0.92rem; }
         .pf-info-row + .pf-info-row { border-top: 1px solid rgba(255,255,255,0.05); }
         .pf-info-row .k { color: var(--text-secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
@@ -2752,7 +2763,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.250.0';
+        const MG_WEB_VERSION = '1.251.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3072,7 +3083,7 @@
 
         function pfXpBandHtml(x) {
             if (x.is_admin) {
-                return `<div class="pf-xp-lv"><div class="pf-xp-lv-in"><span>LV</span><b style="font-size:1.45rem;">∞</b></div></div>
+                return `<div class="pf-xp-lv"><div class="pf-xp-lv-in"><span>LV</span><b style="font-size:1.28rem;">∞</b></div></div>
             <div class="pf-xp-main">
                 <div class="pf-xp-top"><span class="pf-xp-rank">إدارة · كل شيء مفتوح</span><span class="pf-xp-total">∞ XP</span></div>
                 <div class="pf-ach-bar"><i style="width:100%"></i></div>
@@ -6859,6 +6870,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.251.0', t: 'صفحة حسابي: تصغير محتوى صندوقي المستوى والمعلومات قليلاً' },
             { v: '1.250.0', t: 'قائمة الثيمات المميزة: إزالة كلمة مُجهّز بجانب زر إزالة' },
             { v: '1.249.0', t: 'صفحة حسابي: قسم المستوى في صندوق والمعلومات تحته في صندوق خاص بها' },
             { v: '1.248.0', t: 'شريط حالة الهاتف يتبع الوضع: أيقونات داكنة على خلفية فاتحة في الوضع الفاتح، وبيضاء في الداكن' },
