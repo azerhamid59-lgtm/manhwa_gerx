@@ -2763,7 +2763,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.251.0';
+        const MG_WEB_VERSION = '1.252.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3915,7 +3915,7 @@
                     const isOwned = owned.has(it.key);
                     const isEquipped = equipped[it.type] === it.key;
                     let action;
-                    if (isEquipped) action = `<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" onclick="pfUnequip('${it.type}')">إزالة</button>`;
+                    if (isEquipped) action = `<button class="pf-equip-btn ghost" onclick="pfUnequip('${it.type}')">إزالة</button>`;
                     else if (isOwned) action = `<button class="pf-equip-btn" onclick="pfEquip('${it.key}')">تجهيز</button>`;
                     else action = `<button class="pf-equip-btn" onclick="pfBuyItem('${it.key}')">شراء · ${storePriceHtml(it)}</button>`;
                     html += `<div class="pf-item-row">
@@ -6870,6 +6870,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.252.0', t: 'إزالة كلمة مُجهّز من كل التطبيق' },
             { v: '1.251.0', t: 'صفحة حسابي: تصغير محتوى صندوقي المستوى والمعلومات قليلاً' },
             { v: '1.250.0', t: 'قائمة الثيمات المميزة: إزالة كلمة مُجهّز بجانب زر إزالة' },
             { v: '1.249.0', t: 'صفحة حسابي: قسم المستوى في صندوق والمعلومات تحته في صندوق خاص بها' },
@@ -7001,7 +7002,7 @@
                     html += '<h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">' + label + '</h4><div class="set-box" style="margin-bottom: 20px;">';
                     rows.forEach(it => {
                         const isEquipped = equipped[it.type] === it.key;
-                        const action = isEquipped ? '<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" data-slot="' + it.type + '" onclick="pfUnequip(this.dataset.slot)">إزالة</button>' : '<button class="pf-equip-btn" data-key="' + it.key + '" onclick="pfEquip(this.dataset.key)">تجهيز</button>';
+                        const action = isEquipped ? '<button class="pf-equip-btn ghost" data-slot="' + it.type + '" onclick="pfUnequip(this.dataset.slot)">إزالة</button>' : '<button class="pf-equip-btn" data-key="' + it.key + '" onclick="pfEquip(this.dataset.key)">تجهيز</button>';
                         html += '<div class="pf-item-row"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div class="pf-item-mid"><div class="pf-item-name">' + pfEsc(it.name_ar) + '</div><div class="pf-item-sub"><span class="pf-rarity ' + it.rarity + '">' + (RARITY_AR[it.rarity] || '') + '</span><span>في ملكيتك</span></div></div><div>' + action + '</div></div>';
                     });
                     html += '</div>';
