@@ -2764,7 +2764,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.259.0';
+        const MG_WEB_VERSION = '1.260.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3313,6 +3313,7 @@
 
         async function loadWalletView() {
             const _pm = document.getElementById('promoMsg'); if (_pm) _pm.textContent = '';
+            const _pi = document.getElementById('promoInput'); if (_pi) _pi.value = '';
             const balEl = document.getElementById('walletBalances');
             const noteEl = document.getElementById('walletAdminNote');
             const ledEl = document.getElementById('walletLedger');
@@ -3480,7 +3481,7 @@
             pfRenderTasks();
         }
 
-        // [259] Promo result phrase is transient: shown at redeem only, cleared on wallet (re)entry/refresh.
+        // [259/260] Promo result phrase and input are transient: cleared on wallet (re)entry/refresh.
         async function pfRedeemPromo() {
             const inp = document.getElementById('promoInput');
             const msg = document.getElementById('promoMsg');
@@ -6911,6 +6912,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.260.0', t: 'مربع إدخال كود المكافأة يعود فارغاً عند مغادرة المحفظة أو تحديث الصفحة' },
             { v: '1.259.0', t: 'عبارة نتيجة كود المكافأة تختفي عند مغادرة المحفظة أو تحديث الصفحة، ومبروك تبقى عند الصندوق وفي الإشعارات' },
             { v: '1.258.0', t: 'رسالة مكافأة كود المكافأة تظهر عند صندوق الكود وفي الإشعارات العامة معاً' },
             { v: '1.257.0', t: 'مفتاح إشعارات الإنجازات في إعدادات الإشعارات، ورسالة مكافأة كود المكافأة تظهر في الإشعارات العامة' },
