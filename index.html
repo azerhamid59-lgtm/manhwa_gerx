@@ -1034,6 +1034,113 @@
         @media (min-width: 700px) { .pdf-reader-scroll-box:not(.horizontal-mode) #pdfPagesContainer.zoomed .pdf-page-img { width: calc(min(820px, 100vw) * var(--rz, 1)); } }
         .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(100vw * var(--rz, 1)); max-width: none; height: calc(100vh * var(--rz, 1)); scroll-snap-align: none; }
         @media (min-width: 700px) { .pdf-reader-scroll-box.horizontal-mode #pdfPagesContainer.zoomed .pdf-page-img { flex-basis: calc(min(820px, 100vw) * var(--rz, 1)); } }
+
+        /* ===== Light mode comprehensive (patch 246) ===== */
+        html[data-mode="light"] { --bg-main:#f3f3f7; --bg-card:#ffffff; --bg-header:#ffffff; --surface-2:#ececf2; --border:#d8d8e2; --border-color:#d8d8e2; --text-primary:#16161c; --text-secondary:#55555f; }
+        html[data-mode="light"] input, html[data-mode="light"] textarea, html[data-mode="light"] select { color: var(--text-primary); }
+        html[data-mode="light"] input::placeholder, html[data-mode="light"] textarea::placeholder { color: #8a8a94; }
+        html[data-mode="light"] select option { background:#ffffff; color:#16161c; }
+        /* white-on-dark text -> primary */
+        html[data-mode="light"] .section-title, html[data-mode="light"] .horiz-title, html[data-mode="light"] .search-main-input,
+        html[data-mode="light"] .auth-back-btn, html[data-mode="light"] .auth-alert button, html[data-mode="light"] .auth-switch button,
+        html[data-mode="light"] .auth-app-title .part-white, html[data-mode="light"] .auth-welcome-heading,
+        html[data-mode="light"] .auth-input-field-wrapper input, html[data-mode="light"] .pf-stat b,
+        html[data-mode="light"] .pf-tab.active, html[data-mode="light"] .pf-row-btn, html[data-mode="light"] .pf-row-btn:hover,
+        html[data-mode="light"] .pf-x:hover, html[data-mode="light"] .pf-info-row .v, html[data-mode="light"] .pf-hl,
+        html[data-mode="light"] .guest-gate-box h3, html[data-mode="light"] .notification-confirm-modal-box h3,
+        html[data-mode="light"] .download-confirm-box h3, html[data-mode="light"] .request-modal-box h3,
+        html[data-mode="light"] .request-modal-box input, html[data-mode="light"] .request-modal-box textarea,
+        html[data-mode="light"] .request-modal-box select, html[data-mode="light"] .btn-back-arrow,
+        html[data-mode="light"] .page-indicator-text, html[data-mode="light"] .work-title-main-box,
+        html[data-mode="light"] .btn-toggle-desc-new, html[data-mode="light"] .stat-val-new,
+        html[data-mode="light"] .chapter-search-input-flex, html[data-mode="light"] .continue-info h4,
+        html[data-mode="light"] .chapter-main-title-text, html[data-mode="light"] .comments-head-title,
+        html[data-mode="light"] .comments-page-title-main .comments-title-text, html[data-mode="light"] .comment-username,
+        html[data-mode="light"] .rules-bar-title, html[data-mode="light"] .cm-rule-title,
+        html[data-mode="light"] .comments-input-field, html[data-mode="light"] .legal-content h3,
+        html[data-mode="light"] .toast, html[data-mode="light"] .stat-mini-card .val, html[data-mode="light"] .hc-title,
+        html[data-mode="light"] .pf-act-ic, html[data-mode="light"] .pf-xp-lv-in b { color: var(--text-primary); }
+        html[data-mode="light"] .page-indicator-text { text-shadow: none; }
+        /* pale gray text -> readable */
+        html[data-mode="light"] .meta-item-new, html[data-mode="light"] .description-text-new,
+        html[data-mode="light"] .comment-text, html[data-mode="light"] .cm-rule-desc,
+        html[data-mode="light"] .pf-bio, html[data-mode="light"] .legal-wrapper { color:#2c2c34; }
+        html[data-mode="light"] .ax-subtitle, html[data-mode="light"] .auth-subheading, html[data-mode="light"] .ax-divider,
+        html[data-mode="light"] .ax-legal-line, html[data-mode="light"] .auth-switch, html[data-mode="light"] .auth-legal-footer span,
+        html[data-mode="light"] .pf-bio-empty, html[data-mode="light"] .pf-ach.locked .pf-ach-title { color: var(--text-secondary); }
+        html[data-mode="light"] .auth-legal-footer span:hover { color: var(--accent); }
+        html[data-mode="light"] .auth-legal-divider { color: var(--border); }
+        /* auth surfaces */
+        html[data-mode="light"] .auth-overlay { background: radial-gradient(620px 340px at 50% -60px, rgba(227,38,54,0.10), rgba(227,38,54,0) 70%), var(--bg-main); color-scheme: light; color: var(--text-primary); }
+        html[data-mode="light"] .ax-logo-badge { border-color: var(--border); box-shadow: 0 14px 34px rgba(0,0,0,0.18); }
+        html[data-mode="light"] .ax-input-wrap input, html[data-mode="light"] .ax-input-wrap textarea { background:#ffffff; border-color: var(--border); color: var(--text-primary); color-scheme: light; }
+        html[data-mode="light"] .ax-input-wrap input:focus, html[data-mode="light"] .ax-input-wrap textarea:focus { border-color:#9a9aa6; background:#ffffff; }
+        html[data-mode="light"] .ax-input-wrap input::placeholder, html[data-mode="light"] .ax-input-wrap textarea::placeholder { color:#8a8a94; }
+        html[data-mode="light"] .ax-input-wrap input:-webkit-autofill, html[data-mode="light"] .ax-input-wrap input:-webkit-autofill:hover, html[data-mode="light"] .ax-input-wrap input:-webkit-autofill:focus, html[data-mode="light"] .ax-input-wrap input:-webkit-autofill:active { -webkit-text-fill-color:#16161c; -webkit-box-shadow:0 0 0 1000px #ffffff inset; box-shadow:0 0 0 1000px #ffffff inset; caret-color:#16161c; border-color: var(--border); }
+        html[data-mode="light"] .ax-divider::before, html[data-mode="light"] .ax-divider::after { background: var(--border); }
+        html[data-mode="light"] .btn-google { background:#ffffff; color:#16161c; border-color: var(--border); }
+        html[data-mode="light"] .btn-google:hover { background:#f0f0f4; border-color:#c6c6d2; }
+        html[data-mode="light"] .btn-ax-primary.is-disabled { background:#e8d7d9; color:#8a6d70; }
+        html[data-mode="light"] .btn-submit-disabled { background: var(--surface-2) !important; color: var(--text-secondary) !important; }
+        html[data-mode="light"] .auth-alert.error { color:#b3261e; }
+        html[data-mode="light"] .auth-alert.success { color:#0f7a43; }
+        html[data-mode="light"] .ax-error, html[data-mode="light"] .pf-preview-note, html[data-mode="light"] .pf-preview-bar { color:#b3261e; }
+        /* dark surfaces -> light */
+        html[data-mode="light"] .manhwa-img-wrap, html[data-mode="light"] .horiz-img-wrap, html[data-mode="light"] .cover-wrapper { background: var(--surface-2); }
+        html[data-mode="light"] .cover-wrapper { box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+        html[data-mode="light"] .categories-scroll-box { background:#ffffff; }
+        html[data-mode="light"] .pf-act-btn { background:#ffffff; border-color: var(--border); color: var(--text-primary); }
+        html[data-mode="light"] .pf-act-btn.primary { background: var(--accent); border-color: var(--accent); color:#fff; }
+        html[data-mode="light"] .pf-edit-photo { background:#ffffff; border-color: var(--border); color: var(--text-primary); }
+        html[data-mode="light"] .pf-avatar > img, html[data-mode="light"] .pf-avatar > i { background: var(--surface-2); }
+        html[data-mode="light"] .pf-avatar-btn { border-color:#ffffff; }
+        html[data-mode="light"] .pf-banner { background: radial-gradient(460px 200px at 85% -60px, var(--acc-25), transparent 70%), linear-gradient(135deg, #ffffff, #ececf2 55%, #e2e2ea); }
+        html[data-mode="light"] .pf-banner::after { background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,0.10)); }
+        html[data-mode="light"] .pf-hl .ring i, html[data-mode="light"] .pf-ach-ic i, html[data-mode="light"] .pf-act-ic { background:#ffffff; border-color: var(--border); }
+        html[data-mode="light"] .pf-xp-lv-in { background:#ffffff; }
+        html[data-mode="light"] .pf-ach.locked .pf-ach-ic { background:#dcdce4; }
+        html[data-mode="light"] .pf-ach.locked .pf-ach-ic i { background:#ececf2; color:#8a8a94; }
+        html[data-mode="light"] .pf-ach-bar { background:#e2e2ea; }
+        html[data-mode="light"] .pf-ach-lock { color:#9a9aa6; }
+        html[data-mode="light"] .pf-cal-cell { background:#e6e6ee; }
+        html[data-mode="light"] .pf-switch span { background:#d5d5de; border-color:#c6c6d2; }
+        html[data-mode="light"] .pf-switch span::before { background:#ffffff; box-shadow:0 1px 4px rgba(0,0,0,0.25); }
+        html[data-mode="light"] .pf-guest img.app-ic { border-color: var(--border); }
+        html[data-mode="light"] .stats-box-new { background: linear-gradient(145deg, #ffffff, #f0f0f5); }
+        html[data-mode="light"] .skeleton-img, html[data-mode="light"] .skeleton-title { background: linear-gradient(90deg, #e6e6ee 25%, #f4f4f8 50%, #e6e6ee 75%); background-size:200% 100%; }
+        html[data-mode="light"] .exit-toast { background: rgba(255,255,255,0.97); color: var(--text-primary); box-shadow:0 8px 24px rgba(0,0,0,0.18); }
+        html[data-mode="light"] .btn-gate-cancel { background: var(--surface-2); color: var(--text-primary); border:1px solid var(--border); }
+        html[data-mode="light"] .reader-settings-panel { background: rgba(255,255,255,0.98); color: var(--text-primary); }
+        html[data-mode="light"] .chapters-head-btn { background: rgba(0,0,0,0.06); border-color: var(--border); color: var(--text-primary); }
+        /* translucent white fills/borders -> translucent black */
+        html[data-mode="light"] .pf-task-ic, html[data-mode="light"] .pf-task-chip { background: rgba(0,0,0,0.06); }
+        html[data-mode="light"] .pf-task-card .bar { background: rgba(0,0,0,0.08); }
+        html[data-mode="light"] .lib-tab .count { background: rgba(0,0,0,0.07); }
+        html[data-mode="light"] .spoiler-text { background-color: rgba(0,0,0,0.08); }
+        html[data-mode="light"] .mini-theme i { border-color: rgba(0,0,0,0.25); }
+        html[data-mode="light"] .pf-statsband { border-top-color: var(--border); border-bottom-color: var(--border); }
+        html[data-mode="light"] .pf-tabs { border-bottom-color: var(--border); }
+        html[data-mode="light"] .pf-info-row + .pf-info-row, html[data-mode="light"] .pf-row-btn + .pf-row-btn,
+        html[data-mode="light"] .pf-ach + .pf-ach, html[data-mode="light"] .pf-act-item + .pf-act-item { border-top-color: var(--border); }
+        /* work page over cover: lighten backdrop so dark text reads */
+        html[data-mode="light"] #detailsView.active .banner-background img { filter: blur(2px) brightness(1.05) saturate(0.85); }
+        html[data-mode="light"] #detailsView.active .banner-overlay { background: linear-gradient(to bottom, rgba(243,243,247,0.55) 0%, rgba(243,243,247,0.92) 55%, var(--bg-main) 100%); }
+        /* bright semantic colors darkened for light bg (red stays semantic) */
+        html[data-mode="light"] .pf-ach-date, html[data-mode="light"] .pf-ach-check, html[data-mode="light"] .pf-equipped-tag,
+        html[data-mode="light"] .wlt-row .amt.in, html[data-mode="light"] .pf-admin-ic, html[data-mode="light"] .sb-approved,
+        html[data-mode="light"] .pf-badge-admin, html[data-mode="light"] .chapter-read-status-icon .fa-circle-check { color:#128a4c; }
+        html[data-mode="light"] .chapter-action-icon-btn.downloaded-ok { color:#128a4c !important; }
+        html[data-mode="light"] .pf-daily .ic, html[data-mode="light"] .pf-task-card .rw,
+        html[data-mode="light"] .rec-dice-rate, html[data-mode="light"] .rec-ucard-rate, html[data-mode="light"] .sb-pending { color:#9a6a00; }
+        html[data-mode="light"] .pf-task-card .rw .gm { color:#0277bd; }
+        html[data-mode="light"] .wlt-clear-btn, html[data-mode="light"] .wlt-row .amt.out { color:#d32f2f; }
+        html[data-mode="light"] .content-warning-box-pro, html[data-mode="light"] .age-rating-badge-pro { color:#c62828; }
+        html[data-mode="light"] .pf-rarity.common { color:#5b6b7f; }
+        html[data-mode="light"] .pf-rarity.rare { color:#0277bd; }
+        html[data-mode="light"] .pf-rarity.epic { color:#7e22ce; }
+        html[data-mode="light"] .pf-rarity.legendary { color:#9a6a00; }
+        html[data-mode="light"] .sb-needs_info { color:#1565c0; }
+        html[data-mode="light"] .sb-completed { color:#7b1fa2; }
     </style>
 </head>
 <body>
@@ -1045,7 +1152,7 @@
         <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 300px; line-height: 1.6; margin-bottom: 20px;">نعتذر عن الإزعاج، نقوم حالياً ببعض التحديثات لتحسين تجربتك. سنعود قريباً!</p>
         
         <div id="maintenanceTimerContainer" style="display: none; flex-direction: column; align-items: center;">
-            <span style="font-size: 0.85rem; color: #fff; font-weight: 700; margin-bottom: 10px;">الوقت المتبقي للانتهاء:</span>
+            <span style="font-size: 0.85rem; color: var(--text-primary); font-weight: 700; margin-bottom: 10px;">الوقت المتبقي للانتهاء:</span>
             <div class="maintenance-timer-box">
                 <div class="timer-item"><span class="timer-val" id="timerDays">00</span><span class="timer-label">يوم</span></div>
                 <div class="timer-item"><span class="timer-val" id="timerHours">00</span><span class="timer-label">ساعة</span></div>
@@ -1115,7 +1222,7 @@
 
     <div class="download-confirm-overlay" id="downloadConfirmOverlay"><div class="download-confirm-box"><h3>تنزيل جميع الفصول</h3><p id="downloadConfirmText">هل تريد تنزيل جميع فصول هذا العمل؟</p><div class="download-confirm-actions"><button class="btn-apply" id="confirmDownloadAllBtn">تنزيل الكل</button><button class="btn-reset" id="cancelDownloadAllBtn">إلغاء</button></div></div></div>
     <div class="download-progress-overlay" id="downloadProgressOverlay"><div class="download-progress-box"><h3>جاري تجهيز الفصول...</h3><div class="progress-track"><div class="progress-fill" id="downloadProgressBar"></div></div><p id="downloadProgressText">جاري التحضير...</p><span id="downloadProgressPercent">0%</span><div><button class="btn-reset" style="margin-top:14px; padding:8px 22px;" onclick="cancelDownloadAll()">إلغاء</button></div></div></div>
-    <div class="title-modal-overlay" id="titleModalOverlay"><div class="title-modal-box"><h4 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--text-secondary);">اسم العمل الكامل</h4><p id="fullTitleModalText" style="font-size: 1rem; font-weight: 800; color: #fff; margin-bottom: 16px; word-break: break-word;"></p><div class="title-modal-actions"><button class="btn-apply" id="copyFullTitleBtn"><i class="fa-solid fa-copy"></i> نسخ</button><button class="btn-reset" id="closeTitleModalBtn">إغلاق</button></div></div></div>
+    <div class="title-modal-overlay" id="titleModalOverlay"><div class="title-modal-box"><h4 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--text-secondary);">اسم العمل الكامل</h4><p id="fullTitleModalText" style="font-size: 1rem; font-weight: 800; color: var(--text-primary); margin-bottom: 16px; word-break: break-word;"></p><div class="title-modal-actions"><button class="btn-apply" id="copyFullTitleBtn"><i class="fa-solid fa-copy"></i> نسخ</button><button class="btn-reset" id="closeTitleModalBtn">إغلاق</button></div></div></div>
     
     <div class="rating-modal-overlay" id="ratingModalOverlay">
         <div class="rating-modal-box">
@@ -1159,7 +1266,7 @@
             </div>
             <div style="margin-bottom:12px;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">نوع الطلب</label>
-                <select id="newReqType" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff; background:var(--bg-main); border:1px solid var(--border);" onchange="toggleRequestFields()">
+                <select id="newReqType" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:var(--text-primary); background:var(--bg-main); border:1px solid var(--border);" onchange="toggleRequestFields()">
                     <option value="add_work">إضافة عمل جديد</option>
                     <option value="add_chapter">طلب / مشكلة في فصل</option>
                     <option value="bug_report">إبلاغ عن مشكلة تقنية</option>
@@ -1169,20 +1276,20 @@
             </div>
             <div style="margin-bottom:12px;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">عنوان الطلب</label>
-                <input type="text" id="newReqTitle" maxlength="120" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff;" placeholder="عنوان مختصر...">
+                <input type="text" id="newReqTitle" maxlength="120" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:var(--text-primary);" placeholder="عنوان مختصر...">
             </div>
             <div id="reqManhwaField" style="margin-bottom:12px; display:none;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">اسم العمل (إن وجد)</label>
-                <input type="text" id="newReqManhwa" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff;" placeholder="اسم المانهوا/المانجا...">
+                <input type="text" id="newReqManhwa" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:var(--text-primary);" placeholder="اسم المانهوا/المانجا...">
             </div>
             <div style="margin-bottom:12px;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">التفاصيل</label>
-                <textarea id="newReqDesc" maxlength="1000" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff; height:80px; resize:vertical;" placeholder="اكتب تفاصيل طلبك هنا..." oninput="document.getElementById('newReqDescCount').innerText = this.value.length + ' / 1000'"></textarea>
+                <textarea id="newReqDesc" maxlength="1000" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:var(--text-primary); height:80px; resize:vertical;" placeholder="اكتب تفاصيل طلبك هنا..." oninput="document.getElementById('newReqDescCount').innerText = this.value.length + ' / 1000'"></textarea>
                 <div id="newReqDescCount" style="font-size:0.65rem; color:var(--text-secondary); margin-top:4px;">0 / 1000</div>
             </div>
             <div style="margin-bottom:12px;">
                 <label style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:4px; display:block;">صورة مرفقة (اختياري)</label>
-                <input type="file" id="newReqImage" accept="image/*" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:#fff;">
+                <input type="file" id="newReqImage" accept="image/*" class="auth-input-field-wrapper" style="width:100%; padding:10px; color:var(--text-primary);">
             </div>
             <button class="btn-apply" id="newReqSubmitBtn" onclick="submitNewRequest()" style="width:100%; padding:12px; border-radius:10px;">إرسال الطلب</button>
         </div>
@@ -1191,7 +1298,7 @@
     <div class="bottom-sheet-modal" id="confirmationBottomSheetModal" onclick="closeConfirmationSheet()">
         <div class="bottom-sheet-content" style="text-align: center;" onclick="event.stopPropagation()">
             <div class="sheet-header" style="justify-content: center; border-bottom: none; margin-bottom: 8px;">
-                <h3 id="confirmSheetTitle" style="color: #fff;">تأكيد</h3>
+                <h3 id="confirmSheetTitle" style="color: var(--text-primary);">تأكيد</h3>
             </div>
             <p id="confirmSheetDesc" style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;"></p>
             <div style="display: flex; gap: 10px;">
@@ -2639,7 +2746,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.245.0';
+        const MG_WEB_VERSION = '1.246.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4633,7 +4740,7 @@
                     <div class="auth-sent-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
                     <h2 class="ax-title">${isReset ? 'تم إرسال رابط الاستعادة' : 'تفقد بريدك الإلكتروني'}</h2>
                     <p class="ax-subtitle" style="line-height:2;">${isReset
-                        ? 'أرسلنا رابط إعادة تعيين كلمة المرور إلى' : 'أرسلنا رسالة تأكيد إلى'} <strong style="color:#fff;">${_authPendingEmail}</strong><br>${isReset
+                        ? 'أرسلنا رابط إعادة تعيين كلمة المرور إلى' : 'أرسلنا رسالة تأكيد إلى'} <strong style="color:var(--text-primary);">${_authPendingEmail}</strong><br>${isReset
                         ? 'اضغط الرابط في الرسالة لتعيين كلمة مرور جديدة.' : 'اضغط رابط التأكيد في الرسالة لتفعيل حسابك، ثم سجّل الدخول.'}<br>لا تنسَ تفقد مجلد الرسائل غير المرغوبة (Spam) إن لم تجدها.</p>
                     <button class="auth-btn btn-ax-primary" onclick="renderAuthModalState('login')">عودة إلى تسجيل الدخول</button>
                 </div>`;
@@ -6744,6 +6851,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.246.0', t: 'إصلاح شامل للوضع الفاتح: صفحات وكتابات واضحة في كل التطبيق' },
             { v: '1.245.0', t: 'فحص شامل: إصلاح وميض الشريط العلوي، قياس تخزين صادق بلا نسبة مضللة، حماية من سباقات التحميل والأخطاء العابرة، وصيغ جمع عربية صحيحة' },
             { v: '1.244.0', t: 'توحيد مؤشر التحميل في التطبيق: «جاري التحميل» مع حلقة دوّارة في المنتصف' },
             { v: '1.243.0', t: 'إعادة خلفية غلاف صفحة العمل كما كانت، و«عرض المزيد» في التوصيات تظهر فقط عند تجاوز النص سطراً واحداً' },
