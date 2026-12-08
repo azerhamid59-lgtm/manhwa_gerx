@@ -2703,6 +2703,7 @@
             if (!hex || hex === _mgBarColor) return;
             _mgBarColor = hex;
             try { window.Capacitor?.Plugins?.ThemeBar?.setColor({ color: hex }); } catch (e) {}
+            try { const sb = window.Capacitor?.Plugins?.StatusBar; if (sb && sb.setBackgroundColor) sb.setBackgroundColor({ color: hex }); } catch (e) {}
         }
 
         let _mgImmersive = null;
@@ -2748,7 +2749,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.247.0';
+        const MG_WEB_VERSION = '1.248.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4026,7 +4027,7 @@
             ACC_ALPHAS.forEach(a => rootEl.style.removeProperty(accVarName(a)));
             if (!css) {
                 try { localStorage.removeItem('mg_theme_cache'); } catch (e) {}
-                try { const sb0 = window.Capacitor?.Plugins?.StatusBar; sb0?.setStyle({ style: 'DARK' }); mgSetBarColor('#131318'); } catch (e) {}
+                try { mgApplyMode(); } catch (e) {}
                 return;
             }
             const rgb = pfAccentRgb(css.accent);
@@ -4035,7 +4036,7 @@
             if (css.card) rootEl.style.setProperty('--surface-2', css.card);
             if (css.border) rootEl.style.setProperty('--border-color', css.border);
             try { localStorage.setItem('mg_theme_cache', JSON.stringify(css)); } catch (e) {}
-            try { const sb1 = window.Capacitor?.Plugins?.StatusBar; sb1?.setStyle({ style: 'DARK' }); mgSetBarColor(css.header || '#131318'); } catch (e) {}
+            try { mgApplyMode(); } catch (e) {}
         }
         async function pfApplyMyTheme() {
             if (!currentUser || !db) { pfApplyTheme(null); return; }
@@ -4960,7 +4961,7 @@
         (function initNativeStatusBar() {
             if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.StatusBar)) return;
             const sb = Capacitor.Plugins.StatusBar;
-            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); sb.setStyle({ style: 'DARK' }); mgSetBarColor((JSON.parse(localStorage.getItem('mg_theme_cache') || 'null') || {}).header || '#131318'); } catch (e) {} };
+            const apply = () => { try { sb.setOverlaysWebView({ overlay: false }); mgApplyMode(); } catch (e) {} };
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
             else apply();
         })();
@@ -6612,9 +6613,9 @@
             else { root.removeAttribute('data-power'); window._mgSaver = false; }
             try {
                 const sb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
-                if (resolved === 'light') { if (sb && window._mgBarStyle !== 'LIGHT') { sb.setStyle({ style: 'LIGHT' }); window._mgBarStyle = 'LIGHT'; } mgSetBarColor('#ffffff'); }
+                if (resolved === 'light') { if (sb) { sb.setStyle({ style: 'LIGHT' }); window._mgBarStyle = 'LIGHT'; } mgSetBarColor('#ffffff'); }
                 else {
-                    if (sb && window._mgBarStyle !== 'DARK') { sb.setStyle({ style: 'DARK' }); window._mgBarStyle = 'DARK'; }
+                    if (sb) { sb.setStyle({ style: 'DARK' }); window._mgBarStyle = 'DARK'; }
                     let hdr = '#131318';
                     try { const c = JSON.parse(localStorage.getItem('mg_theme_cache') || 'null'); if (c && c.header) hdr = c.header; } catch (e) {}
                     mgSetBarColor(hdr);
@@ -6853,6 +6854,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.248.0', t: 'شريط حالة الهاتف يتبع الوضع: أيقونات داكنة على خلفية فاتحة في الوضع الفاتح، وبيضاء في الداكن' },
             { v: '1.247.0', t: 'تنظيم لوحة الإدارة وإصلاح أخطائها، استبدال فصل بنفس الرقم دون فصل جديد، وشارة جديد صفراء مضيئة للفصول المنشورة خلال 24 ساعة' },
             { v: '1.246.0', t: 'إصلاح شامل للوضع الفاتح: صفحات وكتابات واضحة في كل التطبيق' },
             { v: '1.245.0', t: 'فحص شامل: إصلاح وميض الشريط العلوي، قياس تخزين صادق بلا نسبة مضللة، حماية من سباقات التحميل والأخطاء العابرة، وصيغ جمع عربية صحيحة' },
