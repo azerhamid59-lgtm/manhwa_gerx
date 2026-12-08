@@ -107,6 +107,8 @@
         .badges-container { position: absolute; top: 4px; left: 4px; right: 4px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 2; }
         .card-badge { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); color: #fff; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
         .badge-new { background: #f1c40f; color: #000; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 900; }
+        .badge-new-chapter { background: #f1c40f; color: #000; font-size: 0.62rem; padding: 2px 7px; border-radius: 999px; font-weight: 900; margin-inline-end: 10px; box-shadow: 0 0 8px rgba(241,196,15,0.85), 0 0 2px rgba(241,196,15,0.9); animation: mgNewGlow 1.6s ease-in-out infinite; flex-shrink: 0; }
+        @keyframes mgNewGlow { 0%,100% { box-shadow: 0 0 4px rgba(241,196,15,0.55); } 50% { box-shadow: 0 0 12px rgba(241,196,15,0.95); } }
         .manhwa-info { padding: 8px 6px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; text-align: right; gap: 4px; }
         .manhwa-title { font-size: 0.72rem; font-weight: 700; line-height: 1.2; direction: ltr; text-align: left; unicode-bidi: plaintext; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
         .manhwa-sub-info { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; color: var(--text-secondary); margin-top: auto; }
@@ -2746,7 +2748,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.246.0';
+        const MG_WEB_VERSION = '1.247.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6851,6 +6853,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.247.0', t: 'تنظيم لوحة الإدارة وإصلاح أخطائها، استبدال فصل بنفس الرقم دون فصل جديد، وشارة جديد صفراء مضيئة للفصول المنشورة خلال 24 ساعة' },
             { v: '1.246.0', t: 'إصلاح شامل للوضع الفاتح: صفحات وكتابات واضحة في كل التطبيق' },
             { v: '1.245.0', t: 'فحص شامل: إصلاح وميض الشريط العلوي، قياس تخزين صادق بلا نسبة مضللة، حماية من سباقات التحميل والأخطاء العابرة، وصيغ جمع عربية صحيحة' },
             { v: '1.244.0', t: 'توحيد مؤشر التحميل في التطبيق: «جاري التحميل» مع حلقة دوّارة في المنتصف' },
@@ -7669,6 +7672,13 @@ await loadRecommendationsView();
         }
 
         function goBackFromLegal() { navigateTo(lastLegalSourceView || 'home'); }
+        function isChapterNewBadgeActive(ch) {
+            if (!ch || !ch.created_at) return false;
+            const t = new Date(ch.created_at).getTime();
+            if (isNaN(t)) return false;
+            const age = Date.now() - t;
+            return age >= 0 && age < 24 * 3600 * 1000;
+        }
         function isNewBadgeActive(item) {
             if (!item || !item.isNew) return false;
             if (!item.new_badge_at) return false;
@@ -8760,6 +8770,7 @@ await loadRecommendationsView();
                         </div>
                     </div>
                     <div class="chapter-row-actions">
+                        ${isChapterNewBadgeActive(ch) ? '<span class="badge-new-chapter">جديد</span>' : ''}
                         <button class="chapter-action-icon-btn ${isDownloaded ? 'downloaded-ok' : ''}" id="dlBtn_${manhwaItem.id}_${ch.num}" onclick="handleSingleChapterDownload('${manhwaItem.id}', ${ch.num}, event)" title="${isDownloaded ? 'منزّل' : 'تنزيل'}">
                             ${isDownloaded ? '<i class="fa-solid fa-circle-down"></i>' : '<i class="fa-solid fa-download"></i>'}
                         </button>
