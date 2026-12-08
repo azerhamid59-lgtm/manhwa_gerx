@@ -439,6 +439,9 @@
         .pf-tab.active { color: #fff; }
         .pf-tab.active::after { content: ""; position: absolute; bottom: -1px; inset-inline-start: 22%; inset-inline-end: 22%; height: 3px; border-radius: 3px; background: var(--accent); }
         .pf-panel { padding: 8px 20px 0; }
+        .pf-ov-box { background: var(--surface-2); border: 1px solid var(--border-color); border-radius: 16px; padding: 2px 14px; margin-top: 12px; }
+        .pf-ov-box:first-child { margin-top: 8px; }
+        .pf-ov-xp { padding-bottom: 10px; }
         .pf-info-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 2px; font-size: 0.92rem; }
         .pf-info-row + .pf-info-row { border-top: 1px solid rgba(255,255,255,0.05); }
         .pf-info-row .k { color: var(--text-secondary); font-weight: 700; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
@@ -2749,7 +2752,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.248.0';
+        const MG_WEB_VERSION = '1.250.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4236,7 +4239,8 @@
                     <button class="pf-tab" data-pftab="account" onclick="pfSwitchTab('account')">الحساب</button>
                 </div>
                 <div class="pf-panel" id="pfPanelOverview">
-                    <div class="pf-xp-band" id="pfXpBand"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div>
+                    <div class="pf-ov-box pf-ov-xp"><div class="pf-xp-band" id="pfXpBand"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div></div>
+                    <div class="pf-ov-box pf-ov-info">
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-signature"></i> الاسم الظاهر</span><span class="v">${pfEsc(pfDisplayName(p))}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-at"></i> اسم المستخدم</span><span class="v" dir="ltr">@${pfEsc(p.username || '')}</span></div>
                     ${p.email ? `<div class="pf-info-row"><span class="k"><i class="fa-solid fa-lock"></i> البريد الإلكتروني</span><span class="v mail">${pfEsc(p.email)}</span></div>` : ''}
@@ -4245,6 +4249,7 @@
                     ${join ? `<div class="pf-info-row"><span class="k"><i class="fa-regular fa-calendar"></i> عضو منذ</span><span class="v">${pfEsc(join)}</span></div>` : ''}
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-book-open"></i> أعمال مقروءة</span><span class="v" id="pfInfoWorksRead">${_pfStatsCache && _pfStatsCache.works != null ? _pfStatsCache.works.toLocaleString('en-US') : '–'}</span></div>
                     <div class="pf-info-row"><span class="k"><i class="fa-solid fa-calendar-check"></i> أيام النشاط</span><span class="v" id="pfInfoActiveDays">${_pfStatsCache && _pfStatsCache.days != null ? _pfStatsCache.days.toLocaleString('en-US') : '–'}</span></div>
+                    </div>
                 </div>
                 <div class="pf-panel" id="pfPanelActivity" style="display:none;"><div id="pfCalRoot"></div><div id="pfActRoot"><div class="mg-loading"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div></div></div>
                 <div class="pf-panel" id="pfPanelAccount" style="display:none;">
@@ -6451,7 +6456,7 @@
                     const isOwned = owned.has(it.key);
                     const isEquipped = eqKey === it.key;
                     let action;
-                    if (isEquipped) action = '<span class="pf-equipped-tag">مُجهّز</span> <button class="pf-equip-btn ghost" onclick="mgUnequipTheme()">إزالة</button>';
+                    if (isEquipped) action = '<button class="pf-equip-btn ghost" onclick="mgUnequipTheme()">إزالة</button>';
                     else if (isOwned) action = '<button class="pf-equip-btn" onclick="mgEquipTheme(\'' + it.key + '\')">تجهيز</button>';
                     else action = '<button class="pf-equip-btn" onclick="navigateTo(\'store\')"><i class="fa-solid fa-lock" style="margin-inline-end:5px;"></i>المتجر</button>';
                     html += '<div style="' + rowStyle + '"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div style="flex:1;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(it.name_ar || it.key) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">' + (isEquipped ? 'مُجهّز حالياً' : isOwned ? 'في ملكيتك' : 'مقفل · ' + storePriceHtml(it)) + '</div></div><div>' + action + '</div></div>';
@@ -6854,6 +6859,8 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.250.0', t: 'قائمة الثيمات المميزة: إزالة كلمة مُجهّز بجانب زر إزالة' },
+            { v: '1.249.0', t: 'صفحة حسابي: قسم المستوى في صندوق والمعلومات تحته في صندوق خاص بها' },
             { v: '1.248.0', t: 'شريط حالة الهاتف يتبع الوضع: أيقونات داكنة على خلفية فاتحة في الوضع الفاتح، وبيضاء في الداكن' },
             { v: '1.247.0', t: 'تنظيم لوحة الإدارة وإصلاح أخطائها، استبدال فصل بنفس الرقم دون فصل جديد، وشارة جديد صفراء مضيئة للفصول المنشورة خلال 24 ساعة' },
             { v: '1.246.0', t: 'إصلاح شامل للوضع الفاتح: صفحات وكتابات واضحة في كل التطبيق' },
