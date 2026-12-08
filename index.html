@@ -1288,7 +1288,6 @@
                     <option value="add_chapter">طلب / مشكلة في فصل</option>
                     <option value="bug_report">إبلاغ عن مشكلة تقنية</option>
                     <option value="suggestion">اقتراح أو فكرة</option>
-                    <option value="delete_account">طلب حذف حساب</option>
                 </select>
             </div>
             <div style="margin-bottom:12px;">
@@ -2764,7 +2763,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.254.0';
+        const MG_WEB_VERSION = '1.255.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2894,6 +2893,7 @@
             genFavoriteChapterNotifs();
             genFollowedChapterNotifs();
             applyIdentityToChrome();
+            try { mgCheckAccountDeletion(); } catch (e) {}
             try { updateProfileUI(); } catch (e) {}
             try {
                 const _sv = localStorage.getItem('mg_free_theme_saved::' + currentUser.id);
@@ -6541,16 +6541,48 @@
 
         function mgSettingsDeleteAccount() {
             if (!currentUser) return;
-            showConfirmationSheet('حذف الحساب', 'حذف الحساب نهائي ولا يمكن التراجع عنه. يتم عبر طلب رسمي تراجعه الإدارة ويُنفَّذ بعد التحقق من هويتك، كما هو موضّح في سياسة الخصوصية.', 'متابعة إلى الطلبات', () => {
-                navigateTo('my_requests');
-                setTimeout(() => {
-                    try {
-                        openNewRequestModal();
-                        const sel = document.getElementById('newReqType');
-                        if (sel) { sel.value = 'delete_account'; if (typeof toggleRequestFields === 'function') toggleRequestFields(); }
-                    } catch (e) {}
-                }, 400);
+            if (currentProfile && currentProfile.role === 'admin') { showConfirmationSheet('حذف الحساب', 'حساب الإدارة لا يمكن حذفه من هنا.', 'حسناً', () => {}); return; }
+            showConfirmationSheet('حذف الحساب', 'سيُعلَّم حسابك للحذف وتخرج فوراً. أمامك 30 يوماً لاستعادته بنفسك عند تسجيل الدخول، وبعدها يُحذف نهائياً ولا يمكن إرجاعه.', 'تأكيد الحذف', async () => {
+                try {
+                    const { data, error } = await db.rpc('request_account_deletion');
+                    if (error) throw error;
+                    await db.auth.signOut();
+                    showConfirmationSheet('تم تعليم الحساب للحذف', 'لديك 30 يوماً لاستعادة حسابك بتسجيل الدخول واختيار الاستعادة. بعدها يُحذف نهائياً.', 'حسناً', () => {});
+                } catch (e) {
+                    showConfirmationSheet('تعذر حذف الحساب', 'خدمة حذف الحساب غير متاحة حالياً. حاول لاحقاً.', 'حسناً', () => {});
+                }
             });
+        }
+
+        let _mgDeletionCheckedUid = null;
+        async function mgCheckAccountDeletion() {
+            if (!currentUser || !db || _mgDeletionCheckedUid === currentUser.id) return;
+            _mgDeletionCheckedUid = currentUser.id;
+            try {
+                const { data, error } = await db.rpc('check_account_deletion');
+                if (error || !data || !data.pending) return;
+                if (data.purged) {
+                    await db.auth.signOut();
+                    showConfirmationSheet('حُذف الحساب', 'انتهت مهلة 30 يوماً وحُذف حسابك نهائياً.', 'حسناً', () => {});
+                    return;
+                }
+                const days = Math.max(1, Math.ceil((new Date(data.deadline) - Date.now()) / 86400000));
+                let _mgRestoring = false;
+                showConfirmationSheet('حسابك مُعلَّم للحذف', 'تبقّى ' + days + (days === 1 ? ' يوم واحد' : days === 2 ? ' يومان' : days <= 10 ? ' أيام' : ' يوماً') + ' قبل الحذف النهائي. اضغط استعادة الحساب لإلغاء الحذف، أو أغلق هذه الرسالة للخروج وإبقاء الحذف.', 'استعادة الحساب', async () => { _mgRestoring = true;
+                    try {
+                        const r = await db.rpc('cancel_account_deletion');
+                        if (r.error) throw r.error;
+                        showConfirmationSheet('تمت الاستعادة', 'أُلغي حذف حسابك.', 'حسناً', () => {});
+                    } catch (e) { showConfirmationSheet('تعذرت الاستعادة', 'حاول مجدداً قبل انتهاء المهلة.', 'حسناً', () => {}); }
+                });
+                // Closing the sheet without restoring signs out, keeping deletion pending.
+                const modal = document.getElementById('confirmationBottomSheetModal');
+                const obs = new MutationObserver(() => {
+                    if (modal.style.display === 'none' && currentUser && !_mgRestoring) { obs.disconnect(); db.auth.signOut().catch(() => {}); }
+                });
+                obs.observe(modal, { attributes: true, attributeFilter: ['style'] });
+                setTimeout(() => obs.disconnect(), 120000);
+            } catch (e) { /* RPC not installed yet: safe degrade */ }
         }
 
         async function mgRenderPushRow() {
@@ -6871,6 +6903,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.255.0', t: 'حذف الحساب ذاتي بمهلة استعادة 30 يوماً ثم حذف نهائي تلقائي، دون طلب إداري' },
             { v: '1.254.0', t: 'أزرار مُجهّز ومفعّل بلا لون خلفية فتبدو مجهزة أو مفعّلة، وتجهيز وتفعيل تبقى مملوءة بلونها' },
             { v: '1.253.0', t: 'ألوان التمييز والثيمات المميزة وكل عناصر التجهيز: الصندوق يبقى ويصير مفعّل أو مُجهّز، والضغط عليه مجدداً يلغي ويعيد الافتراضي' },
             { v: '1.252.0', t: 'إزالة كلمة مُجهّز من كل التطبيق' },
