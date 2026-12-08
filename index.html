@@ -2765,7 +2765,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.261.0';
+        const MG_WEB_VERSION = '1.262.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6268,7 +6268,7 @@
         // [157] Notifications refresh themselves: poll while the app is
         // open and refresh on resume — the bell badge no longer waits
         // for a manual page refresh.
-        setInterval(() => { if (document.visibilityState === 'visible' && currentUser) fetchUserDBNotifications(); }, 60000);
+        setInterval(() => { if (document.visibilityState === 'visible' && currentUser) fetchUserDBNotifications(); }, 20000);
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUser) fetchUserDBNotifications(); });
 
         async function genFavoriteChapterNotifs() {
@@ -6910,6 +6910,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.262.0', t: 'إشعارات حذف التعليق تظهر فوراً في العدّاد والقائمة دون تحديث الصفحة' },
             { v: '1.261.0', t: 'المتجر للشراء فقط: العنصر المشترى يظهر «تم الشراء» بلا خلفية، والتجهيز من مقتنياتي' },
             { v: '1.260.0', t: 'مربع إدخال كود المكافأة يعود فارغاً عند مغادرة المحفظة أو تحديث الصفحة' },
             { v: '1.259.0', t: 'عبارة نتيجة كود المكافأة تختفي عند مغادرة المحفظة أو تحديث الصفحة، ومبروك تبقى عند الصندوق وفي الإشعارات' },
@@ -7151,8 +7152,9 @@
         const _mgOrigSaveReaderSettings = saveReaderSettings;
         saveReaderSettings = function () { _mgOrigSaveReaderSettings(); mgSettingsSyncPush(); };
 
-        let _notifChannel = null, _notifChannelUid = null;
+        let _notifChannel = null, _notifChannelUid = null, _notifRetryTimer = null;
         function teardownUserNotificationsRealtime() {
+            if (_notifRetryTimer) { clearTimeout(_notifRetryTimer); _notifRetryTimer = null; }
             if (_notifChannel && db) { try { db.removeChannel(_notifChannel); } catch (e) {} }
             _notifChannel = null; _notifChannelUid = null;
         }
@@ -7161,13 +7163,17 @@
             if (!db || !currentUser) return;
             if (_notifChannel && _notifChannelUid === currentUser.id) return;
             teardownUserNotificationsRealtime();
-            _notifChannelUid = currentUser.id;
-            _notifChannel = db.channel('user-notifs')
+            const uid = currentUser.id;
+            _notifChannelUid = uid;
+            // [262] Unique topic per subscription: reusing 'user-notifs' after
+            // removeChannel could return the leaving channel, so INSERT events
+            // never arrived and notifications waited for the 60s poll/refresh.
+            _notifChannel = db.channel('user-notifs-' + uid + '-' + Date.now())
                 .on('postgres_changes', { 
                     event: 'INSERT', 
                     schema: 'public', 
                     table: 'user_notifications',
-                    filter: `user_id=eq.${currentUser.id}`
+                    filter: `user_id=eq.${uid}`
                 }, payload => {
                     const cleanTitle = String((payload.new && payload.new.title) || '').replace(/[✅❌]/g, '').trim();
                     const cleanMsg = String((payload.new && payload.new.message) || '').replace(/[✅❌]/g, '').trim();
@@ -7193,11 +7199,31 @@
                         });
                         persistNotifs();
                         renderNotificationsList();
+                        // Mark read server-side (error checked) so a later refetch
+                        // cannot duplicate it; local dedup above is the second guard.
+                        db.from('user_notifications').update({ is_read: true }).eq('id', payload.new.id).eq('user_id', uid)
+                            .then(({ error }) => { if (error) console.warn('mark realtime notif read:', error.message); });
                     }
                     checkUserBanStatus();
                     updateCommentInputState();
                 })
-                .subscribe();
+                .subscribe((status, err) => {
+                    if (_notifChannelUid !== uid) return;
+                    if (status === 'SUBSCRIBED') {
+                        // Catch anything inserted while (re)connecting, immediately.
+                        fetchUserDBNotifications();
+                    } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                        console.warn('user notifications realtime:', status, err && err.message);
+                        fetchUserDBNotifications();
+                        if (_notifRetryTimer) clearTimeout(_notifRetryTimer);
+                        _notifRetryTimer = setTimeout(() => {
+                            _notifRetryTimer = null;
+                            if (!currentUser || currentUser.id !== uid) return;
+                            teardownUserNotificationsRealtime();
+                            setupUserNotificationsRealtime();
+                        }, 3000);
+                    }
+                });
         }
 
         function mgMarkDbNotifRead(id) {
@@ -7786,8 +7812,8 @@ await loadRecommendationsView();
             const badge = document.getElementById('notifBadge');
             const unreadCount = appNotifications.filter(n => n.unread).length;
             if (badge) { badge.innerText = unreadCount; badge.style.display = unreadCount > 0 ? 'block' : 'none'; }
-            const _nv = document.getElementById('notificationsView');
-            if (!_nv || !_nv.classList.contains('active')) return;
+            // [262] Render list + tab badges even when the view is closed, so a
+            // realtime notification is already there the moment it is opened.
             const isGuest = !currentUser;
             if (isGuest) activeNotifTab = 'announce';
             const tabsEl = document.getElementById('notifTabs');
