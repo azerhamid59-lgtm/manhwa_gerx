@@ -1368,6 +1368,7 @@
             <div class="drawer-item" data-nav="terms"><span class="dr-ic"><i class="fa-solid fa-file-contract"></i></span><span class="dr-lb">شروط الاستخدام</span></div>
             <div class="drawer-item" data-nav="faq"><span class="dr-ic"><i class="fa-solid fa-circle-question"></i></span><span class="dr-lb">الأسئلة الشائعة</span></div>
             <div class="drawer-item" data-nav="about"><span class="dr-ic"><i class="fa-solid fa-circle-info"></i></span><span class="dr-lb">حول التطبيق</span></div>
+            <div class="drawer-item" onclick="mgOpenSupport()"><span class="dr-ic"><i class="fa-solid fa-heart"></i></span><span class="dr-lb">ادعمنا</span></div>
             <div class="dr-auth-wrap">
                 <button class="dr-auth-btn" id="logoutDrawerBtn"><span class="dr-ic"><i class="fa-solid fa-right-from-bracket"></i></span><span class="dr-lb">تسجيل الخروج</span></button>
                 <button class="dr-auth-btn" id="adminDrawerBtn" style="display:none;" onclick="mgOpenAdminPanel()"><span class="dr-ic"><i class="fa-solid fa-gauge-high"></i></span><span class="dr-lb">لوحة الإدارة</span></button>
@@ -2775,7 +2776,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.276.0';
+        const MG_WEB_VERSION = '1.277.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -5147,6 +5148,12 @@
             mgApplyMaintenance();
             return mgIsMaintAdmin();
         }
+        async function mgOpenSupport() {
+            const url = 'https://ko-fi.com/manhwagerx';
+            try { toggleDrawer(true); } catch (e) {}
+            try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (Br && Br.open) await Br.open({ url }); else window.open(url, '_blank'); }
+            catch (e) { try { window.open(url, '_blank'); } catch (e2) {} }
+        }
         async function mgOpenAdminPanel() {
             if (!db || !currentUser) return;
             try {
@@ -6981,6 +6988,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.277.0', t: 'إضافة «ادعمنا» في القائمة الجانبية لدعم التطبيق عبر Ko-fi' },
             { v: '1.276.0', t: 'إعادة ترتيب أقسام القائمة الجانبية وعناصرها' },
             { v: '1.275.0', t: 'أسماء الأفتارات المميزة تبدأ بـ«أفتار» وترتيب أقسام المتجر من إطارات الصور إلى الأفتارات المميزة' },
             { v: '1.274.0', t: 'قسم أفتارات مميزة بالجواهر في المتجر، وإطارات صور وتأثيرات اسم وصناديق تعليق جديدة، وثيمات مميزة بثيم جديد' },
