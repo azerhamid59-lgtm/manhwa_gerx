@@ -2775,7 +2775,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.269.0';
+        const MG_WEB_VERSION = '1.271.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3656,10 +3656,11 @@
             let f = frame || {};
             if (typeof f === 'string') { try { f = JSON.parse(f); } catch (e) { f = {}; } }
             const img = f && f.img ? String(f.img) : '';
+            if (/^frames\/(wave|volcano)\.webp$/.test(img)) return '';
             if (/^frames\/[a-z_]+\.webp$/.test(img)) return img;
             const k = String(key || (f && f.key) || '');
             const m = k.match(/^frame_([a-z_]+)$/);
-            const known = ['crown','wings','crescent','wave','volcano','forest','galaxy','hourglass','shield','butterflies'];
+            const known = ['crown','wings','crescent','forest','galaxy','hourglass','shield','butterflies'];
             return (m && known.includes(m[1])) ? 'frames/' + m[1] + '.webp' : '';
         }
         function pfApplyFrame(av, frame) {
@@ -3679,6 +3680,7 @@
                 }
                 return true;
             }
+            pfClearFrameImg(av);
             return false;
         }
         function pfClearFrameImg(av) {
@@ -3935,7 +3937,7 @@
                 ]);
                 if (catRes.error) throw catRes.error;
                 if (myRes.error) throw myRes.error;
-                _storeState = { catalog: catRes.data || [], mine: myRes.data || {} };
+                _storeState = { catalog: (catRes.data || []).filter(i => i.key !== 'frame_wave' && i.key !== 'frame_volcano'), mine: myRes.data || {} };
                 _storeLoaded = true;
                 renderStore();
             } catch (e) {
@@ -6966,6 +6968,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.271.0', t: 'إزالة إطاري البركان وموج البحر من المتجر ومقتنياتي' },
             { v: '1.269.0', t: 'إصلاح ظهور الإطارات المتحركة في مقتنياتي والمتجر، وزر تجهيز واحد يتبدل نصه' },
             { v: '1.268.0', t: 'صورة البروفايل داخل الإطار المتحرك بمقاس فتحته تماماً فلا تبدو صورتين متداخلتين' },
             { v: '1.267.0', t: 'عند اختيار إطار متحرك يختفي الإطار الحلقي الأصلي حول صورة البروفايل في كل المواضع' },
@@ -7092,7 +7095,7 @@
                 ]);
                 if (catRes.error) throw catRes.error;
                 if (myRes.error) throw myRes.error;
-                _storeState = { catalog: catRes.data || [], mine: myRes.data || {} };
+                _storeState = { catalog: (catRes.data || []).filter(i => i.key !== 'frame_wave' && i.key !== 'frame_volcano'), mine: myRes.data || {} };
                 _storeLoaded = true;
                 const catalog = _storeState.catalog, mine = _storeState.mine;
                 const owned = new Set(mine.owned || []);
