@@ -2775,7 +2775,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.273.0';
+        const MG_WEB_VERSION = '1.274.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3628,9 +3628,18 @@
         let _pfItemsState = null;
         const _pfShowcaseCache = new Map();
         const ITEM_TYPES = [
-            ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'],
-            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['theme', 'الثيمات']
+            ['avatar', 'أفتارات مميزة'], ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'],
+            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['theme', 'ثيمات مميزة']
         ];
+        const MG_REMOVED_FRAMES = ['frame_wave', 'frame_volcano', 'frame_crown', 'frame_crescent', 'frame_planet', 'frame_drawbridge', 'frame_dreamcatcher', 'frame_kite'];
+        function mgItemSection(it) {
+            if (it.type === 'frame') {
+                let css = it.css || {};
+                if (typeof css === 'string') { try { css = JSON.parse(css); } catch (e) { css = {}; } }
+                return (css && css.img) ? 'avatar' : 'frame';
+            }
+            return it.type;
+        }
         const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
 
         function pfPersistShowcase(userId, sc) {
@@ -3656,11 +3665,11 @@
             let f = frame || {};
             if (typeof f === 'string') { try { f = JSON.parse(f); } catch (e) { f = {}; } }
             const img = f && f.img ? String(f.img) : '';
-            if (/^frames\/(wave|volcano)\.webp$/.test(img)) return '';
+            if (/^frames\/(wave|volcano|crown|crescent|planet|drawbridge|dreamcatcher|kite)\.webp$/.test(img)) return '';
             if (/^frames\/[a-z_]+\.webp$/.test(img)) return img;
             const k = String(key || (f && f.key) || '');
             const m = k.match(/^frame_([a-z_]+)$/);
-            const known = ['crown','wings','crescent','forest','galaxy','hourglass','shield','butterflies','storm_clouds','planet','owl','cat_ears','roller_coaster','ferris_wheel','paper_plane','snail_trail','typewriter','piano_keys','playing_cards','compass','abacus','drawbridge','crystal_ball','dreamcatcher','wind_chimes','sushi_conveyor','gramophone','claw_machine','kite'];
+            const known = ['wings','forest','galaxy','hourglass','shield','butterflies','storm_clouds','owl','cat_ears','roller_coaster','ferris_wheel','paper_plane','snail_trail','typewriter','piano_keys','playing_cards','compass','abacus','crystal_ball','wind_chimes','sushi_conveyor','gramophone','claw_machine'];
             return (m && known.includes(m[1])) ? 'frames/' + m[1] + '.webp' : '';
         }
         function pfApplyFrame(av, frame) {
@@ -3937,7 +3946,7 @@
                 ]);
                 if (catRes.error) throw catRes.error;
                 if (myRes.error) throw myRes.error;
-                _storeState = { catalog: (catRes.data || []).filter(i => i.key !== 'frame_wave' && i.key !== 'frame_volcano'), mine: myRes.data || {} };
+                _storeState = { catalog: (catRes.data || []).filter(i => !MG_REMOVED_FRAMES.includes(i.key)), mine: myRes.data || {} };
                 _storeLoaded = true;
                 renderStore();
             } catch (e) {
@@ -3965,7 +3974,7 @@
                 html += `<div class="pf-verif-block" style="color:var(--text-secondary);">شارة التوثيق الحمراء تمنح حسابك علامة موثقة لـ30 يوماً من التفعيل.<br><button class="pf-equip-btn" style="margin-top:8px;" onclick="pfBuyItem('verification_badge')">شراء مقابل ${vit ? storePriceHtml(vit) : ''}</button></div>`;
             }
             ITEM_TYPES.forEach(([type, label]) => {
-                const rows = catalog.filter(i => i.type === type);
+                const rows = catalog.filter(i => mgItemSection(i) === type);
                 if (!rows.length) return;
                 html += `<div class="pf-items-sec">${label}</div>`;
                 rows.forEach(it => {
@@ -6968,6 +6977,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.274.0', t: 'قسم أفتارات مميزة بالجواهر في المتجر، وإطارات صور وتأثيرات اسم وصناديق تعليق جديدة، وثيمات مميزة بثيم جديد' },
             { v: '1.273.0', t: 'إضافة إطار أذني القط وسبعة عشر إطاراً متحركاً جديداً إلى المتجر كتجربة' },
             { v: '1.272.0', t: 'إضافة إطارات الغيوم والبرق والكوكب والبومة إلى المتجر' },
             { v: '1.271.0', t: 'إزالة إطاري البركان وموج البحر من المتجر ومقتنياتي' },
@@ -7097,7 +7107,7 @@
                 ]);
                 if (catRes.error) throw catRes.error;
                 if (myRes.error) throw myRes.error;
-                _storeState = { catalog: (catRes.data || []).filter(i => i.key !== 'frame_wave' && i.key !== 'frame_volcano'), mine: myRes.data || {} };
+                _storeState = { catalog: (catRes.data || []).filter(i => !MG_REMOVED_FRAMES.includes(i.key)), mine: myRes.data || {} };
                 _storeLoaded = true;
                 const catalog = _storeState.catalog, mine = _storeState.mine;
                 const owned = new Set(mine.owned || []);
@@ -7114,7 +7124,7 @@
                 }
                 let any = false;
                 ITEM_TYPES.forEach(([type, label]) => {
-                    const rows = catalog.filter(i => i.type === type && owned.has(i.key));
+                    const rows = catalog.filter(i => mgItemSection(i) === type && owned.has(i.key));
                     if (!rows.length) return;
                     any = true;
                     html += '<h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 12px;">' + label + '</h4><div class="set-box" style="margin-bottom: 20px;">';
