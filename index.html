@@ -320,6 +320,9 @@
         .pf-verified-ic { color: #ef4444; font-size: 0.85rem; margin-inline-start: 2px; }
         .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
         .pf-avatar-framed { position: relative; overflow: hidden; }
+        .mg-frame-img-on { position: relative !important; overflow: visible !important; }
+        .mg-frame-img { position: absolute; width: 143%; height: 143%; max-width: none; inset: -21.5% auto auto -21.5%; pointer-events: none; z-index: 4; }
+        .mini-av.mg-frame-prev { position: relative; overflow: visible; background: var(--surface-2); }
         .pf-fx-name i { -webkit-text-fill-color: currentColor; }
         .mini-theme { display: flex; gap: 4px; align-items: center; }
         .mini-theme i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); display: block; }
@@ -2765,7 +2768,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.262.0';
+        const MG_WEB_VERSION = '1.263.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3642,6 +3645,30 @@
             return out;
         }
 
+        function pfFrameImgSrc(frame) {
+            const img = frame && frame.img ? String(frame.img) : '';
+            return /^frames\/[a-z_]+\.webp$/.test(img) ? img : '';
+        }
+        function pfApplyFrame(av, frame) {
+            if (!av || !frame) return false;
+            const src = pfFrameImgSrc(frame);
+            if (src) {
+                av.classList.add('mg-frame-img-on');
+                if (!av.querySelector(':scope > .mg-frame-img')) {
+                    const im = document.createElement('img');
+                    im.className = 'mg-frame-img'; im.src = src; im.alt = '';
+                    av.appendChild(im);
+                }
+                return true;
+            }
+            return false;
+        }
+        function pfClearFrameImg(av) {
+            if (!av) return;
+            av.querySelectorAll(':scope > .mg-frame-img').forEach(el => el.remove());
+            av.classList.remove('mg-frame-img-on');
+        }
+
         async function pfApplyShowcase(container, userId) {
             if (!container || !userId) return;
             const _cUid = container.dataset ? container.dataset.uid : null;
@@ -3655,13 +3682,14 @@
             // so a forced refresh never duplicates badges or the verified icon.
             if (nameEl0) nameEl0.querySelectorAll('.pf-item-badge-ic, .pf-verified-ic').forEach(el => el.remove());
             const _avC = container.querySelector('.pf-avatar');
-            if (_avC && _avC.classList.contains('pf-avatar-framed')) { _avC.classList.remove('pf-avatar-framed'); _avC.style.background = ''; _avC.style.boxShadow = ''; }
+            if (_avC) { pfClearFrameImg(_avC); if (_avC.classList.contains('pf-avatar-framed')) { _avC.classList.remove('pf-avatar-framed'); _avC.style.background = ''; _avC.style.boxShadow = ''; } }
             const _dnC = container.querySelector('.pf-dname');
             if (_dnC && _dnC.classList.contains('pf-fx-name')) { _dnC.classList.remove('pf-fx-name'); _dnC.style.backgroundImage = ''; _dnC.style.webkitBackgroundClip = ''; _dnC.style.backgroundClip = ''; }
             try {
-                if (show.frame && show.frame.ring) {
+                if (show.frame && (show.frame.ring || show.frame.img)) {
                     const av = container.querySelector('.pf-avatar');
-                    if (av) {
+                    if (av && pfApplyFrame(av, show.frame)) { /* image frame */ }
+                    else if (av) {
                         av.style.background = show.frame.ring;
                         av.classList.add('pf-avatar-framed');
                         const cols = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/g) || [];
@@ -3689,7 +3717,7 @@
 
         function pfItemPreview(it) {
             const css = it.css || {};
-            if (it.type === 'frame') { const fm = String(css.ring || '').match(/#[0-9a-fA-F]{6}/); return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}${fm ? `; box-shadow: 0 0 10px ${fm[0]}59` : ''}"><i class="fa-solid fa-user"></i></span>`; }
+            if (it.type === 'frame') { const fsrc = pfFrameImgSrc(css); if (fsrc) return `<span class="mini-av mg-frame-prev"><i class="fa-solid fa-user"></i><img class="mg-frame-img" src="${fsrc}" alt=""></span>`; const fm = String(css.ring || '').match(/#[0-9a-fA-F]{6}/); return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}${fm ? `; box-shadow: 0 0 10px ${fm[0]}59` : ''}"><i class="fa-solid fa-user"></i></span>`; }
             if (it.type === 'title') return `<span class="mini-title">${pfEsc(it.name_ar)}</span>`;
             if (it.type === 'name_effect') return `<span class="mini-name pf-fx-name" style="background-image:${pfEsc(css.background || '')}">اسمك</span>`;
             if (it.type === 'comment_box') return `<span class="mini-box" style="border-color:${pfEsc(css.border || '#888')}; background:${pfEsc(css.bg || 'transparent')}"></span>`;
@@ -3995,7 +4023,7 @@
                 delete dn.dataset.scUser;
             }
             const av = document.getElementById('drawerAvatar');
-            if (av) { av.style.background = ''; av.style.padding = ''; av.style.boxShadow = ''; av.style.border = ''; av.style.boxSizing = ''; }
+            if (av) { pfClearFrameImg(av); av.style.background = ''; av.style.padding = ''; av.style.boxShadow = ''; av.style.border = ''; av.style.boxSizing = ''; }
         }
 
         async function pfApplyDrawerShowcase(force) {
@@ -4008,7 +4036,8 @@
             if (!currentUser || currentUser.id !== _dUid) return;
             if (!show) return;
             const av = document.getElementById('drawerAvatar');
-            if (av && show.frame && show.frame.ring) {
+            if (av && show.frame && pfApplyFrame(av, show.frame)) { /* image frame */ }
+            else if (av && show.frame && show.frame.ring) {
                 av.style.background = show.frame.ring;
                 av.style.padding = '2px';
                 av.style.boxSizing = 'border-box';
@@ -5249,7 +5278,7 @@
                     const root = document.getElementById('lbRoot');
                     if (!root) return;
                     const av = root.querySelector(`.lb-av[data-u="${r.user_id}"]`);
-                    if (av && sc.frame && sc.frame.ring) { av.style.background = sc.frame.ring; av.style.padding = '2px'; }
+                    if (av && sc.frame && pfApplyFrame(av, sc.frame)) { /* image frame */ } else if (av && sc.frame && sc.frame.ring) { av.style.background = sc.frame.ring; av.style.padding = '2px'; }
                     const nm = root.querySelector(`.lb-name[data-u="${r.user_id}"]`);
                     if (nm && sc.name_effect && sc.name_effect.background) { nm.style.backgroundImage = sc.name_effect.background; nm.classList.add('pf-fx-name'); }
                     const bd = root.querySelector(`.lb-badges[data-u="${r.user_id}"]`);
@@ -8061,9 +8090,10 @@ await loadRecommendationsView();
                             bub.style.background = show.comment_box.bg || '';
                             bub.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
                         }
-                        if (show.frame && show.frame.ring) {
+                        if (show.frame && (show.frame.ring || show.frame.img)) {
                             const av = div.querySelector('.comment-avatar');
-                            if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
+                            if (av && pfApplyFrame(av, show.frame)) { /* image frame */ }
+                            else if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
                         }
                         const un = div.querySelector('.comment-username');
                         if (un && show.name_effect && show.name_effect.background) {
@@ -8197,9 +8227,10 @@ await loadRecommendationsView();
                         bub.style.background = show.comment_box.bg || '';
                         bub.style.boxShadow = '0 0 14px ' + bc + '2e, inset 0 0 22px ' + bc + '14';
                     }
-                    if (show.frame && show.frame.ring) {
+                    if (show.frame && (show.frame.ring || show.frame.img)) {
                         const av = div.querySelector('.comment-avatar');
-                        if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
+                        if (av && pfApplyFrame(av, show.frame)) { /* image frame */ }
+                        else if (av) { av.classList.add('pf-frame-on'); av.style.background = show.frame.ring; const gm = String(show.frame.ring).match(/#[0-9a-fA-F]{6}/); if (gm) av.style.boxShadow = '0 0 10px ' + gm[0] + '66'; }
                     }
                     const un = div.querySelector('.comment-username');
                     if (un && show.name_effect && show.name_effect.background) {
