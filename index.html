@@ -2775,7 +2775,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.274.0';
+        const MG_WEB_VERSION = '1.275.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3628,8 +3628,8 @@
         let _pfItemsState = null;
         const _pfShowcaseCache = new Map();
         const ITEM_TYPES = [
-            ['avatar', 'أفتارات مميزة'], ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'],
-            ['comment_box', 'صناديق التعليق'], ['badge', 'الشارات'], ['theme', 'ثيمات مميزة']
+            ['frame', 'إطارات الصور'], ['name_effect', 'تأثيرات الاسم'], ['comment_box', 'صناديق التعليق'],
+            ['badge', 'الشارات'], ['theme', 'ثيمات مميزة'], ['avatar', 'أفتارات مميزة']
         ];
         const MG_REMOVED_FRAMES = ['frame_wave', 'frame_volcano', 'frame_crown', 'frame_crescent', 'frame_planet', 'frame_drawbridge', 'frame_dreamcatcher', 'frame_kite'];
         function mgItemSection(it) {
@@ -3639,6 +3639,10 @@
                 return (css && css.img) ? 'avatar' : 'frame';
             }
             return it.type;
+        }
+        function mgItemName(it) {
+            const n = String((it && (it.name_ar || it.key)) || '');
+            return (it && mgItemSection(it) === 'avatar') ? n.replace(/^إطار\s+/, 'أفتار ') : n;
         }
         const RARITY_AR = { common: 'عادي', rare: 'نادر', epic: 'ملحمي', legendary: 'أسطوري' };
 
@@ -3984,7 +3988,7 @@
                     else action = `<button class="pf-equip-btn" onclick="pfBuyItem('${it.key}')">شراء · ${storePriceHtml(it)}</button>`;
                     html += `<div class="pf-item-row">
                         <div class="pf-item-prev">${pfItemPreview(it)}</div>
-                        <div class="pf-item-mid"><div class="pf-item-name">${pfEsc(it.name_ar)}</div>
+                        <div class="pf-item-mid"><div class="pf-item-name">${pfEsc(mgItemName(it))}</div>
                         <div class="pf-item-sub"><span class="pf-rarity ${it.rarity}">${RARITY_AR[it.rarity] || ''}</span><span>${isOwned ? 'في ملكيتك' : 'متاح للشراء'}</span></div></div>
                         <div>${action}</div>
                     </div>`;
@@ -3996,8 +4000,8 @@
         function pfShowInsufficient(it) {
             const w = _pfWalletCache || {};
             let msg;
-            if (it.price_gems > 0) msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_gems.toLocaleString('en-US')} ${mgGemWord(it.price_gems)} ورصيدك ${(typeof w.gems === 'number') ? w.gems.toLocaleString('en-US') + ' ' + mgGemWord(w.gems) : '—'}`;
-            else msg = `رصيدك غير كافٍ: سعر «${it.name_ar}» ${it.price_coins.toLocaleString('en-US')} ${mgCoinWord(it.price_coins)} ورصيدك ${(typeof w.coins === 'number') ? w.coins.toLocaleString('en-US') + ' ' + mgCoinWord(w.coins) : '—'}`;
+            if (it.price_gems > 0) msg = `رصيدك غير كافٍ: سعر «${mgItemName(it)}» ${it.price_gems.toLocaleString('en-US')} ${mgGemWord(it.price_gems)} ورصيدك ${(typeof w.gems === 'number') ? w.gems.toLocaleString('en-US') + ' ' + mgGemWord(w.gems) : '—'}`;
+            else msg = `رصيدك غير كافٍ: سعر «${mgItemName(it)}» ${it.price_coins.toLocaleString('en-US')} ${mgCoinWord(it.price_coins)} ورصيدك ${(typeof w.coins === 'number') ? w.coins.toLocaleString('en-US') + ' ' + mgCoinWord(w.coins) : '—'}`;
             showToast(msg, 'error', 3500, true);
         }
 
@@ -4012,7 +4016,7 @@
                 if (it.price_gems <= 0 && typeof w0.coins === 'number' && w0.coins < it.price_coins) { pfShowInsufficient(it); return; }
             }
             const priceTxt = it.price_gems > 0 ? it.price_gems.toLocaleString('en-US') + ' ' + mgGemWord(it.price_gems) : it.price_coins.toLocaleString('en-US') + ' ' + mgCoinWord(it.price_coins);
-            showConfirmationSheet('تأكيد الشراء', `شراء «${it.name_ar}» مقابل ${priceTxt}؟ سيُخصم المبلغ من محفظتك فوراً.`, 'شراء الآن', async () => {
+            showConfirmationSheet('تأكيد الشراء', `شراء «${mgItemName(it)}» مقابل ${priceTxt}؟ سيُخصم المبلغ من محفظتك فوراً.`, 'شراء الآن', async () => {
                 if (_pfStoreBusy) return;
                 _pfStoreBusy = true;
                 try {
@@ -6977,6 +6981,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.275.0', t: 'أسماء الأفتارات المميزة تبدأ بـ«أفتار» وترتيب أقسام المتجر من إطارات الصور إلى الأفتارات المميزة' },
             { v: '1.274.0', t: 'قسم أفتارات مميزة بالجواهر في المتجر، وإطارات صور وتأثيرات اسم وصناديق تعليق جديدة، وثيمات مميزة بثيم جديد' },
             { v: '1.273.0', t: 'إضافة إطار أذني القط وسبعة عشر إطاراً متحركاً جديداً إلى المتجر كتجربة' },
             { v: '1.272.0', t: 'إضافة إطارات الغيوم والبرق والكوكب والبومة إلى المتجر' },
@@ -7131,7 +7136,7 @@
                     rows.forEach(it => {
                         const isEquipped = equipped[it.type] === it.key;
                         const action = isEquipped ? '<button class="pf-equip-btn" aria-pressed="true" data-slot="' + it.type + '" onclick="pfUnequip(this.dataset.slot)">مُجهّز</button>' : '<button class="pf-equip-btn" aria-pressed="false" data-key="' + it.key + '" onclick="pfEquip(this.dataset.key)">تجهيز</button>';
-                        html += '<div class="pf-item-row"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div class="pf-item-mid"><div class="pf-item-name">' + pfEsc(it.name_ar) + '</div><div class="pf-item-sub"><span class="pf-rarity ' + it.rarity + '">' + (RARITY_AR[it.rarity] || '') + '</span><span>في ملكيتك</span></div></div><div>' + action + '</div></div>';
+                        html += '<div class="pf-item-row"><div class="pf-item-prev">' + pfItemPreview(it) + '</div><div class="pf-item-mid"><div class="pf-item-name">' + pfEsc(mgItemName(it)) + '</div><div class="pf-item-sub"><span class="pf-rarity ' + it.rarity + '">' + (RARITY_AR[it.rarity] || '') + '</span><span>في ملكيتك</span></div></div><div>' + action + '</div></div>';
                     });
                     html += '</div>';
                 });
