@@ -2038,6 +2038,7 @@
                         <div class="about-box" onclick="navigateTo('privacy')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-shield-halved"></i></span> سياسة الخصوصية</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                         <div class="about-box" onclick="navigateTo('terms')"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-file-lines"></i></span> شروط الاستخدام</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                         <a class="about-box" href="mailto:manhwagerx@gmail.com" style="text-decoration:none; color:inherit;"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-envelope"></i></span> البريد الإلكتروني</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></a>
+                        <div class="about-box" onclick="mgOpenSupport()"><div class="drawer-item-left"><span class="set-ico"><i class="fa-solid fa-heart"></i></span> ادعمنا</div><i class="fa-solid fa-chevron-left" style="color:var(--text-secondary);"></i></div>
                     </div>
                 </div>
                 <button class="btn-reset" id="checkUpdateBtn" style="width:100%; padding:12px; flex:none;" onclick="mgCheckForUpdate(true)">التحقق من وجود تحديث</button>
@@ -2776,7 +2777,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.277.0';
+        const MG_WEB_VERSION = '1.278.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6988,6 +6989,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.278.0', t: 'إضافة «ادعمنا» أيضاً في الروابط السريعة بصفحة حول التطبيق' },
             { v: '1.277.0', t: 'إضافة «ادعمنا» في القائمة الجانبية لدعم التطبيق عبر Ko-fi' },
             { v: '1.276.0', t: 'إعادة ترتيب أقسام القائمة الجانبية وعناصرها' },
             { v: '1.275.0', t: 'أسماء الأفتارات المميزة تبدأ بـ«أفتار» وترتيب أقسام المتجر من إطارات الصور إلى الأفتارات المميزة' },
