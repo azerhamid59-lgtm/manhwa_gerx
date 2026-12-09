@@ -321,7 +321,8 @@
         .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
         .pf-avatar-framed { position: relative; overflow: hidden; }
         .mg-frame-img-on { position: relative !important; overflow: visible !important; }
-        .mg-frame-img { position: absolute !important; width: 142.857% !important; height: 142.857% !important; max-width: none !important; max-height: none !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%); object-fit: contain !important; border-radius: 0 !important; background: transparent !important; display: block !important; margin: 0 !important; padding: 0 !important; pointer-events: none; z-index: 4; }
+        .mg-frame-img-on > img:not(.mg-frame-img) { border-radius: 50% !important; }
+        .mg-frame-img { position: absolute !important; width: 118% !important; height: 118% !important; max-width: none !important; max-height: none !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%); object-fit: contain !important; border-radius: 0 !important; background: transparent !important; display: block !important; margin: 0 !important; padding: 0 !important; pointer-events: none; z-index: 4; }
         .mini-av.mg-frame-prev { position: relative; overflow: visible; background: var(--surface-2); display: block; }
         .pf-fx-name i { -webkit-text-fill-color: currentColor; }
         .mini-theme { display: flex; gap: 4px; align-items: center; }
@@ -410,8 +411,8 @@
         .pf-avatar { width: 86px; height: 86px; border-radius: 50%; padding: 3px; background: linear-gradient(150deg, var(--accent), var(--acc-05) 60%, rgba(255,255,255,0.16)); display: flex; align-items: center; justify-content: center; color: var(--accent); box-shadow: 0 6px 18px rgba(0,0,0,0.55); }
         .pf-avatar > img:not(.mg-frame-img), .pf-avatar > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #141417; }
         .pf-avatar > i { font-size: 1.9rem; }
-        .pf-avatar-btn { position: absolute; bottom: 1px; inset-inline-end: 1px; width: 29px; height: 29px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 3; }
-        .pf-headtxt { flex: 1; min-width: 0; }
+        .pf-avatar-btn { position: absolute; bottom: 1px; inset-inline-end: 1px; width: 29px; height: 29px; border-radius: 50%; background: var(--accent); border: 2px solid #08080a; color: #fff; font-size: 0.72rem; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 6; }
+        .pf-headtxt { flex: 1; min-width: 0; position: relative; z-index: 5; }
         .pf-name { font-size: 1.3rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; line-height: 1.35; }
         .pf-badge-admin { display: inline-flex; align-items: center; gap: 4px; background: rgba(46,204,113,0.14); border: 1px solid rgba(46,204,113,0.55); color: #2ecc71; font-size: 0.6rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; flex-shrink: 0; white-space: nowrap; }
         .pf-username { color: var(--text-secondary); font-size: 0.88rem; margin-top: 3px; direction: ltr; text-align: right; }
@@ -2768,7 +2769,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.264.0';
+        const MG_WEB_VERSION = '1.266.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4442,6 +4443,7 @@
                 <button class="auth-btn btn-ax-primary" id="pfSaveProfileBtn" style="margin-top:22px;" onclick="saveProfileEdit()">حفظ التغييرات</button>
                 <button class="auth-btn" style="background:none; color:var(--text-secondary); margin-top:6px;" onclick="closeProfileEdit()">إلغاء</button>
             </div>`;
+            if (currentUser) pfApplyShowcase(root, currentUser.id);
             navigateTo('profile-edit');
             pfLoadUsernameState();
         }
@@ -6931,14 +6933,26 @@
                     const p = profs[i] || {};
                     const name = p.display_name || p.username || 'مستخدم';
                     const av = p.avatar_url ? '<img src="' + pfEsc(p.avatar_url) + '" style="width:100%; height:100%; object-fit:cover;" alt="">' : '<i class="fa-solid fa-user"></i>';
-                    return '<div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span style="width:38px; height:38px; border-radius:50%; overflow:hidden; background:var(--surface-2); display:inline-flex; align-items:center; justify-content:center; flex:none;">' + av + '</span><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(name) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">@' + pfEsc(p.username || '') + '</div></div><button class="pf-equip-btn ghost" data-uid="' + r.blocked_id + '" onclick="mgUnblockUser(this.dataset.uid, this)">إلغاء الحظر</button></div>';
+                    return '<div style="display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05);"><span class="mg-blocked-av" data-uid="' + r.blocked_id + '" style="width:38px; height:38px; border-radius:50%; overflow:hidden; background:var(--surface-2); display:inline-flex; align-items:center; justify-content:center; flex:none;">' + av + '</span><div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:0.85rem;">' + pfEsc(name) + '</div><div style="font-size:0.7rem; color:var(--text-secondary);">@' + pfEsc(p.username || '') + '</div></div><button class="pf-equip-btn ghost" data-uid="' + r.blocked_id + '" onclick="mgUnblockUser(this.dataset.uid, this)">إلغاء الحظر</button></div>';
                 }).join('');
+                rows.forEach(r => {
+                    Promise.resolve(pfShowcase(r.blocked_id)).then(sc => {
+                        if (!sc || !sc.frame) return;
+                        const avEl = list.querySelector('.mg-blocked-av[data-uid="' + r.blocked_id + '"]');
+                        if (avEl && pfApplyFrame(avEl, sc.frame)) { /* image frame */ }
+                        else if (avEl && sc.frame.ring) { avEl.style.background = sc.frame.ring; avEl.style.padding = '2px'; avEl.style.boxSizing = 'border-box'; }
+                    }).catch(() => {});
+                });
             } catch (e) {
                 list.innerHTML = '<div style="padding:10px 0; color:var(--text-secondary); font-size:0.82rem;">تعذر تحميل القائمة. <a href="#" onclick="mgRenderBlockedUsers(); return false;" style="color:var(--accent);">إعادة المحاولة</a></div>';
             }
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.266.0', t: 'الإطارات المتحركة ملاصقة لحدود صورة البروفايل دون أن تغطي الاسم أو الغلاف' },
+            { v: '1.265.0', t: 'الإطارات المتحركة تظهر أيضاً على صورة البروفايل في تعديل الملف وقائمة المحظورين' },
+            { v: '1.264.0', t: 'ضبط محاذاة الإطارات المتحركة على صورة البروفايل لتظهر الصورة داخلها' },
+            { v: '1.263.0', t: 'عشرة إطارات بروفايل متحركة جديدة في المتجر كتجربة' },
             { v: '1.262.0', t: 'إشعارات حذف التعليق تظهر فوراً في العدّاد والقائمة دون تحديث الصفحة' },
             { v: '1.261.0', t: 'المتجر للشراء فقط: العنصر المشترى يظهر «تم الشراء» بلا خلفية، والتجهيز من مقتنياتي' },
             { v: '1.260.0', t: 'مربع إدخال كود المكافأة يعود فارغاً عند مغادرة المحفظة أو تحديث الصفحة' },
