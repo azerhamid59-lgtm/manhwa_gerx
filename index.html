@@ -328,6 +328,8 @@
         .mg-frame-img { position: absolute !important; width: 118% !important; height: 118% !important; max-width: none !important; max-height: none !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%); object-fit: contain !important; border-radius: 0 !important; background: transparent !important; display: block !important; margin: 0 !important; padding: 0 !important; pointer-events: none; z-index: 4; }
         .mini-av.mg-frame-prev { position: relative; overflow: visible; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: flex !important; align-items: center; justify-content: center; }
         .mini-av.mg-frame-prev > i { width: 84% !important; height: 84% !important; flex: 0 0 auto; }
+        .pf-item-prev .mini-av.mg-frame-prev { overflow: visible !important; }
+        .pf-item-prev .mini-av.mg-frame-prev > img.mg-frame-img { position: absolute !important; width: 118% !important; height: 118% !important; left: 50% !important; top: 50% !important; transform: translate(-50%,-50%); display: block !important; visibility: visible !important; opacity: 1 !important; z-index: 4; }
         .pf-fx-name i { -webkit-text-fill-color: currentColor; }
         .mini-theme { display: flex; gap: 4px; align-items: center; }
         .mini-theme i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); display: block; }
@@ -2773,7 +2775,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.268.0';
+        const MG_WEB_VERSION = '1.269.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3650,9 +3652,15 @@
             return out;
         }
 
-        function pfFrameImgSrc(frame) {
-            const img = frame && frame.img ? String(frame.img) : '';
-            return /^frames\/[a-z_]+\.webp$/.test(img) ? img : '';
+        function pfFrameImgSrc(frame, key) {
+            let f = frame || {};
+            if (typeof f === 'string') { try { f = JSON.parse(f); } catch (e) { f = {}; } }
+            const img = f && f.img ? String(f.img) : '';
+            if (/^frames\/[a-z_]+\.webp$/.test(img)) return img;
+            const k = String(key || (f && f.key) || '');
+            const m = k.match(/^frame_([a-z_]+)$/);
+            const known = ['crown','wings','crescent','wave','volcano','forest','galaxy','hourglass','shield','butterflies'];
+            return (m && known.includes(m[1])) ? 'frames/' + m[1] + '.webp' : '';
         }
         function pfApplyFrame(av, frame) {
             if (!av || !frame) return false;
@@ -3727,7 +3735,7 @@
 
         function pfItemPreview(it) {
             const css = it.css || {};
-            if (it.type === 'frame') { const fsrc = pfFrameImgSrc(css); if (fsrc) return `<span class="mini-av mg-frame-prev"><i class="fa-solid fa-user"></i><img class="mg-frame-img" src="${fsrc}" alt=""></span>`; const fm = String(css.ring || '').match(/#[0-9a-fA-F]{6}/); return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}${fm ? `; box-shadow: 0 0 10px ${fm[0]}59` : ''}"><i class="fa-solid fa-user"></i></span>`; }
+            if (it.type === 'frame') { const fsrc = pfFrameImgSrc(css, it.key); if (fsrc) return `<span class="mini-av mg-frame-prev"><i class="fa-solid fa-user"></i><img class="mg-frame-img" src="${fsrc}" alt=""></span>`; const fm = String(css.ring || '').match(/#[0-9a-fA-F]{6}/); return `<span class="mini-av" style="background:${pfEsc(css.ring || 'var(--surface-2)')}${fm ? `; box-shadow: 0 0 10px ${fm[0]}59` : ''}"><i class="fa-solid fa-user"></i></span>`; }
             if (it.type === 'title') return `<span class="mini-title">${pfEsc(it.name_ar)}</span>`;
             if (it.type === 'name_effect') return `<span class="mini-name pf-fx-name" style="background-image:${pfEsc(css.background || '')}">اسمك</span>`;
             if (it.type === 'comment_box') return `<span class="mini-box" style="border-color:${pfEsc(css.border || '#888')}; background:${pfEsc(css.bg || 'transparent')}"></span>`;
@@ -6958,6 +6966,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.269.0', t: 'إصلاح ظهور الإطارات المتحركة في مقتنياتي والمتجر، وزر تجهيز واحد يتبدل نصه' },
             { v: '1.268.0', t: 'صورة البروفايل داخل الإطار المتحرك بمقاس فتحته تماماً فلا تبدو صورتين متداخلتين' },
             { v: '1.267.0', t: 'عند اختيار إطار متحرك يختفي الإطار الحلقي الأصلي حول صورة البروفايل في كل المواضع' },
             { v: '1.266.0', t: 'الإطارات المتحركة ملاصقة لحدود صورة البروفايل دون أن تغطي الاسم أو الغلاف' },
