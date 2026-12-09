@@ -320,10 +320,10 @@
         .pf-verified-ic { color: #ef4444; font-size: 0.85rem; margin-inline-start: 2px; }
         .pf-fx-name { -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; }
         .pf-avatar-framed { position: relative; overflow: hidden; }
-        .mg-frame-img-on { position: relative !important; overflow: visible !important; }
+        .mg-frame-img-on { position: relative !important; overflow: visible !important; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
         .mg-frame-img-on > img:not(.mg-frame-img) { border-radius: 50% !important; }
         .mg-frame-img { position: absolute !important; width: 118% !important; height: 118% !important; max-width: none !important; max-height: none !important; left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%); object-fit: contain !important; border-radius: 0 !important; background: transparent !important; display: block !important; margin: 0 !important; padding: 0 !important; pointer-events: none; z-index: 4; }
-        .mini-av.mg-frame-prev { position: relative; overflow: visible; background: var(--surface-2); display: block; }
+        .mini-av.mg-frame-prev { position: relative; overflow: visible; background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; display: block; }
         .pf-fx-name i { -webkit-text-fill-color: currentColor; }
         .mini-theme { display: flex; gap: 4px; align-items: center; }
         .mini-theme i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.25); display: block; }
@@ -2769,7 +2769,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.266.0';
+        const MG_WEB_VERSION = '1.267.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3654,6 +3654,8 @@
             if (!av || !frame) return false;
             const src = pfFrameImgSrc(frame);
             if (src) {
+                av.classList.remove('pf-avatar-framed', 'pf-frame-on');
+                av.style.background = ''; av.style.border = ''; av.style.boxShadow = ''; av.style.padding = '';
                 av.classList.add('mg-frame-img-on');
                 if (!av.querySelector(':scope > .mg-frame-img')) {
                     const im = document.createElement('img');
@@ -6949,6 +6951,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.267.0', t: 'عند اختيار إطار متحرك يختفي الإطار الحلقي الأصلي حول صورة البروفايل في كل المواضع' },
             { v: '1.266.0', t: 'الإطارات المتحركة ملاصقة لحدود صورة البروفايل دون أن تغطي الاسم أو الغلاف' },
             { v: '1.265.0', t: 'الإطارات المتحركة تظهر أيضاً على صورة البروفايل في تعديل الملف وقائمة المحظورين' },
             { v: '1.264.0', t: 'ضبط محاذاة الإطارات المتحركة على صورة البروفايل لتظهر الصورة داخلها' },
