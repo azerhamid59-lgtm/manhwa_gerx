@@ -1345,21 +1345,21 @@
             <div class="drawer-item" data-nav="home"><span class="dr-ic"><i class="fa-solid fa-house"></i></span><span class="dr-lb">الرئيسية</span></div>
             <div class="drawer-item" id="drawerSearchBtn"><span class="dr-ic"><i class="fa-solid fa-magnifying-glass"></i></span><span class="dr-lb">بحث</span></div>
             <div class="drawer-item" data-nav="recommendations"><span class="dr-ic"><i class="fa-solid fa-wand-magic-sparkles"></i></span><span class="dr-lb">التوصيات</span></div>
+            <div class="drawer-item" data-nav="downloads"><span class="dr-ic"><i class="fa-solid fa-download"></i></span><span class="dr-lb">التنزيلات</span></div>
+            <div class="drawer-item" data-nav="my_requests"><span class="dr-ic"><i class="fa-solid fa-clipboard-list"></i></span><span class="dr-lb">طلباتي</span></div>
+            <div class="drawer-item" onclick="pfDrawerGoBoard()"><span class="dr-ic"><i class="fa-solid fa-ranking-star"></i></span><span class="dr-lb">لوحة المتصدرين</span></div>
 
             <div class="drawer-section-title">مكتبتي وسجلي</div>
             <div class="drawer-item" data-nav="reading_history"><span class="dr-ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="dr-lb">سجل المشاهدة</span></div>
             <div class="drawer-item" data-nav="fav"><span class="dr-ic"><i class="fa-solid fa-bookmark"></i></span><span class="dr-lb">المفضلة ومكتبتي</span></div>
-            <div class="drawer-item" data-nav="my_requests"><span class="dr-ic"><i class="fa-solid fa-clipboard-list"></i></span><span class="dr-lb">طلباتي</span></div>
-            <div class="drawer-item" data-nav="downloads"><span class="dr-ic"><i class="fa-solid fa-download"></i></span><span class="dr-lb">التنزيلات</span></div>
-            <div class="drawer-item" data-nav="my-items"><span class="dr-ic"><i class="fa-solid fa-gem"></i></span><span class="dr-lb">مقتنياتي</span></div>
 
             <div class="drawer-section-title">حسابي</div>
             <div class="drawer-item" onclick="pfDrawerGo('wallet')"><span class="dr-ic"><i class="fa-solid fa-wallet"></i></span><span class="dr-lb">المحفظة</span></div>
             <div class="drawer-item" onclick="pfDrawerGo('store')"><span class="dr-ic"><i class="fa-solid fa-store"></i></span><span class="dr-lb">المتجر</span></div>
+            <div class="drawer-item" data-nav="my-items"><span class="dr-ic"><i class="fa-solid fa-gem"></i></span><span class="dr-lb">مقتنياتي</span></div>
             <div class="drawer-item" onclick="pfDrawerGo('achievements')"><span class="dr-ic"><i class="fa-solid fa-trophy"></i></span><span class="dr-lb">الإنجازات</span></div>
-            <div class="drawer-item" onclick="pfDrawerGoBoard()"><span class="dr-ic"><i class="fa-solid fa-ranking-star"></i></span><span class="dr-lb">لوحة المتصدرين</span></div>
 
-            <div class="drawer-section-title">الإعدادات والتنبيهات</div>
+            <div class="drawer-section-title">الإعدادات والإشعارات</div>
             <div class="drawer-item" data-nav="notifications"><span class="dr-ic"><i class="fa-solid fa-bell"></i></span><span class="dr-lb">الإشعارات</span></div>
             <div class="drawer-item" data-nav="settings"><span class="dr-ic"><i class="fa-solid fa-gear"></i></span><span class="dr-lb">الإعدادات</span></div>
 
@@ -2775,7 +2775,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.275.0';
+        const MG_WEB_VERSION = '1.276.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6981,6 +6981,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.276.0', t: 'إعادة ترتيب أقسام القائمة الجانبية وعناصرها' },
             { v: '1.275.0', t: 'أسماء الأفتارات المميزة تبدأ بـ«أفتار» وترتيب أقسام المتجر من إطارات الصور إلى الأفتارات المميزة' },
             { v: '1.274.0', t: 'قسم أفتارات مميزة بالجواهر في المتجر، وإطارات صور وتأثيرات اسم وصناديق تعليق جديدة، وثيمات مميزة بثيم جديد' },
             { v: '1.273.0', t: 'إضافة إطار أذني القط وسبعة عشر إطاراً متحركاً جديداً إلى المتجر كتجربة' },
