@@ -2775,7 +2775,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.272.0';
+        const MG_WEB_VERSION = '1.273.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -3660,7 +3660,7 @@
             if (/^frames\/[a-z_]+\.webp$/.test(img)) return img;
             const k = String(key || (f && f.key) || '');
             const m = k.match(/^frame_([a-z_]+)$/);
-            const known = ['crown','wings','crescent','forest','galaxy','hourglass','shield','butterflies'];
+            const known = ['crown','wings','crescent','forest','galaxy','hourglass','shield','butterflies','storm_clouds','planet','owl','cat_ears','roller_coaster','ferris_wheel','paper_plane','snail_trail','typewriter','piano_keys','playing_cards','compass','abacus','drawbridge','crystal_ball','dreamcatcher','wind_chimes','sushi_conveyor','gramophone','claw_machine','kite'];
             return (m && known.includes(m[1])) ? 'frames/' + m[1] + '.webp' : '';
         }
         function pfApplyFrame(av, frame) {
@@ -6968,6 +6968,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.273.0', t: 'إضافة إطار أذني القط وسبعة عشر إطاراً متحركاً جديداً إلى المتجر كتجربة' },
             { v: '1.272.0', t: 'إضافة إطارات الغيوم والبرق والكوكب والبومة إلى المتجر' },
             { v: '1.271.0', t: 'إزالة إطاري البركان وموج البحر من المتجر ومقتنياتي' },
             { v: '1.269.0', t: 'إصلاح ظهور الإطارات المتحركة في مقتنياتي والمتجر، وزر تجهيز واحد يتبدل نصه' },
