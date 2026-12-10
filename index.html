@@ -2830,12 +2830,12 @@
             if (lines.length) { document.getElementById('apkUpdNotes').innerHTML = lines.map(l => '<li><i class="fa-solid fa-circle-check"></i><span>' + pfEsc(l) + '</span></li>').join(''); wrap.style.display = ''; }
             else wrap.style.display = 'none';
             document.getElementById('apkUpdBtn').onclick = async () => {
-                try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; const _siteUrl = 'https://manhwagerx.netlify.app/?from=app'; if (Br && Br.open) await Br.open({ url: _siteUrl }); else window.open(_siteUrl, '_blank'); }
-                catch (e) { try { window.open('https://manhwagerx.netlify.app/?from=app', '_blank'); } catch (e2) {} }
+                try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; const _siteUrl = 'https://manhwagerx.vercel.app/?from=app'; if (Br && Br.open) await Br.open({ url: _siteUrl }); else window.open(_siteUrl, '_blank'); }
+                catch (e) { try { window.open('https://manhwagerx.vercel.app/?from=app', '_blank'); } catch (e2) {} }
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.284.0';
+        const MG_WEB_VERSION = '1.286.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -7082,6 +7082,8 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.286.0', t: 'واجهة تحديث التطبيق تنقلك إلى موقع التطبيق على Vercel' },
+            { v: '1.285.0', t: 'واجهة تحديث التطبيق تنقلك إلى موقع التطبيق على GitHub Pages' },
             { v: '1.284.0', t: 'لا تحديثات في الخلفية بعد الآن: أي إصلاحات أو تحديثات تستلزم تحديث التطبيق نفسه من موقع التطبيق' },
             { v: '1.283.0', t: 'زر رجوع الهاتف يعيدك للصفحة السابقة فعلياً في كل الصفحات، لا للرئيسية مباشرة' },
             { v: '1.282.0', t: 'شارة «جديد» على بطاقات الأعمال بالبرتقالي، وكلمة «جديد» في قائمة الفصول تنبض' },
