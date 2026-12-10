@@ -2513,7 +2513,6 @@
             try { const _up = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater; if (_up && _up.notifyAppReady) _up.notifyAppReady(); } catch (e) {}
             setTimeout(function() { try { mgCheckForUpdate(false); } catch (e) {} }, 4000);
             try { mgBundleMarkOk(); } catch (e) {}
-            setTimeout(function() { try { mgBundleUpdateCheck(); } catch (e) {} }, 6000);
             if (!App || !App.addListener) return;
             window._mgNativeBack = true;
             App.addListener('backButton', () => {
@@ -2812,7 +2811,7 @@
                         if (!error && data) { upd = { enabled: data.apk_update_enabled === true, version: data.apk_version || '', size: data.apk_size || '', date: data.apk_date || '', notes: data.apk_notes || '', url: data.apk_url || '' }; window._mgApkUpdate = upd; } } catch (e) {}
                 }
                 if (!upd) { flashBtn('تعذر التحقق، حاول لاحقاً'); return; }
-                if (upd.enabled && upd.version && upd.url && mgVerCmp(upd.version, curVer) > 0) { mgShowApkUpdate(upd); }
+                if (upd.enabled && upd.version && mgVerCmp(upd.version, curVer) > 0) { mgShowApkUpdate(upd); }
                 else if (manual) { flashBtn('أنت على أحدث نسخة ✓'); }
             } catch (e) { flashBtn('تعذر التحقق، حاول لاحقاً'); }
             finally { _mgUpdateBusy = false; }
@@ -2831,12 +2830,12 @@
             if (lines.length) { document.getElementById('apkUpdNotes').innerHTML = lines.map(l => '<li><i class="fa-solid fa-circle-check"></i><span>' + pfEsc(l) + '</span></li>').join(''); wrap.style.display = ''; }
             else wrap.style.display = 'none';
             document.getElementById('apkUpdBtn').onclick = async () => {
-                try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (Br && Br.open) await Br.open({ url: upd.url }); else window.open(upd.url, '_blank'); }
-                catch (e) { try { window.open(upd.url, '_blank'); } catch (e2) {} }
+                try { const Br = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; const _siteUrl = 'https://manhwagerx.netlify.app/?from=app'; if (Br && Br.open) await Br.open({ url: _siteUrl }); else window.open(_siteUrl, '_blank'); }
+                catch (e) { try { window.open('https://manhwagerx.netlify.app/?from=app', '_blank'); } catch (e2) {} }
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.283.0';
+        const MG_WEB_VERSION = '1.284.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -2860,6 +2859,9 @@
         }
         try { mgBundleLog('js-boot', MG_WEB_VERSION); } catch (e) {}
         async function mgBundleUpdateCheck() {
+            // [284] No background bundle updates: fixes/updates require updating the app itself.
+            mgBundleLog('bundle-updates-disabled');
+            return;
             try {
                 const P = window.Capacitor?.Plugins?.BundleUpdate;
                 if (!P) { mgBundleLog('no-plugin'); return; }
@@ -7080,6 +7082,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.284.0', t: 'لا تحديثات في الخلفية بعد الآن: أي إصلاحات أو تحديثات تستلزم تحديث التطبيق نفسه من موقع التطبيق' },
             { v: '1.283.0', t: 'زر رجوع الهاتف يعيدك للصفحة السابقة فعلياً في كل الصفحات، لا للرئيسية مباشرة' },
             { v: '1.282.0', t: 'شارة «جديد» على بطاقات الأعمال بالبرتقالي، وكلمة «جديد» في قائمة الفصول تنبض' },
             { v: '1.281.0', t: 'شريط التخزين: نسبة الفصول المحمّلة وصور الأغلفة من مساحة الجهاز المتاحة' },
