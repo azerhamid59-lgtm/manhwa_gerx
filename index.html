@@ -106,9 +106,9 @@
         .manhwa-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .badges-container { position: absolute; top: 4px; left: 4px; right: 4px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 2; }
         .card-badge { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(4px); color: #fff; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
-        .badge-new { background: #f1c40f; color: #000; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 900; }
-        .badge-new-chapter { background: #f1c40f; color: #000; font-size: 0.62rem; padding: 2px 7px; border-radius: 999px; font-weight: 900; margin-inline-end: 10px; box-shadow: 0 0 8px rgba(241,196,15,0.85), 0 0 2px rgba(241,196,15,0.9); animation: mgNewGlow 1.6s ease-in-out infinite; flex-shrink: 0; }
-        @keyframes mgNewGlow { 0%,100% { box-shadow: 0 0 4px rgba(241,196,15,0.55); } 50% { box-shadow: 0 0 12px rgba(241,196,15,0.95); } }
+        .badge-new { background: #f97316; color: #fff; font-size: 0.52rem; padding: 1px 5px; border-radius: 4px; font-weight: 900; }
+        .badge-new-chapter { display: inline-block; background: #f1c40f; color: #000; font-size: 0.62rem; padding: 2px 7px; border-radius: 999px; font-weight: 900; margin-inline-end: 10px; box-shadow: 0 0 8px rgba(241,196,15,0.85), 0 0 2px rgba(241,196,15,0.9); animation: mgNewGlow 1.6s ease-in-out infinite; flex-shrink: 0; transform-origin: center; will-change: transform; }
+        @keyframes mgNewGlow { 0%,100% { transform: scale(1); box-shadow: 0 0 4px rgba(241,196,15,0.55); } 50% { transform: scale(1.14); box-shadow: 0 0 12px rgba(241,196,15,0.95); } }
         .manhwa-info { padding: 8px 6px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; text-align: right; gap: 4px; }
         .manhwa-title { font-size: 0.72rem; font-weight: 700; line-height: 1.2; direction: ltr; text-align: left; unicode-bidi: plaintext; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
         .manhwa-sub-info { display: flex; justify-content: space-between; align-items: center; font-size: 0.6rem; color: var(--text-secondary); margin-top: auto; }
@@ -2787,7 +2787,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.281.0';
+        const MG_WEB_VERSION = '1.282.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -7029,6 +7029,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.282.0', t: 'شارة «جديد» على بطاقات الأعمال بالبرتقالي، وكلمة «جديد» في قائمة الفصول تنبض' },
             { v: '1.281.0', t: 'شريط التخزين: نسبة الفصول المحمّلة وصور الأغلفة من مساحة الجهاز المتاحة' },
             { v: '1.280.0', t: 'شريط التخزين خاص بالتطبيق: نسبة التنزيلات والأغلفة من بيانات التطبيق' },
             { v: '1.279.0', t: 'شريط ونسبة مساحة الجهاز الصحيحان في التخزين والتنزيلات' },
