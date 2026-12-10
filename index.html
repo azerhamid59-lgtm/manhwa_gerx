@@ -1947,10 +1947,10 @@
                     <div id="sStorageDetail" style="font-size:0.72rem; color:var(--text-secondary); margin-top:6px;">جارٍ القياس...</div>
                     <div id="sAppStorage" style="display:none; margin-top:12px;">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
-                            <span style="font-size:0.8rem; font-weight:700;">التنزيلات والأغلفة من بيانات التطبيق</span>
+                            <span style="font-size:0.8rem; font-weight:700;">التنزيلات والأغلفة من المساحة المتاحة</span>
                             <strong id="sAppStoragePercent" dir="ltr" style="unicode-bidi:isolate;">—</strong>
                         </div>
-                        <div role="progressbar" aria-label="نسبة التنزيلات والأغلفة من بيانات التطبيق" aria-valuemin="0" aria-valuemax="100" id="sAppStorageBar" style="height:8px; margin-top:8px; overflow:hidden; border-radius:999px; background:var(--border);">
+                        <div role="progressbar" aria-label="نسبة التنزيلات والأغلفة من مساحة الجهاز المتاحة" aria-valuemin="0" aria-valuemax="100" id="sAppStorageBar" style="height:8px; margin-top:8px; overflow:hidden; border-radius:999px; background:var(--border);">
                             <div id="sAppStorageFill" style="width:0%; height:100%; border-radius:999px; background:var(--accent); transition:width 0.3s ease;"></div>
                         </div>
                         <div id="sAppStorageDetail" style="font-size:0.72rem; color:var(--text-secondary); margin-top:6px;"></div>
@@ -2787,7 +2787,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.280.0';
+        const MG_WEB_VERSION = '1.281.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -6605,8 +6605,9 @@
                 if (cEl) cEl.textContent = 'تعذر القياس';
                 if (sEl) sEl.textContent = 'تعذر القياس';
             }
-            // App-only bar: downloads + covers as a share of this app's total
-            // data on the device (storage estimate usage), never device capacity.
+            // Bar limit is the device's available space (native StorageInfo
+            // plugin, build 44); the share is downloaded chapters + covers
+            // against that available space, so it fills gradually.
             let appBytes = null;
             if (navigator.storage && navigator.storage.estimate) {
                 try {
@@ -6619,16 +6620,21 @@
                     ? 'المستخدم تقريباً ' + dlFormatSize(Math.max(appBytes, downloadsBytes || 0)) + ' (يشمل التنزيلات وبيانات التطبيق على هذا الجهاز)'
                     : 'تعذر القياس';
             }
-            if (downloadsBytes !== null && appBytes !== null) {
-                // The estimate is approximate and can trail the measured
-                // downloads; never let the share exceed the whole.
-                const totalAppBytes = Math.max(appBytes, downloadsBytes);
-                const percent = totalAppBytes > 0 ? Math.min(100, Math.max(0, (downloadsBytes / totalAppBytes) * 100)) : 0;
+            let availableBytes = null;
+            try {
+                const SI = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StorageInfo;
+                if (SI && SI.getStorageInfo) {
+                    const info = await SI.getStorageInfo();
+                    if (info && typeof info.availableBytes === 'number' && isFinite(info.availableBytes) && info.availableBytes > 0) availableBytes = info.availableBytes;
+                }
+            } catch (e) {}
+            if (downloadsBytes !== null && availableBytes !== null) {
+                const percent = Math.min(100, Math.max(0, (downloadsBytes / availableBytes) * 100));
                 if (percentEl) percentEl.textContent = percent.toFixed(1) + '%';
                 if (fillEl) fillEl.style.width = percent + '%';
                 if (barEl) barEl.setAttribute('aria-valuenow', percent.toFixed(1));
                 if (appDetailEl) {
-                    appDetailEl.innerHTML = 'التنزيلات والأغلفة <span dir="ltr" style="unicode-bidi:isolate;">' + dlFormatSize(downloadsBytes) + '</span> من بيانات التطبيق <span dir="ltr" style="unicode-bidi:isolate;">' + dlFormatSize(totalAppBytes) + '</span>';
+                    appDetailEl.innerHTML = 'التنزيلات والأغلفة <span dir="ltr" style="unicode-bidi:isolate;">' + dlFormatSize(downloadsBytes) + '</span> من المساحة المتاحة <span dir="ltr" style="unicode-bidi:isolate;">' + dlFormatSize(availableBytes) + '</span>';
                 }
                 if (appEl) appEl.style.display = '';
             }
@@ -7023,6 +7029,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.281.0', t: 'شريط التخزين: نسبة الفصول المحمّلة وصور الأغلفة من مساحة الجهاز المتاحة' },
             { v: '1.280.0', t: 'شريط التخزين خاص بالتطبيق: نسبة التنزيلات والأغلفة من بيانات التطبيق' },
             { v: '1.279.0', t: 'شريط ونسبة مساحة الجهاز الصحيحان في التخزين والتنزيلات' },
             { v: '1.278.0', t: 'إضافة «ادعمنا» أيضاً في الروابط السريعة بصفحة حول التطبيق' },
