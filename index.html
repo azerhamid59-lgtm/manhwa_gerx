@@ -2403,6 +2403,53 @@
 
         // Hardware Back Button Logic
         let backButtonPressed = false;
+        // [283] Real navigation stack for every page: each forward move pushes
+        // the page being left, so hardware back returns to it (wallet -> store
+        // -> back = wallet), instead of always jumping home. Home is the root:
+        // navigating to it clears the stack. A move whose target is already on
+        // top of the stack is a UI back arrow, so it pops instead of pushing.
+        let mgNavStack = [];
+        let mgNavCurrent = { name: 'home' };
+        let mgNavRestoring = false;
+        function mgNavSame(a, b) {
+            return !!a && !!b && a.name === b.name
+                && String(a.id || '') === String(b.id || '')
+                && String(a.chNum == null ? '' : a.chNum) === String(b.chNum == null ? '' : b.chNum)
+                && String(a.rootId || '') === String(b.rootId || '')
+                && String(a.uid || '') === String(b.uid || '');
+        }
+        function mgNavEnter(next) {
+            if (mgNavRestoring) { mgNavCurrent = next; return; }
+            if (mgNavSame(mgNavCurrent, next)) return;
+            if (next.name === 'home') { mgNavStack = []; mgNavCurrent = next; return; }
+            if (mgNavStack.length && mgNavSame(mgNavStack[mgNavStack.length - 1], next)) {
+                mgNavStack.pop(); mgNavCurrent = next; return;
+            }
+            mgNavStack.push(mgNavCurrent);
+            if (mgNavStack.length > 50) mgNavStack.shift();
+            mgNavCurrent = next;
+        }
+        async function mgNavRestore(entry) {
+            mgNavRestoring = true; mgNavCurrent = entry;
+            try {
+                if (entry.name === 'details') await openDetails(entry.id);
+                else if (entry.name === 'comments') {
+                    if (entry.chNum != null) await openCommentsPageForChapter(entry.id, entry.chNum);
+                    else await openCommentsPageForWork(entry.id);
+                }
+                else if (entry.name === 'replies') await openCommentReplies(entry.rootId, entry.username, false);
+                else if (entry.name === 'rules') openCommunityRules();
+                else if (entry.name === 'public-profile' && entry.preview) await openProfilePreview();
+                else if (entry.name === 'public-profile' && entry.uid) await openUserProfile(entry.uid);
+                else await navigateTo(entry.name);
+            } catch (e) {} finally { mgNavRestoring = false; mgNavCurrent = entry; }
+        }
+        function mgGoBack() {
+            if (!mgNavStack.length) return false;
+            const entry = mgNavStack.pop();
+            mgNavRestore(entry);
+            return true;
+        }
         function mgCloseTopOverlay() {
             const cm = document.getElementById('confirmationBottomSheetModal');
             if (cm && cm.classList.contains('show')) { closeConfirmationSheet(); return true; }
@@ -2436,6 +2483,7 @@
                 return;
             }
 
+            if (mgGoBack()) return;
             const activeView = document.querySelector('.view.active');
             if (activeView && activeView.id !== 'homeView') {
                 navigateTo('home');
@@ -2459,7 +2507,7 @@
         };
 
         // Native hardware back (Capacitor App plugin): deterministic handling inside the app.
-        // Reader -> close it; sub-view -> home; home -> exit toast, second press exits for real.
+        // Reader -> close it; otherwise pop the navigation stack; at home -> exit toast, second press exits.
         (function initNativeBackButton() {
             const App = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) || null;
             try { const _up = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorUpdater; if (_up && _up.notifyAppReady) _up.notifyAppReady(); } catch (e) {}
@@ -2473,6 +2521,7 @@
                 if (auth && getComputedStyle(auth).display !== 'none') { closeAuthOverlay(); return; }
                 if (mgCloseTopOverlay()) return;
                 if (document.getElementById('readerView').classList.contains('active')) { closePdfReader(); return; }
+                if (mgGoBack()) return;
                 const activeView = document.querySelector('.view.active');
                 if (activeView && activeView.id !== 'homeView') { navigateTo('home'); return; }
                 if (activeView && activeView.id === 'homeView') {
@@ -2787,7 +2836,7 @@
             };
             o.style.display = 'flex';
         }
-        const MG_WEB_VERSION = '1.282.0';
+        const MG_WEB_VERSION = '1.283.0';
         function mgVerCmp(a, b) {
             const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
             for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d !== 0) return d; }
@@ -4419,6 +4468,7 @@
             if (!currentUser) return;
             _pfReturnView = 'profile';
             navigateTo('public-profile');
+            if (mgNavCurrent.name === 'public-profile') { mgNavCurrent.uid = currentUser.id; mgNavCurrent.preview = true; }
             const root = document.getElementById('publicProfileRoot');
             if (root) root.dataset.uid = currentUser.id;
             if (root) root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
@@ -4443,6 +4493,7 @@
             const map = { homeView: 'home', searchPageView: 'search', favView: 'fav', recommendationsView: 'recommendations', profileView: 'profile' };
             if (active && map[active.id]) _pfReturnView = map[active.id];
             navigateTo('public-profile');
+            if (mgNavCurrent.name === 'public-profile') mgNavCurrent.uid = userId;
             const root = document.getElementById('publicProfileRoot');
             if (root) root.dataset.uid = userId;
             if (root) root.innerHTML = '<div class="mg-loading mg-loading--page"><span class="mg-loading-ring"></span><span>جاري التحميل</span></div>';
@@ -4458,7 +4509,7 @@
             }
         }
 
-        function closePublicProfile() { navigateTo(_pfReturnView || 'home'); }
+        function closePublicProfile() { if (!mgGoBack()) navigateTo(_pfReturnView || 'home'); }
 
         function openProfileEdit() {
             if (!currentProfile) return;
@@ -7029,6 +7080,7 @@
         }
         // --- updates page ---
         const MG_CHANGELOG = [
+            { v: '1.283.0', t: 'زر رجوع الهاتف يعيدك للصفحة السابقة فعلياً في كل الصفحات، لا للرئيسية مباشرة' },
             { v: '1.282.0', t: 'شارة «جديد» على بطاقات الأعمال بالبرتقالي، وكلمة «جديد» في قائمة الفصول تنبض' },
             { v: '1.281.0', t: 'شريط التخزين: نسبة الفصول المحمّلة وصور الأغلفة من مساحة الجهاز المتاحة' },
             { v: '1.280.0', t: 'شريط التخزين خاص بالتطبيق: نسبة التنزيلات والأغلفة من بيانات التطبيق' },
@@ -7706,6 +7758,7 @@
             const _knownViews = ['home','search','recommendations','fav','reading_history','my_requests','history','downloads','offline','notifications','profile','public-profile','achievements','store','tasks','leaderboard','account-privacy','wallet','profile-edit','settings','settings-appearance','settings-content','settings-blocks','settings-updates','my-items','settings-reader','settings-notifications','settings-privacy','settings-storage','about','privacy','terms','faq'];
             if (!_knownViews.includes(viewName)) viewName = 'home';
             if (['privacy', 'terms', 'faq'].includes(viewName)) { window.location.href = viewName + '.html'; return; }
+            mgNavEnter({ name: viewName });
             if (viewName !== 'downloads') window._dlFromOffline = false;
             const cbbNav = document.getElementById('commentsBottomBar'); if (cbbNav) cbbNav.style.display = 'none';
             if (document.getElementById('searchPageView').classList.contains('active') && viewName !== 'search') {
@@ -7906,7 +7959,7 @@ await loadRecommendationsView();
             });
         }
 
-        function goBackFromLegal() { navigateTo(lastLegalSourceView || 'home'); }
+        function goBackFromLegal() { if (!mgGoBack()) navigateTo(lastLegalSourceView || 'home'); }
         function isChapterNewBadgeActive(ch) {
             if (!ch || !ch.created_at) return false;
             const t = new Date(ch.created_at).getTime();
@@ -8031,6 +8084,7 @@ await loadRecommendationsView();
             currentCommentContextType = 'work'; currentCommentTargetChapterNum = null; currentOpenManhwaId = manhwaId;
             await fetchManhwaFromDB();
             if (seq !== _commentsOpenSeq) return;
+            mgNavEnter({ name: 'comments', id: String(manhwaId), chNum: null });
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('commentsPageView').classList.add('active');
             document.getElementById('commentsBottomBar').style.display = 'flex';
@@ -8048,6 +8102,7 @@ await loadRecommendationsView();
             currentCommentContextType = 'chapter'; currentCommentTargetChapterNum = chNum; currentOpenManhwaId = manhwaId;
             await fetchManhwaFromDB();
             if (seq !== _commentsOpenSeq) return;
+            mgNavEnter({ name: 'comments', id: String(manhwaId), chNum: chNum });
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             document.getElementById('commentsPageView').classList.add('active');
             document.getElementById('commentsBottomBar').style.display = 'flex';
@@ -8413,6 +8468,7 @@ await loadRecommendationsView();
 
         let _cmRulesReturn = 'comments';
         function openCommunityRules() {
+            mgNavEnter({ name: 'rules' });
             _cmRulesReturn = document.getElementById('commentRepliesView').classList.contains('active') ? 'replies' : 'comments';
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
             const bb = document.getElementById('commentsBottomBar'); if (bb) bb.style.display = 'none';
@@ -8420,6 +8476,7 @@ await loadRecommendationsView();
             window.scrollTo(0, 0);
         }
         function closeCommunityRules() {
+            if (mgGoBack()) return;
             document.getElementById('communityRulesView').classList.remove('active');
             if (_cmRulesReturn === 'replies') {
                 document.getElementById('commentRepliesView').classList.add('active');
@@ -8431,6 +8488,7 @@ await loadRecommendationsView();
         }
 
         async function openCommentReplies(rootId, username, asReply) {
+            mgNavEnter({ name: 'replies', rootId: String(rootId), username: username || null });
             currentRepliesRootId = rootId;
             cancelReplyingMode();
             document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -8715,6 +8773,7 @@ await loadRecommendationsView();
                 if (srcMap[srcView.id]) previousSearchQueryLocation = srcMap[srcView.id];
             }
 
+            mgNavEnter({ name: 'details', id: String(id) });
             currentOpenManhwaId = id; 
             const cbb = document.getElementById('commentsBottomBar'); if (cbb) cbb.style.display = 'none';
             incrementViewCount(id).catch(() => {});
@@ -9905,7 +9964,7 @@ await loadRecommendationsView();
                     tabChaptersBtn.addEventListener('click', () => { tabChaptersBtn.classList.add('active'); tabDetailsBtn.classList.remove('active'); tabDetailsContent.style.display = 'none'; tabChaptersContent.style.display = 'flex'; });
                 }
 
-                document.getElementById('detailsBackBtn')?.addEventListener('click', () => navigateTo(previousSearchQueryLocation));
+                document.getElementById('detailsBackBtn')?.addEventListener('click', () => { if (!mgGoBack()) navigateTo(previousSearchQueryLocation); });
 
                 const btnLibrary = document.getElementById('btnLibrary');
                 btnLibrary?.addEventListener('click', () => {
@@ -10025,6 +10084,7 @@ await loadRecommendationsView();
                 });
 
                 document.getElementById('repliesPageBackBtn')?.addEventListener('click', () => {
+                    if (mgGoBack()) return;
                     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
                     document.getElementById('commentsPageView').classList.add('active');
                     cancelReplyingMode();
@@ -10034,6 +10094,7 @@ await loadRecommendationsView();
 
                 document.getElementById('commentsPageBackBtn')?.addEventListener('click', () => {
                     document.getElementById('commentsBottomBar').style.display = 'none';
+                    if (mgGoBack()) return;
                     if (!currentOpenManhwaId) return;
                     if (currentCommentContextType === 'chapter') {
                         openDetails(currentOpenManhwaId).then(() => {
